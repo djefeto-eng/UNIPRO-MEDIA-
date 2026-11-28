@@ -42,16 +42,6 @@ footer{background:#0d0d0d;color:#aaa;padding:28px 0;font-size:12px}footer .wrap{
 </div></section>
 <section class="about" id="apropos"><div class="wrap about-grid"><div><h2>UNIPRO <span>MEDIA</span></h2><p data-fr="UNIPRO MEDIA est la vitrine numérique de l'Union des Intellectuels Progressistes. Sa vocation : informer, analyser et contribuer à une meilleure compréhension des réalités sociales." data-ht="UNIPRO MEDIA se vitrin nimerik Inyon Entèlektyèl Pwogresis yo. Misyon li se enfòme, analize epi kontribye nan yon pi bon konpreyansyon reyalite sosyal yo.">UNIPRO MEDIA est la vitrine numérique de l'Union des Intellectuels Progressistes. Sa vocation : informer, analyser et contribuer à une meilleure compréhension des réalités sociales.</p></div><div class="pillars"><div class="pillar"><b>01</b><span data-fr="Informer" data-ht="Enfòme">Informer</span></div><div class="pillar"><b>02</b><span data-fr="Analyser" data-ht="Analize">Analyser</span></div><div class="pillar"><b>03</b><span data-fr="Éclairer" data-ht="Eklere">Éclairer</span></div></div></div></section>
 </main>
-<footer id="contact"><div class="wrap"><div><strong>UNIPRO MEDIA</strong><br>Union des Intellectuels Progressistes</div><div data-fr="Contact : ajoutez ici votre adresse e-mail et vos réseaux sociaux." data-ht="Kontak: ajoute adrès imèl ak rezo sosyal nou yo la a.">Contact : ajoutez ici votre adresse e-mail et vos réseaux sociaux.</div><div>© <span id="year"></span> UNIPRO MEDIA</div></div></footer>
-<script>
-let lang='fr';document.getElementById('year').textContent=new Date().getFullYear();
-document.getElementById('langBtn').addEventListener('click',()=>{lang=lang==='fr'?'ht':'fr';document.documentElement.lang=lang==='fr'?'fr':'ht';document.querySelectorAll('[data-fr]').forEach(el=>{const val=el.getAttribute('data-'+lang);if(val!==null)el.innerHTML=val;});document.getElementById('langBtn').textContent=lang==='fr'?'FR / KREYÒL':'KREYÒL / FR';});
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script>
-let lang = 'fr';
-
-document.getElementById('year').textContent =
   new Date().getFullYear();
 
 const SUPABASE_URL = "https://wjxtkcvnubtewhxrwtsh.supabase.co";
