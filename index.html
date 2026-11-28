@@ -36,10 +36,9 @@ footer{background:#0d0d0d;color:#aaa;padding:28px 0;font-size:12px}footer .wrap{
 </div></section>
 <section class="section" id="actualites"><div class="wrap"><div class="section-head"><h2 data-fr="Dernières <span>publications</span>" data-ht="Dènye <span>piblikasyon yo</span>">Dernières <span>publications</span></h2><a href="#contact" data-fr="TOUTES LES RUBRIQUES →" data-ht="TOUT RUBRIK YO →">TOUTES LES RUBRIQUES →</a></div>
 <div class="cards">
-<article class="card" id="politique"><div class="thumb"></div><div class="cardbody"><div class="category" data-fr="Politique & société" data-ht="Politik ak sosyete">Politique & société</div><h3 data-fr="L'information au service de la compréhension citoyenne" data-ht="Enfòmasyon pou ede sitwayen yo konprann">L'information au service de la compréhension citoyenne</h3><p data-fr="Un espace pour suivre les enjeux publics et mieux comprendre les décisions qui façonnent la société." data-ht="Yon espas pou swiv kesyon piblik yo epi konprann desizyon k ap fòme sosyete a.">Un espace pour suivre les enjeux publics et mieux comprendre les décisions qui façonnent la société.</p><a class="read" href="#contact" data-fr="Lire la suite →" data-ht="Li plis →">Lire la suite →</a></div></article>
-<article class="card" id="education"><div class="thumb t2"></div><div class="cardbody"><div class="category" data-fr="Éducation" data-ht="Edikasyon">Éducation</div><h3 data-fr="L'éducation, pilier du progrès collectif" data-ht="Edikasyon, poto mitan pwogrè kolektif">L'éducation, pilier du progrès collectif</h3><p data-fr="Analyses, initiatives et réflexions autour de l'avenir de l'éducation et de la jeunesse." data-ht="Analiz, inisyativ ak refleksyon sou avni edikasyon ak jèn yo.">Analyses, initiatives et réflexions autour de l'avenir de l'éducation et de la jeunesse.</p><a class="read" href="#contact" data-fr="Lire la suite →" data-ht="Li plis →">Lire la suite →</a></div></article>
-<article class="card" id="societe"><div class="thumb t3"></div><div class="cardbody"><div class="category" data-fr="Opinions & analyses" data-ht="Opinyon ak analiz">Opinions & analyses</div><h3 data-fr="Faire vivre le débat et la pensée critique" data-ht="Fè deba ak panse kritik viv">Faire vivre le débat et la pensée critique</h3><p data-fr="Des points de vue et des analyses pour nourrir une réflexion ouverte et constructive." data-ht="Opinyon ak analiz pou nouri yon refleksyon ki ouvè e konstriktif.">Des points de vue et des analyses pour nourrir une réflexion ouverte et constructive.</p><a class="read" href="#contact" data-fr="Lire la suite →" data-ht="Li plis →">Lire la suite →</a></div></article>
-</div><p class="notice" data-fr="Aperçu de démonstration : les cartes ci-dessus sont des exemples. Elles seront remplacées par les articles réels de la rédaction." data-ht="Vèsyon demonstrasyon: atik ki anlè yo se egzanp. Ekip redaksyon an ap ranplase yo ak vrè piblikasyon yo.">Aperçu de démonstration : les cartes ci-dessus sont des exemples. Elles seront remplacées par les articles réels de la rédaction.</p>
+<p id="articlesLoading" class="notice">
+  Chargement des articles...
+</p>
 </div></section>
 <section class="about" id="apropos"><div class="wrap about-grid"><div><h2>UNIPRO <span>MEDIA</span></h2><p data-fr="UNIPRO MEDIA est la vitrine numérique de l'Union des Intellectuels Progressistes. Sa vocation : informer, analyser et contribuer à une meilleure compréhension des réalités sociales." data-ht="UNIPRO MEDIA se vitrin nimerik Inyon Entèlektyèl Pwogresis yo. Misyon li se enfòme, analize epi kontribye nan yon pi bon konpreyansyon reyalite sosyal yo.">UNIPRO MEDIA est la vitrine numérique de l'Union des Intellectuels Progressistes. Sa vocation : informer, analyser et contribuer à une meilleure compréhension des réalités sociales.</p></div><div class="pillars"><div class="pillar"><b>01</b><span data-fr="Informer" data-ht="Enfòme">Informer</span></div><div class="pillar"><b>02</b><span data-fr="Analyser" data-ht="Analize">Analyser</span></div><div class="pillar"><b>03</b><span data-fr="Éclairer" data-ht="Eklere">Éclairer</span></div></div></div></section>
 </main>
@@ -47,5 +46,126 @@ footer{background:#0d0d0d;color:#aaa;padding:28px 0;font-size:12px}footer .wrap{
 <script>
 let lang='fr';document.getElementById('year').textContent=new Date().getFullYear();
 document.getElementById('langBtn').addEventListener('click',()=>{lang=lang==='fr'?'ht':'fr';document.documentElement.lang=lang==='fr'?'fr':'ht';document.querySelectorAll('[data-fr]').forEach(el=>{const val=el.getAttribute('data-'+lang);if(val!==null)el.innerHTML=val;});document.getElementById('langBtn').textContent=lang==='fr'?'FR / KREYÒL':'KREYÒL / FR';});
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+let lang = 'fr';
+
+document.getElementById('year').textContent =
+  new Date().getFullYear();
+
+const SUPABASE_URL = "https://wjxtkcvnubtewhxrwtsh.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_aDP4tIbP9s4yVrvselssDA_EsBpDnzE";
+
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+document.getElementById('langBtn').addEventListener('click', () => {
+  lang = lang === 'fr' ? 'ht' : 'fr';
+
+  document.documentElement.lang = lang;
+
+  document.querySelectorAll('[data-fr]').forEach(el => {
+    const val = el.getAttribute('data-' + lang);
+    if (val !== null) el.innerHTML = val;
+  });
+
+  document.getElementById('langBtn').textContent =
+    lang === 'fr' ? 'FR / KREYÒL' : 'KREYÒL / FR';
+});
+
+async function loadPublicArticles() {
+
+  const container = document.querySelector('.cards');
+  const loading = document.getElementById('articlesLoading');
+
+  try {
+
+    const { data, error } = await db
+      .from('articles')
+      .select('id,title_fr,title_ht,excerpt,content_fr,content_ht,category,image_url,slug,created_at')
+      .eq('status', 'published')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    container.innerHTML = '';
+
+    if (!data || data.length === 0) {
+      container.innerHTML =
+        '<p class="notice">Aucun article publié pour le moment.</p>';
+      return;
+    }
+
+    data.forEach(article => {
+
+      const card = document.createElement('article');
+      card.className = 'card';
+
+      const thumb = document.createElement('div');
+      thumb.className = 'thumb';
+
+      if (article.image_url) {
+        const img = document.createElement('img');
+        img.src = article.image_url;
+        img.alt = article.title_fr || 'UNIPRO MEDIA';
+        img.style.width = '100%';
+        img.style.height = '100%';
+        img.style.objectFit = 'cover';
+        thumb.appendChild(img);
+      }
+
+      const body = document.createElement('div');
+      body.className = 'cardbody';
+
+      const category = document.createElement('div');
+      category.className = 'category';
+      category.textContent = article.category || 'Actualités';
+
+      const title = document.createElement('h3');
+      title.textContent =
+        lang === 'ht'
+          ? (article.title_ht || article.title_fr)
+          : article.title_fr;
+
+      const excerpt = document.createElement('p');
+      excerpt.textContent = article.excerpt || '';
+
+      body.append(category, title, excerpt);
+
+      const content = document.createElement('details');
+
+      const summary = document.createElement('summary');
+      summary.textContent =
+        lang === 'ht' ? 'Li plis →' : 'Lire la suite →';
+
+      summary.style.color = '#ec6627';
+      summary.style.cursor = 'pointer';
+      summary.style.fontWeight = 'bold';
+
+      const fullText = document.createElement('p');
+      fullText.textContent =
+        lang === 'ht'
+          ? (article.content_ht || article.content_fr || '')
+          : (article.content_fr || '');
+
+      content.append(summary, fullText);
+      body.appendChild(content);
+
+      card.append(thumb, body);
+      container.appendChild(card);
+
+    });
+
+  } catch (error) {
+
+    console.error('Erreur Supabase:', error);
+
+    container.innerHTML =
+      '<p class="notice">Impossible de charger les articles. Veuillez réessayer.</p>';
+
+  }
+}
+
+loadPublicArticles();
 </script>
-</body></html>
