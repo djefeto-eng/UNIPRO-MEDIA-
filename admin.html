@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administration | UNIPRO MEDIA</title>
+  <link rel="stylesheet" href="admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="admin.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="mark">U</span><div><strong>UNIPRO MEDIA</strong><small>Administration</small></div></div>
+    <button id="logoutBtn" class="button ghost hidden">Déconnexion</button>
+  </header>
+
+  <main class="wrap">
+    <section id="loginPanel" class="panel login-panel">
+      <p class="eyebrow">ESPACE RÉSERVÉ</p>
+      <h1>Connexion administrateur</h1>
+      <p class="muted">Connectez-vous avec le compte administrateur créé dans Supabase.</p>
+      <form id="loginForm">
+        <label>Adresse e-mail<input id="email" type="email" autocomplete="username" required></label>
+        <label>Mot de passe<input id="password" type="password" autocomplete="current-password" required></label>
+        <button class="button" type="submit">Se connecter</button>
+      </form>
+      <p id="loginMessage" class="message" role="status"></p>
+    </section>
+
+    <section id="dashboard" class="hidden">
+      <div class="heading">
+        <div><p class="eyebrow">TABLEAU DE BORD</p><h1>Gestion des articles</h1><p class="muted">Créez, modifiez et gérez les publications du journal.</p></div>
+        <button id="newArticleBtn" class="button">+ Nouvel article</button>
+      </div>
+
+      <section class="panel">
+        <h2 id="formTitle">Nouvel article</h2>
+        <form id="articleForm">
+          <input id="articleId" type="hidden">
+          <div class="grid">
+            <label>Titre (français)<input id="title_fr" required maxlength="220"></label>
+            <label>Titre (kreyòl)<input id="title_ht" maxlength="220"></label>
+            <label>Catégorie<input id="category" placeholder="Politique, Éducation, Société…"></label>
+            <label>Adresse de l’image (URL)<input id="image_url" type="url" placeholder="https://…"></label>
+          </div>
+          <label>Résumé<input id="excerpt" maxlength="350" placeholder="Un court résumé de l’article"></label>
+          <div class="grid">
+            <label>Contenu (français)<textarea id="content_fr" rows="8"></textarea></label>
+            <label>Kontni (kreyòl)<textarea id="content_ht" rows="8"></textarea></label>
+          </div>
+          <div class="controls">
+            <label class="inline">Statut
+              <select id="status"><option value="draft">Brouillon</option><option value="published">Publié</option></select>
+            </label>
+            <label class="inline check"><input id="featured" type="checkbox"> Mettre à la une</label>
+          </div>
+          <div class="actions">
+            <button class="button" type="submit">Enregistrer l’article</button>
+            <button id="cancelEditBtn" class="button ghost" type="button">Annuler</button>
+          </div>
+          <p id="formMessage" class="message" role="status"></p>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="list-head"><h2>Mes articles</h2><button id="refreshBtn" class="button ghost">Actualiser</button></div>
+        <div id="articlesList" class="articles-list"><p class="muted">Chargement…</p></div>
+      </section>
+    </section>
+  </main>
+  <footer>UNIPRO MEDIA · Informer, analyser et éclairer la société.</footer>
+</body>
+</html>
