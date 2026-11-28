@@ -4,158 +4,788 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="UNIPRO MEDIA — Union des Intellectuels Progressistes. Informer, analyser et éclairer la société.">
+
 <title>UNIPRO MEDIA | Informer, analyser, éclairer</title>
+
 <style>
-:root{--orange:#ec6627;--ink:#171717;--muted:#707070;--paper:#fff;--soft:#f6f5f3;--line:#e9e6e2}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif;line-height:1.55}
-a{color:inherit;text-decoration:none}.wrap{width:min(1160px,92%);margin:auto}
-.topline{background:#171717;color:#fff;font-size:12px}.topline .wrap{display:flex;justify-content:space-between;padding:8px 0;gap:12px}
-.brandbar{padding:18px 0;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:15px}.brand img{width:78px;height:78px;object-fit:contain;border-radius:50%}.brandname{font-family:Georgia,serif;font-size:30px;font-weight:900;letter-spacing:.5px;line-height:1}.brandname span{color:var(--orange)}.tagline{font-size:11px;letter-spacing:1.8px;color:var(--muted);margin-top:7px;text-transform:uppercase}
-nav{border-bottom:3px solid var(--orange);background:#fff;position:sticky;top:0;z-index:5}nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:18px}.links{display:flex;flex-wrap:wrap;gap:0}.links a{padding:14px 11px;font-size:13px;font-weight:700}.links a:hover{color:var(--orange)}.lang{border:1px solid var(--line);background:white;border-radius:4px;padding:8px 10px;font-weight:700;color:var(--orange);cursor:pointer}
-.breaking{background:#fff6f1;border-bottom:1px solid #f4d4c4}.breaking .wrap{display:flex;gap:12px;align-items:center;padding:9px 0;font-size:13px}.label{background:var(--orange);color:#fff;padding:4px 8px;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
-.hero{padding:34px 0 28px}.hero-grid{display:grid;grid-template-columns:1.55fr 1fr;gap:22px}.lead{min-height:390px;background:linear-gradient(0deg,rgba(0,0,0,.82),rgba(0,0,0,.04)),linear-gradient(135deg,#4b3024,#d56b36 55%,#222);border-radius:5px;color:white;display:flex;align-items:end;padding:30px;position:relative;overflow:hidden}.lead:before{content:"UNIPRO";position:absolute;right:-15px;top:15px;font:900 100px Georgia,serif;color:#ffffff13;transform:rotate(-12deg)}.lead-content{position:relative;max-width:620px}.kicker{color:#ffb18b;text-transform:uppercase;font-size:11px;letter-spacing:1.7px;font-weight:800}.lead h1{font:700 clamp(30px,4vw,48px)/1.08 Georgia,serif;margin:12px 0}.lead p{color:#eee;max-width:560px;margin:0 0 18px}.button{display:inline-block;background:var(--orange);color:white;padding:11px 17px;border-radius:3px;font-weight:700;font-size:13px}.side{display:grid;gap:14px}.sidecard{background:var(--soft);padding:20px;border-left:4px solid var(--orange);display:flex;flex-direction:column;justify-content:center;min-height:115px}.sidecard small,.meta{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px}.sidecard h3{font:700 21px/1.2 Georgia,serif;margin:8px 0}
-.section{padding:25px 0 45px}.section-head{display:flex;align-items:end;justify-content:space-between;border-bottom:2px solid var(--ink);margin-bottom:20px;padding-bottom:10px}.section-head h2{font:700 27px Georgia,serif;margin:0}.section-head h2 span{color:var(--orange)}.section-head a{font-size:12px;font-weight:800;color:var(--orange)}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.card{border:1px solid var(--line);border-radius:4px;overflow:hidden;background:white}.thumb{height:155px;background:linear-gradient(135deg,#d9d4cf,#8e8177);position:relative}.thumb.t2{background:linear-gradient(135deg,#202b35,#778b91)}.thumb.t3{background:linear-gradient(135deg,#e8b88c,#784d38)}.thumb:after{content:"UNIPRO MEDIA";position:absolute;bottom:12px;left:14px;color:#ffffffb8;font:bold 14px Georgia,serif;letter-spacing:2px}.cardbody{padding:17px}.category{color:var(--orange);font-size:10px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase}.card h3{font:700 21px/1.22 Georgia,serif;margin:8px 0}.card p{font-size:13px;color:var(--muted);margin:0 0 14px}.read{font-size:12px;font-weight:800;color:var(--orange)}
-.about{background:#171717;color:white;padding:42px 0}.about-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:35px;align-items:center}.about h2{font:700 30px Georgia,serif;margin:0 0 12px}.about h2 span{color:var(--orange)}.about p{color:#d0d0d0}.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pillar{border:1px solid #454545;padding:16px;text-align:center;color:#fff;font-weight:800}.pillar b{display:block;color:var(--orange);font:700 24px Georgia,serif;margin-bottom:5px}
-footer{background:#0d0d0d;color:#aaa;padding:28px 0;font-size:12px}footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}footer strong{color:white}
-.notice{font-size:11px;color:#8b8b8b;margin-top:18px}
-@media(max-width:760px){.topline .wrap{font-size:10px}.brandname{font-size:25px}.brand img{width:64px;height:64px}nav .wrap{align-items:flex-start;padding:7px 0}.links{gap:0}.links a{padding:9px 7px;font-size:11px}.lang{margin-top:6px}.hero-grid,.about-grid{grid-template-columns:1fr}.lead{min-height:340px}.cards{grid-template-columns:1fr}.thumb{height:190px}.pillars{grid-template-columns:1fr 1fr 1fr}.section{padding-bottom:30px}}
+:root {
+  --orange:#ec6627;
+  --ink:#171717;
+  --muted:#707070;
+  --paper:#fff;
+  --soft:#f6f5f3;
+  --line:#e9e6e2;
+}
+
+* {
+  box-sizing:border-box;
+}
+
+html {
+  scroll-behavior:smooth;
+}
+
+body {
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:Arial,Helvetica,sans-serif;
+  line-height:1.55;
+}
+
+a {
+  color:inherit;
+  text-decoration:none;
+}
+
+.wrap {
+  width:min(1160px,92%);
+  margin:auto;
+}
+
+.topline {
+  background:#171717;
+  color:white;
+  font-size:12px;
+}
+
+.topline .wrap {
+  display:flex;
+  justify-content:space-between;
+  padding:8px 0;
+  gap:12px;
+}
+
+.brandbar {
+  padding:18px 0;
+  border-bottom:1px solid var(--line);
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:15px;
+}
+
+.brand img {
+  width:78px;
+  height:78px;
+  object-fit:contain;
+  border-radius:50%;
+}
+
+.brandname {
+  font-family:Georgia,serif;
+  font-size:30px;
+  font-weight:900;
+}
+
+.brandname span {
+  color:var(--orange);
+}
+
+.tagline {
+  font-size:11px;
+  letter-spacing:1.8px;
+  color:var(--muted);
+  margin-top:7px;
+  text-transform:uppercase;
+}
+
+nav {
+  border-bottom:3px solid var(--orange);
+  background:white;
+  position:sticky;
+  top:0;
+  z-index:5;
+}
+
+nav .wrap {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+}
+
+.links {
+  display:flex;
+  flex-wrap:wrap;
+}
+
+.links a {
+  padding:14px 11px;
+  font-size:13px;
+  font-weight:700;
+}
+
+.links a:hover {
+  color:var(--orange);
+}
+
+.lang {
+  border:1px solid var(--line);
+  background:white;
+  border-radius:4px;
+  padding:8px 10px;
+  font-weight:700;
+  color:var(--orange);
+  cursor:pointer;
+}
+
+.breaking {
+  background:#fff6f1;
+  border-bottom:1px solid #f4d4c4;
+}
+
+.breaking .wrap {
+  display:flex;
+  gap:12px;
+  align-items:center;
+  padding:9px 0;
+  font-size:13px;
+}
+
+.label {
+  background:var(--orange);
+  color:white;
+  padding:4px 8px;
+  font-size:10px;
+  font-weight:800;
+  text-transform:uppercase;
+}
+
+.hero {
+  padding:34px 0 28px;
+}
+
+.hero-grid {
+  display:grid;
+  grid-template-columns:1.55fr 1fr;
+  gap:22px;
+}
+
+.lead {
+  min-height:390px;
+  background:linear-gradient(0deg,rgba(0,0,0,.82),rgba(0,0,0,.04)),linear-gradient(135deg,#4b3024,#d56b36 55%,#222);
+  border-radius:5px;
+  color:white;
+  display:flex;
+  align-items:end;
+  padding:30px;
+  position:relative;
+  overflow:hidden;
+}
+
+.lead:before {
+  content:"UNIPRO";
+  position:absolute;
+  right:-15px;
+  top:15px;
+  font:900 100px Georgia,serif;
+  color:#ffffff13;
+  transform:rotate(-12deg);
+}
+
+.lead-content {
+  position:relative;
+  max-width:620px;
+}
+
+.kicker {
+  color:#ffb18b;
+  text-transform:uppercase;
+  font-size:11px;
+  letter-spacing:1.7px;
+  font-weight:800;
+}
+
+.lead h1 {
+  font:700 clamp(30px,4vw,48px)/1.08 Georgia,serif;
+  margin:12px 0;
+}
+
+.lead p {
+  color:#eee;
+  max-width:560px;
+  margin:0 0 18px;
+}
+
+.button {
+  display:inline-block;
+  background:var(--orange);
+  color:white;
+  padding:11px 17px;
+  border-radius:3px;
+  font-weight:700;
+  font-size:13px;
+}
+
+.side {
+  display:grid;
+  gap:14px;
+}
+
+.sidecard {
+  background:var(--soft);
+  padding:20px;
+  border-left:4px solid var(--orange);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  min-height:115px;
+}
+
+.sidecard small {
+  color:var(--muted);
+  font-size:11px;
+  text-transform:uppercase;
+}
+
+.sidecard h3 {
+  font:700 21px/1.2 Georgia,serif;
+  margin:8px 0;
+}
+
+.section {
+  padding:25px 0 45px;
+}
+
+.section-head {
+  display:flex;
+  align-items:end;
+  justify-content:space-between;
+  border-bottom:2px solid var(--ink);
+  margin-bottom:20px;
+  padding-bottom:10px;
+}
+
+.section-head h2 {
+  font:700 27px Georgia,serif;
+  margin:0;
+}
+
+.section-head h2 span {
+  color:var(--orange);
+}
+
+.section-head a {
+  font-size:12px;
+  font-weight:800;
+  color:var(--orange);
+}
+
+.cards {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:20px;
+}
+
+.card {
+  border:1px solid var(--line);
+  border-radius:4px;
+  overflow:hidden;
+  background:white;
+}
+
+.thumb {
+  height:155px;
+  background:#d9d4cf;
+  position:relative;
+}
+
+.thumb img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.cardbody {
+  padding:17px;
+}
+
+.category {
+  color:var(--orange);
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:1.2px;
+  text-transform:uppercase;
+}
+
+.card h3 {
+  font:700 21px/1.22 Georgia,serif;
+  margin:8px 0;
+}
+
+.card p {
+  font-size:13px;
+  color:var(--muted);
+  margin:0 0 14px;
+}
+
+.read {
+  font-size:12px;
+  font-weight:800;
+  color:var(--orange);
+}
+
+.about {
+  background:#171717;
+  color:white;
+  padding:42px 0;
+}
+
+.about-grid {
+  display:grid;
+  grid-template-columns:1.2fr 1fr;
+  gap:35px;
+  align-items:center;
+}
+
+.about h2 {
+  font:700 30px Georgia,serif;
+}
+
+.about h2 span {
+  color:var(--orange);
+}
+
+.about p {
+  color:#d0d0d0;
+}
+
+.pillars {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+
+.pillar {
+  border:1px solid #454545;
+  padding:16px;
+  text-align:center;
+  color:white;
+  font-weight:800;
+}
+
+.pillar b {
+  display:block;
+  color:var(--orange);
+  font:700 24px Georgia,serif;
+}
+
+footer {
+  background:#0d0d0d;
+  color:#aaa;
+  padding:28px 0;
+  font-size:12px;
+}
+
+footer .wrap {
+  display:flex;
+  justify-content:space-between;
+  gap:20px;
+  flex-wrap:wrap;
+}
+
+footer strong {
+  color:white;
+}
+
+.notice {
+  font-size:13px;
+  color:var(--muted);
+  margin-top:18px;
+}
+
+@media(max-width:760px) {
+  .topline .wrap {
+    font-size:10px;
+  }
+
+  .brandname {
+    font-size:25px;
+  }
+
+  .brand img {
+    width:64px;
+    height:64px;
+  }
+
+  nav .wrap {
+    align-items:flex-start;
+    padding:7px 0;
+  }
+
+  .links a {
+    padding:9px 7px;
+    font-size:11px;
+  }
+
+  .hero-grid,
+  .about-grid {
+    grid-template-columns:1fr;
+  }
+
+  .lead {
+    min-height:340px;
+  }
+
+  .cards {
+    grid-template-columns:1fr;
+  }
+
+  .thumb {
+    height:190px;
+  }
+}
 </style>
 </head>
+
 <body>
-<div class="topline"><div class="wrap"><span data-fr="Le média de l'information et de la réflexion" data-ht="Medya enfòmasyon ak refleksyon">Le média de l'information et de la réflexion</span><span>UNIPRO • HAÏTI</span></div></div>
-<header class="brandbar"><div class="wrap brand"><img src="assets/logo-unipro.jpg" alt="Logo UNIPRO"><div><div class="brandname">UNIPRO <span>MEDIA</span></div><div class="tagline" data-fr="Union des Intellectuels Progressistes" data-ht="Inyon Entèlektyèl Pwogresis">Union des Intellectuels Progressistes</div></div></div></header>
-<nav><div class="wrap"><div class="links">
-<a href="#accueil" data-fr="Accueil" data-ht="Akèy">Accueil</a><a href="#actualites" data-fr="Actualités" data-ht="Nouvèl">Actualités</a><a href="#politique" data-fr="Politique" data-ht="Politik">Politique</a><a href="#education" data-fr="Éducation" data-ht="Edikasyon">Éducation</a><a href="#societe" data-fr="Société" data-ht="Sosyete">Société</a><a href="#opinions" data-fr="Opinions" data-ht="Opinyon">Opinions</a><a href="#apropos" data-fr="À propos" data-ht="Sou nou">À propos</a>
-</div><button class="lang" id="langBtn" aria-label="Changer de langue">FR / KREYÒL</button></div></nav>
-<div class="breaking"><div class="wrap"><span class="label" data-fr="À la une" data-ht="An tèt nouvèl">À la une</span><strong data-fr="Bienvenue sur UNIPRO MEDIA — votre espace d'information, d'analyse et de réflexion." data-ht="Byenveni sou UNIPRO MEDIA — espas enfòmasyon, analiz ak refleksyon pa nou.">Bienvenue sur UNIPRO MEDIA — votre espace d'information, d'analyse et de réflexion.</strong></div></div>
+
+<div class="topline">
+  <div class="wrap">
+    <span data-fr="Le média de l'information et de la réflexion" data-ht="Medya enfòmasyon ak refleksyon">
+      Le média de l'information et de la réflexion
+    </span>
+    <span>UNIPRO • HAÏTI</span>
+  </div>
+</div>
+
+<header class="brandbar">
+  <div class="wrap brand">
+    <img src="assets/logo-unipro.jpg" alt="Logo UNIPRO">
+    <div>
+      <div class="brandname">UNIPRO <span>MEDIA</span></div>
+      <div class="tagline" data-fr="Union des Intellectuels Progressistes" data-ht="Inyon Entèlektyèl Pwogresis">
+        Union des Intellectuels Progressistes
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap">
+    <div class="links">
+      <a href="#accueil" data-fr="Accueil" data-ht="Akèy">Accueil</a>
+      <a href="#actualites" data-fr="Actualités" data-ht="Nouvèl">Actualités</a>
+      <a href="#politique" data-fr="Politique" data-ht="Politik">Politique</a>
+      <a href="#education" data-fr="Éducation" data-ht="Edikasyon">Éducation</a>
+      <a href="#societe" data-fr="Société" data-ht="Sosyete">Société</a>
+      <a href="#opinions" data-fr="Opinions" data-ht="Opinyon">Opinions</a>
+      <a href="#apropos" data-fr="À propos" data-ht="Sou nou">À propos</a>
+    </div>
+
+    <button class="lang" id="langBtn">
+      FR / KREYÒL
+    </button>
+  </div>
+</nav>
+
+<div class="breaking">
+  <div class="wrap">
+    <span class="label" data-fr="À la une" data-ht="An tèt nouvèl">À la une</span>
+    <strong data-fr="Bienvenue sur UNIPRO MEDIA — votre espace d'information, d'analyse et de réflexion."
+    data-ht="Byenveni sou UNIPRO MEDIA — espas enfòmasyon, analiz ak refleksyon pa nou.">
+      Bienvenue sur UNIPRO MEDIA — votre espace d'information, d'analyse et de réflexion.
+    </strong>
+  </div>
+</div>
+
 <main id="accueil">
-<section class="hero"><div class="wrap hero-grid">
-<article class="lead"><div class="lead-content"><div class="kicker" data-fr="Le regard UNIPRO" data-ht="Je UNIPRO">Le regard UNIPRO</div><h1 data-fr="Comprendre le monde. Éclairer les idées." data-ht="Konprann mond lan. Eklere lide yo.">Comprendre le monde. Éclairer les idées.</h1><p data-fr="Un média engagé dans la diffusion de l'information, le débat d'idées et la compréhension des enjeux de notre société." data-ht="Yon medya ki angaje nan pataj enfòmasyon, deba lide ak konpreyansyon sou gwo defi sosyete nou an.">Un média engagé dans la diffusion de l'information, le débat d'idées et la compréhension des enjeux de notre société.</p><a class="button" href="#actualites" data-fr="Explorer les actualités" data-ht="Dekouvri nouvèl yo">Explorer les actualités</a></div></article>
-<div class="side"><div class="sidecard"><small data-fr="Notre mission" data-ht="Misyon nou">Notre mission</small><h3 data-fr="Informer avec rigueur." data-ht="Enfòme avèk rigè.">Informer avec rigueur.</h3></div><div class="sidecard"><small data-fr="Notre engagement" data-ht="Angajman nou">Notre engagement</small><h3 data-fr="Donner place aux idées." data-ht="Bay lide yo plas.">Donner place aux idées.</h3></div><div class="sidecard"><small data-fr="Notre ambition" data-ht="Anbisyon nou">Notre ambition</small><h3 data-fr="Éclairer le débat public." data-ht="Eklere deba piblik la.">Éclairer le débat public.</h3></div></div>
-</div></section>
-<section class="section" id="actualites"><div class="wrap"><div class="section-head"><h2 data-fr="Dernières <span>publications</span>" data-ht="Dènye <span>piblikasyon yo</span>">Dernières <span>publications</span></h2><a href="#contact" data-fr="TOUTES LES RUBRIQUES →" data-ht="TOUT RUBRIK YO →">TOUTES LES RUBRIQUES →</a></div>
-<div class="cards">
-<p id="articlesLoading" class="notice">
-  Chargement des articles...
-</p>
-</div></section>
-<section class="about" id="apropos"><div class="wrap about-grid"><div><h2>UNIPRO <span>MEDIA</span></h2><p data-fr="UNIPRO MEDIA est la vitrine numérique de l'Union des Intellectuels Progressistes. Sa vocation : informer, analyser et contribuer à une meilleure compréhension des réalités sociales." data-ht="UNIPRO MEDIA se vitrin nimerik Inyon Entèlektyèl Pwogresis yo. Misyon li se enfòme, analize epi kontribye nan yon pi bon konpreyansyon reyalite sosyal yo.">UNIPRO MEDIA est la vitrine numérique de l'Union des Intellectuels Progressistes. Sa vocation : informer, analyser et contribuer à une meilleure compréhension des réalités sociales.</p></div><div class="pillars"><div class="pillar"><b>01</b><span data-fr="Informer" data-ht="Enfòme">Informer</span></div><div class="pillar"><b>02</b><span data-fr="Analyser" data-ht="Analize">Analyser</span></div><div class="pillar"><b>03</b><span data-fr="Éclairer" data-ht="Eklere">Éclairer</span></div></div></div></section>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+
+    <article class="lead">
+      <div class="lead-content">
+        <div class="kicker" data-fr="Le regard UNIPRO" data-ht="Je UNIPRO">
+          Le regard UNIPRO
+        </div>
+
+        <h1 data-fr="Comprendre le monde. Éclairer les idées."
+        data-ht="Konprann mond lan. Eklere lide yo.">
+          Comprendre le monde. Éclairer les idées.
+        </h1>
+
+        <p data-fr="Un média engagé dans la diffusion de l'information, le débat d'idées et la compréhension des enjeux de notre société."
+        data-ht="Yon medya ki angaje nan pataj enfòmasyon, deba lide ak konpreyansyon sou gwo defi sosyete nou an.">
+          Un média engagé dans la diffusion de l'information, le débat d'idées et la compréhension des enjeux de notre société.
+        </p>
+
+        <a class="button" href="#actualites"
+        data-fr="Explorer les actualités"
+        data-ht="Dekouvri nouvèl yo">
+          Explorer les actualités
+        </a>
+      </div>
+    </article>
+
+    <div class="side">
+
+      <div class="sidecard">
+        <small data-fr="Notre mission" data-ht="Misyon nou">Notre mission</small>
+        <h3 data-fr="Informer avec rigueur." data-ht="Enfòme avèk rigè.">Informer avec rigueur.</h3>
+      </div>
+
+      <div class="sidecard">
+        <small data-fr="Notre engagement" data-ht="Angajman nou">Notre engagement</small>
+        <h3 data-fr="Donner place aux idées." data-ht="Bay lide yo plas.">Donner place aux idées.</h3>
+      </div>
+
+      <div class="sidecard">
+        <small data-fr="Notre ambition" data-ht="Anbisyon nou">Notre ambition</small>
+        <h3 data-fr="Éclairer le débat public." data-ht="Eklere deba piblik la.">Éclairer le débat public.</h3>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="section" id="actualites">
+
+  <div class="wrap">
+
+    <div class="section-head">
+      <h2 data-fr="Dernières <span>publications</span>"
+      data-ht="Dènye <span>piblikasyon yo</span>">
+        Dernières <span>publications</span>
+      </h2>
+
+      <a href="#actualites"
+      data-fr="TOUTES LES PUBLICATIONS →"
+      data-ht="TOUT PIBLIKASYON YO →">
+        TOUTES LES PUBLICATIONS →
+      </a>
+    </div>
+
+    <div class="cards" id="articlesContainer">
+      <p id="articlesLoading" class="notice">
+        Chargement des articles...
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<section class="about" id="apropos">
+
+  <div class="wrap about-grid">
+
+    <div>
+      <h2>UNIPRO <span>MEDIA</span></h2>
+
+      <p data-fr="UNIPRO MEDIA est la vitrine numérique de l'Union des Intellectuels Progressistes. Sa vocation : informer, analyser et contribuer à une meilleure compréhension des réalités sociales."
+      data-ht="UNIPRO MEDIA se vitrin nimerik Inyon Entèlektyèl Pwogresis yo. Misyon li se enfòme, analize epi kontribye nan yon pi bon konpreyansyon reyalite sosyal yo.">
+        UNIPRO MEDIA est la vitrine numérique de l'Union des Intellectuels Progressistes. Sa vocation : informer, analyser et contribuer à une meilleure compréhension des réalités sociales.
+      </p>
+    </div>
+
+    <div class="pillars">
+      <div class="pillar"><b>01</b><span data-fr="Informer" data-ht="Enfòme">Informer</span></div>
+      <div class="pillar"><b>02</b><span data-fr="Analyser" data-ht="Analize">Analyser</span></div>
+      <div class="pillar"><b>03</b><span data-fr="Éclairer" data-ht="Eklere">Éclairer</span></div>
+    </div>
+
+  </div>
+</section>
+
 </main>
+
+<footer>
+  <div class="wrap">
+    <strong>UNIPRO MEDIA</strong>
+    <span>© <span id="year"></span> UNIPRO MEDIA — Tous droits réservés.</span>
+  </div>
+</footer>
+
+<!-- SUPABASE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+'use strict';
+
+// CONFIGURATION
+const SUPABASE_URL = 'https://wjxtkcvnubtewhxrwtsh.supabase.co';
+
+const SUPABASE_KEY = 'sb_publishable_aDP4tIbP9s4yVrvselssDA_EsBpDnzE';
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+// LANGUAGE
+let lang = 'fr';
+
+// FOOTER YEAR
+document.getElementById('year').textContent =
   new Date().getFullYear();
 
-const SUPABASE_URL = "https://wjxtkcvnubtewhxrwtsh.supabase.co";
+// LANGUAGE SWITCH
+document.getElementById('langBtn').addEventListener('click', function() {
 
-const SUPABASE_KEY = "sb_publishable_aDP4tIbP9s4yVrvselssDA_EsBpDnzE";
-
-const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-document.getElementById('langBtn').addEventListener('click', () => {
   lang = lang === 'fr' ? 'ht' : 'fr';
 
   document.documentElement.lang = lang;
 
-  document.querySelectorAll('[data-fr]').forEach(el => {
-    const val = el.getAttribute('data-' + lang);
-    if (val !== null) el.innerHTML = val;
+  document.querySelectorAll('[data-fr]').forEach(function(element) {
+
+    const translation = element.getAttribute('data-' + lang);
+
+    if (translation !== null) {
+      element.innerHTML = translation;
+    }
+
   });
 
-  document.getElementById('langBtn').textContent =
-    lang === 'fr' ? 'FR / KREYÒL' : 'KREYÒL / FR';
+  this.textContent = lang === 'fr'
+    ? 'FR / KREYÒL'
+    : 'KREYÒL / FR';
+
+  displayArticles();
+
 });
+
+// LOAD ARTICLES
+let publicArticles = [];
 
 async function loadPublicArticles() {
 
-  const container = document.querySelector('.cards');
-  const loading = document.getElementById('articlesLoading');
+  const container = document.getElementById('articlesContainer');
+
+  container.innerHTML =
+    '<p class="notice">Chargement des articles...</p>';
 
   try {
 
     const { data, error } = await db
       .from('articles')
-      .select('id,title_fr,title_ht,excerpt,content_fr,content_ht,category,image_url,slug,created_at')
+      .select('*')
       .eq('status', 'published')
       .order('created_at', { ascending: false });
 
     if (error) throw error;
 
-    container.innerHTML = '';
+    publicArticles = data || [];
 
-    if (!data || data.length === 0) {
-      container.innerHTML =
-        '<p class="notice">Aucun article publié pour le moment.</p>';
-      return;
-    }
+    displayArticles();
 
-    data.forEach(article => {
-
-      const card = document.createElement('article');
-      card.className = 'card';
-
-      const thumb = document.createElement('div');
-      thumb.className = 'thumb';
-
-      if (article.image_url) {
-        const img = document.createElement('img');
-        img.src = article.image_url;
-        img.alt = article.title_fr || 'UNIPRO MEDIA';
-        img.style.width = '100%';
-        img.style.height = '100%';
-        img.style.objectFit = 'cover';
-        thumb.appendChild(img);
-      }
-
-      const body = document.createElement('div');
-      body.className = 'cardbody';
-
-      const category = document.createElement('div');
-      category.className = 'category';
-      category.textContent = article.category || 'Actualités';
-
-      const title = document.createElement('h3');
-      title.textContent =
-        lang === 'ht'
-          ? (article.title_ht || article.title_fr)
-          : article.title_fr;
-
-      const excerpt = document.createElement('p');
-      excerpt.textContent = article.excerpt || '';
-
-      body.append(category, title, excerpt);
-
-      const content = document.createElement('details');
-
-      const summary = document.createElement('summary');
-      summary.textContent =
-        lang === 'ht' ? 'Li plis →' : 'Lire la suite →';
-
-      summary.style.color = '#ec6627';
-      summary.style.cursor = 'pointer';
-      summary.style.fontWeight = 'bold';
-
-      const fullText = document.createElement('p');
-      fullText.textContent =
-        lang === 'ht'
-          ? (article.content_ht || article.content_fr || '')
-          : (article.content_fr || '');
-
-      content.append(summary, fullText);
-      body.appendChild(content);
-
-      card.append(thumb, body);
-      container.appendChild(card);
-
-    });
-
-  } catch (error) {
+  } catch(error) {
 
     console.error('Erreur Supabase:', error);
 
     container.innerHTML =
-      '<p class="notice">Impossible de charger les articles. Veuillez réessayer.</p>';
+      '<p class="notice">Erreur de chargement des articles. Veuillez réessayer.</p>';
 
   }
+
 }
 
+// DISPLAY ARTICLES
+function displayArticles() {
+
+  const container = document.getElementById('articlesContainer');
+
+  container.innerHTML = '';
+
+  if (!publicArticles.length) {
+
+    container.innerHTML =
+      '<p class="notice">Aucun article publié pour le moment.</p>';
+
+    return;
+
+  }
+
+  publicArticles.forEach(function(article) {
+
+    const card = document.createElement('article');
+
+    card.className = 'card';
+
+    const thumb = document.createElement('div');
+
+    thumb.className = 'thumb';
+
+    if (article.image_url) {
+
+      const img = document.createElement('img');
+
+      img.src = article.image_url;
+
+      img.alt = article.title_fr || 'UNIPRO MEDIA';
+
+      img.loading = 'lazy';
+
+      thumb.appendChild(img);
+
+    }
+
+    const body = document.createElement('div');
+
+    body.className = 'cardbody';
+
+    const category = document.createElement('div');
+
+    category.className = 'category';
+
+    category.textContent = article.category || 'Actualités';
+
+    const title = document.createElement('h3');
+
+    title.textContent = lang === 'ht'
+      ? (article.title_ht || article.title_fr || '')
+      : (article.title_fr || '');
+
+    const excerpt = document.createElement('p');
+
+    excerpt.textContent = article.excerpt || '';
+
+    const details = document.createElement('details');
+
+    const summary = document.createElement('summary');
+
+    summary.className = 'read';
+
+    summary.style.cursor = 'pointer';
+
+    summary.textContent = lang === 'ht'
+      ? 'Li plis →'
+      : 'Lire la suite →';
+
+    const content = document.createElement('p');
+
+    content.textContent = lang === 'ht'
+      ? (article.content_ht || article.content_fr || '')
+      : (article.content_fr || '');
+
+    details.appendChild(summary);
+
+    details.appendChild(content);
+
+    body.appendChild(category);
+
+    body.appendChild(title);
+
+    body.appendChild(excerpt);
+
+    body.appendChild(details);
+
+    card.appendChild(thumb);
+
+    card.appendChild(body);
+
+    container.appendChild(card);
+
+  });
+
+}
+
+// START
 loadPublicArticles();
+
 </script>
+
+</body>
+</html>
