@@ -309,6 +309,26 @@ nav .wrap {
   font-weight:900;
   letter-spacing:1.2px;
   text-transform:uppercase;
+}.category {
+  color:var(--orange);
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:1.2px;
+  text-transform:uppercase;
+}
+
+.article-meta {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 14px;
+  margin:9px 0 12px;
+  color:var(--muted);
+  font-size:11px;
+}
+
+.article-meta .author {
+  color:#444;
+  font-weight:700;
 }
 
 .card h3 {
@@ -732,6 +752,35 @@ function displayArticles() {
 
     category.textContent = article.category || 'Actualités';
 
+    // Date de publication et nom de l'auteur
+    const meta = document.createElement('div');
+    meta.className = 'article-meta';
+
+    const date = document.createElement('span');
+    const publicationDate = article.published_at || article.created_at;
+
+    if (publicationDate) {
+      const parsedDate = new Date(publicationDate);
+      if (!Number.isNaN(parsedDate.getTime())) {
+        date.textContent = lang === 'ht'
+          ? 'Pibliye le ' + parsedDate.toLocaleDateString('fr-FR')
+          : 'Publié le ' + parsedDate.toLocaleDateString('fr-FR');
+      }
+    }
+
+    const author = document.createElement('span');
+    author.className = 'author';
+    const authorName = (article.author_name || '').trim();
+
+    author.textContent = authorName
+      ? (lang === 'ht' ? 'Otè : ' : 'Par : ') + authorName
+      : (lang === 'ht' ? 'Redaksyon UNIPRO' : 'Rédaction UNIPRO');
+
+    if (date.textContent) {
+      meta.appendChild(date);
+    }
+    meta.appendChild(author);
+
     const title = document.createElement('h3');
 
     title.textContent = lang === 'ht'
@@ -765,6 +814,8 @@ function displayArticles() {
     details.appendChild(content);
 
     body.appendChild(category);
+
+    body.appendChild(meta);
 
     body.appendChild(title);
 
