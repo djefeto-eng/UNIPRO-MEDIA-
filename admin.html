@@ -1,79 +1,405 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Administration | UNIPRO MEDIA</title>
-  <link rel="stylesheet" href="admin.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script defer src="admin.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administration | UNIPRO MEDIA</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --orange: #ec6627;
+  --ink: #171717;
+  --muted: #707070;
+  --paper: #fff;
+  --soft: #f6f5f3;
+  --line: #e9e6e2;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--soft);
+  color: var(--ink);
+}
+
+.topbar {
+  background: var(--ink);
+  color: white;
+  padding: 18px 6%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.brand strong {
+  font-size: 22px;
+}
+
+.brand small {
+  display: block;
+  color: #ccc;
+  margin-top: 5px;
+}
+
+.wrap {
+  max-width: 1100px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+.panel {
+  background: white;
+  padding: 30px;
+  margin-bottom: 25px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+
+.login-panel {
+  max-width: 450px;
+  margin: 70px auto;
+}
+
+h1, h2 {
+  margin-top: 0;
+}
+
+.eyebrow {
+  color: var(--orange);
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 18px;
+}
+
+input, textarea, select {
+  width: 100%;
+  padding: 13px;
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font-size: 15px;
+  font-family: inherit;
+}
+
+textarea {
+  resize: vertical;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.button {
+  background: var(--orange);
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.button:hover {
+  opacity: .85;
+}
+
+.button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.ghost {
+  background: #333;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.heading, .list-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.controls, .actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.inline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.inline input {
+  width: auto;
+}
+
+.message {
+  margin-top: 15px;
+  color: #c0392b;
+}
+
+.success {
+  color: #16803c;
+}
+
+.article {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  align-items: center;
+}
+
+.article h3 {
+  margin: 0 0 8px;
+}
+
+.article small {
+  color: var(--muted);
+}
+
+.article-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+footer {
+  text-align: center;
+  padding: 30px;
+  color: var(--muted);
+}
+
+@media(max-width:700px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .heading, .list-head, .article {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .panel {
+    padding: 20px;
+  }
+}
+</style>
 </head>
+
 <body>
-  <header class="topbar">
-    <div class="brand"><span class="mark">U</span><div><strong>UNIPRO MEDIA</strong><small>Administration</small></div></div>
-    <button id="logoutBtn" class="button ghost hidden" type="button">Déconnexion</button>
-  </header>
 
-  <main class="wrap">
-    <section id="loginPanel" class="panel login-panel">
-      <p class="eyebrow">ESPACE RÉSERVÉ</p>
-      <h1>Connexion administrateur</h1>
-      <p class="muted">Connectez-vous avec l’adresse e-mail et le mot de passe de votre compte Supabase.</p>
-      <form id="loginForm">
-        <label>Adresse e-mail
-          <input id="email" type="email" autocomplete="username" required>
-        </label>
-        <label>Mot de passe
-          <input id="password" type="password" autocomplete="current-password" required>
-        </label>
-        <button id="loginBtn" class="button" type="submit">Se connecter</button>
-      </form>
-      <p id="loginMessage" class="message" role="status" aria-live="polite"></p>
-    </section>
+<header class="topbar">
+  <div class="brand">
+    <strong>UNIPRO MEDIA</strong>
+    <small>Administration</small>
+  </div>
 
-    <section id="dashboard" class="hidden">
-      <div class="heading">
-        <div><p class="eyebrow">TABLEAU DE BORD</p><h1>Gestion des articles</h1><p class="muted">Créez, modifiez et gérez les publications du journal.</p></div>
-        <button id="newArticleBtn" class="button" type="button">+ Nouvel article</button>
-      </div>
+  <button id="logoutBtn" class="button ghost hidden">
+    Déconnexion
+  </button>
+</header>
 
-      <section class="panel">
-        <h2 id="formTitle">Nouvel article</h2>
-        <form id="articleForm">
-          <input id="articleId" type="hidden">
-          <div class="grid">
-            <label>Titre (français)<input id="title_fr" required maxlength="220"></label>
-            <label>Titre (kreyòl)<input id="title_ht" maxlength="220"></label>
-            <label>Catégorie<input id="category" placeholder="Politique, Éducation, Société…"></label>
-            <label>Nom de l’auteur<input id="author_name" maxlength="120" placeholder="Nom du journaliste" required></label>
-            <label>Date de publication<input id="published_at" type="datetime-local"></label>
-            <label>Adresse de l’image (URL)<input id="image_url" type="url" placeholder="https://…"></label>
-          </div>
-          <label>Résumé<input id="excerpt" maxlength="350" placeholder="Un court résumé de l’article"></label>
-          <div class="grid">
-            <label>Contenu (français)<textarea id="content_fr" rows="8"></textarea></label>
-            <label>Kontni (kreyòl)<textarea id="content_ht" rows="8"></textarea></label>
-          </div>
-          <div class="controls">
-            <label class="inline">Statut
-              <select id="status"><option value="draft">Brouillon</option><option value="published">Publié</option></select>
-            </label>
-            <label class="inline check"><input id="featured" type="checkbox"> Mettre à la une</label>
-          </div>
-          <div class="actions">
-            <button class="button" type="submit">Enregistrer l’article</button>
-            <button id="cancelEditBtn" class="button ghost" type="button">Annuler</button>
-          </div>
-          <p id="formMessage" class="message" role="status" aria-live="polite"></p>
-        </form>
-      </section>
+<main class="wrap">
 
-      <section class="panel">
-        <div class="list-head"><h2>Mes articles</h2><button id="refreshBtn" class="button ghost" type="button">Actualiser</button></div>
-        <div id="articlesList" class="articles-list"><p class="muted">Chargement…</p></div>
-      </section>
-    </section>
-  </main>
-  <footer>UNIPRO MEDIA · Informer, analyser et éclairer la société.</footer>
+<section id="loginPanel" class="panel login-panel">
+
+<p class="eyebrow">ESPACE RÉSERVÉ</p>
+
+<h1>Connexion administrateur</h1>
+
+<p class="muted">
+Connectez-vous avec votre compte administrateur.
+</p>
+
+<form id="loginForm">
+
+<label>
+Adresse e-mail
+<input id="email" type="email" required>
+</label>
+
+<label>
+Mot de passe
+<input id="password" type="password" required>
+</label>
+
+<button id="loginBtn" class="button" type="submit">
+Se connecter
+</button>
+
+</form>
+
+<p id="loginMessage" class="message"></p>
+
+</section>
+
+
+<section id="dashboard" class="hidden">
+
+<div class="heading">
+
+<div>
+<p class="eyebrow">TABLEAU DE BORD</p>
+<h1>Gestion des articles</h1>
+<p class="muted">Administration du journal UNIPRO MEDIA.</p>
+</div>
+
+<button id="newArticleBtn" class="button">
++ Nouvel article
+</button>
+
+</div>
+
+
+<section class="panel">
+
+<h2 id="formTitle">Nouvel article</h2>
+
+<form id="articleForm">
+
+<input id="articleId" type="hidden">
+
+<div class="grid">
+
+<label>
+Titre en français
+<input id="title_fr" required maxlength="220">
+</label>
+
+<label>
+Titre en kreyòl
+<input id="title_ht" maxlength="220">
+</label>
+
+<label>
+Catégorie
+<input id="category">
+</label>
+
+<label>
+Nom de l'auteur
+<input id="author_name" required maxlength="120">
+</label>
+
+<label>
+Date de publication
+<input id="published_at" type="datetime-local">
+</label>
+
+<label>
+URL de l'image
+<input id="image_url" type="url">
+</label>
+
+</div>
+
+<label>
+Résumé
+<input id="excerpt" maxlength="350">
+</label>
+
+<div class="grid">
+
+<label>
+Contenu en français
+<textarea id="content_fr" rows="10"></textarea>
+</label>
+
+<label>
+Kontni an kreyòl
+<textarea id="content_ht" rows="10"></textarea>
+</label>
+
+</div>
+
+<div class="controls">
+
+<label class="inline">
+Statut
+<select id="status">
+<option value="draft">Brouillon</option>
+<option value="published">Publié</option>
+</select>
+</label>
+
+<label class="inline">
+<input id="featured" type="checkbox">
+Mettre à la une
+</label>
+
+</div>
+
+<div class="actions">
+
+<button class="button" type="submit">
+Enregistrer l'article
+</button>
+
+<button id="cancelEditBtn" class="button ghost" type="button">
+Annuler
+</button>
+
+</div>
+
+<p id="formMessage" class="message"></p>
+
+</form>
+
+</section>
+
+
+<section class="panel">
+
+<div class="list-head">
+<h2>Mes articles</h2>
+
+<button id="refreshBtn" class="button ghost">
+Actualiser
+</button>
+</div>
+
+<div id="articlesList">
+Chargement...
+</div>
+
+</section>
+
+</section>
+
+</main>
+
+<footer>
+UNIPRO MEDIA · Informer, analyser et éclairer la société.
+</footer>
+
+<script src="admin.js"></script>
+
 </body>
 </html>
