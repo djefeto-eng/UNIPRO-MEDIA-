@@ -1,369 +1,79 @@
-```html
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <meta name="description" content="Administration officielle de UNIPRO MEDIA">
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Administration | UNIPRO MEDIA</title>
-
   <link rel="stylesheet" href="admin.css">
-
-  <!-- Supabase -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <!-- JavaScript administration -->
   <script defer src="admin.js"></script>
 </head>
-
 <body>
-
-<header class="topbar">
-
-  <div class="brand">
-    <span class="mark">U</span>
-
-    <div>
-      <strong>UNIPRO MEDIA</strong>
-      <small>Administration</small>
-    </div>
-  </div>
-
-  <button
-    id="logoutBtn"
-    class="button ghost hidden"
-    type="button">
-    Déconnexion
-  </button>
-
-</header>
-
-
-<main class="wrap">
-
-  <!-- CONNEXION ADMINISTRATEUR -->
-
-  <section id="loginPanel" class="panel login-panel">
-
-    <p class="eyebrow">ESPACE RÉSERVÉ</p>
-
-    <h1>Connexion administrateur</h1>
-
-    <p class="muted">
-      Connectez-vous avec votre adresse e-mail
-      et votre mot de passe.
-    </p>
-
-    <form id="loginForm">
-
-      <label>
-        Adresse e-mail
-
-        <input
-          id="email"
-          type="email"
-          placeholder="Votre adresse e-mail"
-          autocomplete="username"
-          required>
-      </label>
-
-
-      <label>
-        Mot de passe
-
-        <input
-          id="password"
-          type="password"
-          placeholder="Votre mot de passe"
-          autocomplete="current-password"
-          required>
-      </label>
-
-
-      <button
-        id="loginBtn"
-        class="button"
-        type="submit">
-
-        Se connecter
-
-      </button>
-
-    </form>
-
-    <p
-      id="loginMessage"
-      class="message"
-      role="status"
-      aria-live="polite">
-    </p>
-
-  </section>
-
-
-  <!-- TABLEAU DE BORD -->
-
-  <section id="dashboard" class="hidden">
-
-    <div class="heading">
-
-      <div>
-
-        <p class="eyebrow">TABLEAU DE BORD</p>
-
-        <h1>Gestion des articles</h1>
-
-        <p class="muted">
-          Créez, modifiez et gérez les publications du journal.
-        </p>
-
-      </div>
-
-      <button
-        id="newArticleBtn"
-        class="button"
-        type="button">
-
-        + Nouvel article
-
-      </button>
-
-    </div>
-
-
-    <!-- FORMULAIRE DE PUBLICATION -->
-
-    <section class="panel">
-
-      <h2 id="formTitle">Nouvel article</h2>
-
-      <form id="articleForm">
-
-        <input id="articleId" type="hidden">
-
-
-        <div class="grid">
-
-          <label>
-            Titre (français)
-
-            <input
-              id="title_fr"
-              type="text"
-              maxlength="220"
-              required>
-          </label>
-
-
-          <label>
-            Titre (kreyòl)
-
-            <input
-              id="title_ht"
-              type="text"
-              maxlength="220">
-          </label>
-
-
-          <label>
-            Catégorie
-
-            <input
-              id="category"
-              type="text"
-              placeholder="Politique, Éducation, Société...">
-          </label>
-
-
-          <label>
-            Nom de l'auteur
-
-            <input
-              id="author_name"
-              type="text"
-              maxlength="120"
-              placeholder="Nom du journaliste"
-              required>
-          </label>
-
-
-          <label>
-            Date de publication
-
-            <input
-              id="published_at"
-              type="datetime-local">
-          </label>
-
-
-          <label>
-            Adresse de l'image (URL)
-
-            <input
-              id="image_url"
-              type="url"
-              placeholder="https://...">
-          </label>
-
-        </div>
-
-
-        <label>
-          Résumé
-
-          <input
-            id="excerpt"
-            type="text"
-            maxlength="350"
-            placeholder="Un court résumé de l'article">
+  <header class="topbar">
+    <div class="brand"><span class="mark">U</span><div><strong>UNIPRO MEDIA</strong><small>Administration</small></div></div>
+    <button id="logoutBtn" class="button ghost hidden" type="button">Déconnexion</button>
+  </header>
+
+  <main class="wrap">
+    <section id="loginPanel" class="panel login-panel">
+      <p class="eyebrow">ESPACE RÉSERVÉ</p>
+      <h1>Connexion administrateur</h1>
+      <p class="muted">Connectez-vous avec l’adresse e-mail et le mot de passe de votre compte Supabase.</p>
+      <form id="loginForm">
+        <label>Adresse e-mail
+          <input id="email" type="email" autocomplete="username" required>
         </label>
-
-
-        <div class="grid">
-
-          <label>
-            Contenu (français)
-
-            <textarea
-              id="content_fr"
-              rows="8"
-              placeholder="Rédigez votre article en français...">
-            </textarea>
-          </label>
-
-
-          <label>
-            Kontni (kreyòl)
-
-            <textarea
-              id="content_ht"
-              rows="8"
-              placeholder="Ekri atik ou an kreyòl...">
-            </textarea>
-          </label>
-
-        </div>
-
-
-        <!-- OPTIONS DE PUBLICATION -->
-
-        <div class="controls">
-
-          <label class="inline">
-
-            Statut
-
-            <select id="status">
-
-              <option value="draft">
-                Brouillon
-              </option>
-
-              <option value="published">
-                Publié
-              </option>
-
-            </select>
-
-          </label>
-
-
-          <label class="inline check">
-
-            <input
-              id="featured"
-              type="checkbox">
-
-            Mettre à la une
-
-          </label>
-
-        </div>
-
-
-        <!-- BOUTONS -->
-
-        <div class="actions">
-
-          <button
-            class="button"
-            type="submit">
-
-            Enregistrer l'article
-
-          </button>
-
-
-          <button
-            id="cancelEditBtn"
-            class="button ghost"
-            type="button">
-
-            Annuler
-
-          </button>
-
-        </div>
-
-
-        <p
-          id="formMessage"
-          class="message"
-          role="status"
-          aria-live="polite">
-        </p>
-
+        <label>Mot de passe
+          <input id="password" type="password" autocomplete="current-password" required>
+        </label>
+        <button id="loginBtn" class="button" type="submit">Se connecter</button>
       </form>
-
+      <p id="loginMessage" class="message" role="status" aria-live="polite"></p>
     </section>
 
-
-    <!-- LISTE DES ARTICLES -->
-
-    <section class="panel">
-
-      <div class="list-head">
-
-        <h2>Mes articles</h2>
-
-        <button
-          id="refreshBtn"
-          class="button ghost"
-          type="button">
-
-          Actualiser
-
-        </button>
-
+    <section id="dashboard" class="hidden">
+      <div class="heading">
+        <div><p class="eyebrow">TABLEAU DE BORD</p><h1>Gestion des articles</h1><p class="muted">Créez, modifiez et gérez les publications du journal.</p></div>
+        <button id="newArticleBtn" class="button" type="button">+ Nouvel article</button>
       </div>
 
+      <section class="panel">
+        <h2 id="formTitle">Nouvel article</h2>
+        <form id="articleForm">
+          <input id="articleId" type="hidden">
+          <div class="grid">
+            <label>Titre (français)<input id="title_fr" required maxlength="220"></label>
+            <label>Titre (kreyòl)<input id="title_ht" maxlength="220"></label>
+            <label>Catégorie<input id="category" placeholder="Politique, Éducation, Société…"></label>
+            <label>Nom de l’auteur<input id="author_name" maxlength="120" placeholder="Nom du journaliste" required></label>
+            <label>Date de publication<input id="published_at" type="datetime-local"></label>
+            <label>Adresse de l’image (URL)<input id="image_url" type="url" placeholder="https://…"></label>
+          </div>
+          <label>Résumé<input id="excerpt" maxlength="350" placeholder="Un court résumé de l’article"></label>
+          <div class="grid">
+            <label>Contenu (français)<textarea id="content_fr" rows="8"></textarea></label>
+            <label>Kontni (kreyòl)<textarea id="content_ht" rows="8"></textarea></label>
+          </div>
+          <div class="controls">
+            <label class="inline">Statut
+              <select id="status"><option value="draft">Brouillon</option><option value="published">Publié</option></select>
+            </label>
+            <label class="inline check"><input id="featured" type="checkbox"> Mettre à la une</label>
+          </div>
+          <div class="actions">
+            <button class="button" type="submit">Enregistrer l’article</button>
+            <button id="cancelEditBtn" class="button ghost" type="button">Annuler</button>
+          </div>
+          <p id="formMessage" class="message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
 
-      <div
-        id="articlesList"
-        class="articles-list">
-
-        <p class="muted">
-          Chargement des articles...
-        </p>
-
-      </div>
-
+      <section class="panel">
+        <div class="list-head"><h2>Mes articles</h2><button id="refreshBtn" class="button ghost" type="button">Actualiser</button></div>
+        <div id="articlesList" class="articles-list"><p class="muted">Chargement…</p></div>
+      </section>
     </section>
-
-  </section>
-
-</main>
-
-
-<footer>
-
-  UNIPRO MEDIA · Informer, analyser et éclairer la société.
-
-</footer>
-
-
+  </main>
+  <footer>UNIPRO MEDIA · Informer, analyser et éclairer la société.</footer>
 </body>
 </html>
-```
