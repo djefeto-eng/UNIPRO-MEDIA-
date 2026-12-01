@@ -1,584 +1,557 @@
-// ========================================
-// UNIPRO MEDIA
-// ADMINISTRATION COMPLETE
-// ========================================
+// ==========================================
+// UNIPRO MEDIA — ADMINISTRATION
+// Articles et modération des commentaires
+// ==========================================
 
-const SUPABASE_URL =
-"https://wjxtkcvnubtewhxrwtsh.supabase.co";
+const SUPABASE_URL = "https://wjxtkcvnubtewhxrwtsh.supabase.co";
 
-const SUPABASE_KEY =
+const SUPABASE_PUBLISHABLE_KEY =
 "sb_publishable_aDP4tIbP9s4yVrvselssDA_EsBpDnzE";
 
-const db = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
+const { createClient } = supabase;
 
-const $ = id => document.getElementById(id);
+const db = createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
 
 let currentUser = null;
 
+// ==========================================
+// OUTILS
+// ==========================================
 
-// ========================================
-// MESSAGES
-// ========================================
+function showMessage(id, message, success = false) {
+  const element = document.getElementById(id);
 
-function showMessage(id, text, success = false) {
+  if (!element) return;
 
-    const el = $(id);
-
-    if (!el) return;
-
-    el.textContent = text;
-
-    el.classList.toggle("success", success);
+  element.textContent = message;
+  element.className = success ? "message success" : "message";
 }
 
-
-// ========================================
-// DATE
-// ========================================
-
-function localDateTime(value) {
-
-    const date = value ? new Date(value) : new Date();
-
-    const local = new Date(
-        date.getTime() - date.getTimezoneOffset() * 60000
-    );
-
-    return local.toISOString().slice(0, 16);
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
 }
 
+function localDateTime(date = new Date()) {
+  const offset = date.getTimezoneOffset();
+  const local = new Date(date.getTime() - offset * 60000);
 
-function slugify(value) {
-
-    return value.toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "")
-        + "-" + Date.now().toString().slice(-6);
-
+  return local.toISOString().slice(0, 16);
 }
 
+function slugify(text) {
+  return text
+    .toString()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
 
-// ========================================
-// LOGIN
-// ========================================
+// ==========================================
+// VERIFICATION ADMINISTRATEUR
+// ==========================================
+
+async function isAdmin(user) {
+  const { data, error } = await db
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Erreur vérification admin:", error);
+    return false;
+  }
+
+  return !!data;
+}
+
+// ==========================================
+// CONNEXION
+// ==========================================
 
 async function login(event) {
+  event.preventDefault();
 
-    event.preventDefault();
+  const button = document.getElementById("loginBtn");
 
-    const button = $("loginBtn");
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
 
-    button.disabled = true;
+  button.disabled = true;
+  button.textContent = "Connexion...";
 
-    showMessage("loginMessage", "Connexion en cours...");
+  showMessage("loginMessage", "");
 
-    try {
+  const { data, error } = await db.auth.signInWithPassword({
+    email,
+    password
+  });
 
-        const email = $("email").value.trim();
+  button.disabled = false;
+  button.textContent = "Se connecter";
 
-        const password = $("password").value;
+  if (error) {
+    showMessage("loginMessage", "Erreur : " + error.message);
+    return;
+  }
 
-        const { data, error } = await db.auth.signInWithPassword({
-            email,
-            password
-        });
+  const authorized = await isAdmin(data.user);
 
-        if (error) {
+  if (!authorized) {
+    await db.auth.signOut();
 
-            showMessage(
-                "loginMessage",
-                "Erreur de connexion : " + error.message
-            );
+    showMessage(
+      "loginMessage",
+      "Accès refusé : ce compte n'est pas administrateur."
+    );
 
-            return;
-        }
+    return;
+  }
 
-        if (!data.user) {
-
-            showMessage(
-                "loginMessage",
-                "Utilisateur introuvable."
-            );
-
-            return;
-        }
-
-        showDashboard(data.user);
-
-        showMessage("loginMessage", "");
-
-    } catch (error) {
-
-        showMessage(
-            "loginMessage",
-            "Erreur technique : " + error.message
-        );
-
-        console.error(error);
-
-    } finally {
-
-        button.disabled = false;
-
-    }
-
+  await showDashboard(data.user);
 }
 
+// ==========================================
+// AFFICHAGE TABLEAU DE BORD
+// ==========================================
 
-// ========================================
-// DASHBOARD
-// ========================================
+async function showDashboard(user) {
+  currentUser = user;
 
-function showDashboard(user) {
+  document.getElementById("loginPanel").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  document.getElementById("logoutBtn").classList.remove("hidden");
 
-    currentUser = user;
-
-    $("loginPanel").classList.add("hidden");
-
-    $("dashboard").classList.remove("hidden");
-
-    $("logoutBtn").classList.remove("hidden");
-
-    loadArticles();
-
+  await loadArticles();
+  await loadComments();
 }
 
-
-// ========================================
-// LOGOUT
-// ========================================
+// ==========================================
+// DECONNEXION
+// ==========================================
 
 async function logout() {
+  await db.auth.signOut();
 
-    const { error } = await db.auth.signOut();
+  currentUser = null;
 
-    if (error) {
-
-        alert(error.message);
-
-        return;
-    }
-
-    currentUser = null;
-
-    $("dashboard").classList.add("hidden");
-
-    $("logoutBtn").classList.add("hidden");
-
-    $("loginPanel").classList.remove("hidden");
-
-    $("loginForm").reset();
-
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("logoutBtn").classList.add("hidden");
+  document.getElementById("loginPanel").classList.remove("hidden");
 }
 
-
-// ========================================
-// RESET FORM
-// ========================================
+// ==========================================
+// FORMULAIRE ARTICLE
+// ==========================================
 
 function resetForm() {
+  document.getElementById("articleForm").reset();
 
-    $("articleForm").reset();
+  document.getElementById("articleId").value = "";
 
-    $("articleId").value = "";
+  document.getElementById("formTitle").textContent =
+    "Nouvel article";
 
-    $("formTitle").textContent = "Nouvel article";
+  document.getElementById("status").value = "draft";
 
-    $("status").value = "draft";
+  document.getElementById("published_at").value =
+    localDateTime();
 
-    $("published_at").value = localDateTime();
-
-    showMessage("formMessage", "");
-
+  showMessage("formMessage", "");
 }
 
-
-// ========================================
-// SAVE ARTICLE
-// ========================================
+// ==========================================
+// ENREGISTRER UN ARTICLE
+// ==========================================
 
 async function saveArticle(event) {
+  event.preventDefault();
 
-    event.preventDefault();
+  if (!currentUser) return;
 
-    if (!currentUser) {
+  const button = document.querySelector(
+    '#articleForm button[type="submit"]'
+  );
 
-        showMessage(
-            "formMessage",
-            "Vous devez être connecté."
-        );
+  button.disabled = true;
+  button.textContent = "Enregistrement...";
 
-        return;
-    }
+  const articleId = document.getElementById("articleId").value;
 
-    const id = $("articleId").value;
+  const title = document.getElementById("title_fr").value.trim();
 
-    const title = $("title_fr").value.trim();
+  const payload = {
+    title_fr: title,
+    title_ht: document.getElementById("title_ht").value.trim(),
+    excerpt: document.getElementById("excerpt").value.trim(),
+    content_fr: document.getElementById("content_fr").value,
+    content_ht: document.getElementById("content_ht").value,
+    category: document.getElementById("category").value.trim(),
+    author_name: document.getElementById("author_name").value.trim(),
+    published_at:
+      document.getElementById("published_at").value
+        ? new Date(
+            document.getElementById("published_at").value
+          ).toISOString()
+        : new Date().toISOString(),
+    image_url: document.getElementById("image_url").value.trim(),
+    status: document.getElementById("status").value,
+    featured: document.getElementById("featured").checked,
+    author_id: currentUser.id,
+    updated_at: new Date().toISOString()
+  };
 
-    const author = $("author_name").value.trim();
+  if (!articleId) {
+    payload.slug = slugify(title) + "-" + Date.now();
+  }
 
-    if (!title || !author) {
+  let result;
 
-        showMessage(
-            "formMessage",
-            "Le titre et le nom de l'auteur sont obligatoires."
-        );
+  if (articleId) {
+    result = await db
+      .from("articles")
+      .update(payload)
+      .eq("id", articleId)
+      .eq("author_id", currentUser.id);
+  } else {
+    result = await db
+      .from("articles")
+      .insert([payload]);
+  }
 
-        return;
-    }
+  button.disabled = false;
+  button.textContent = "Enregistrer l'article";
 
-    const chosenDate = $("published_at").value;
-
-    const payload = {
-
-        title_fr: title,
-
-        title_ht: $("title_ht").value.trim() || null,
-
-        excerpt: $("excerpt").value.trim() || null,
-
-        content_fr: $("content_fr").value.trim() || null,
-
-        content_ht: $("content_ht").value.trim() || null,
-
-        category: $("category").value.trim() || null,
-
-        author_name: author,
-
-        published_at: chosenDate
-            ? new Date(chosenDate).toISOString()
-            : new Date().toISOString(),
-
-        image_url: $("image_url").value.trim() || null,
-
-        status: $("status").value,
-
-        featured: $("featured").checked,
-
-        author_id: currentUser.id,
-
-        updated_at: new Date().toISOString()
-
-    };
-
-    if (!id) {
-
-        payload.slug = slugify(title);
-
-    }
+  if (result.error) {
+    console.error(result.error);
 
     showMessage(
-        "formMessage",
-        "Enregistrement en cours..."
+      "formMessage",
+      "Erreur : " + result.error.message
     );
 
-    try {
+    return;
+  }
 
-        let result;
+  showMessage(
+    "formMessage",
+    "Article enregistré avec succès !",
+    true
+  );
 
-        if (id) {
-
-            result = await db
-                .from("articles")
-                .update(payload)
-                .eq("id", id)
-                .eq("author_id", currentUser.id);
-
-        } else {
-
-            result = await db
-                .from("articles")
-                .insert(payload);
-
-        }
-
-        if (result.error) {
-
-            showMessage(
-                "formMessage",
-                "Erreur Supabase : " + result.error.message
-            );
-
-            console.error(result.error);
-
-            return;
-        }
-
-        showMessage(
-            "formMessage",
-            "Article enregistré avec succès !",
-            true
-        );
-
-        resetForm();
-
-        await loadArticles();
-
-    } catch (error) {
-
-        showMessage(
-            "formMessage",
-            "Erreur technique : " + error.message
-        );
-
-        console.error(error);
-
-    }
-
+  resetForm();
+  await loadArticles();
 }
 
-
-// ========================================
-// LOAD ARTICLES
-// ========================================
+// ==========================================
+// CHARGER LES ARTICLES
+// ==========================================
 
 async function loadArticles() {
+  const container = document.getElementById("articlesList");
 
-    if (!currentUser) return;
+  container.innerHTML = "Chargement...";
 
-    const container = $("articlesList");
+  if (!currentUser) return;
 
-    container.textContent = "Chargement des articles...";
+  const { data, error } = await db
+    .from("articles")
+    .select("*")
+    .eq("author_id", currentUser.id)
+    .order("created_at", { ascending: false });
 
-    try {
+  if (error) {
+    container.textContent = "Erreur : " + error.message;
+    return;
+  }
 
-        const { data, error } = await db
-            .from("articles")
-            .select("*")
-            .eq("author_id", currentUser.id)
-            .order("created_at", {
-                ascending: false
-            });
+  if (!data || data.length === 0) {
+    container.textContent = "Aucun article pour le moment.";
+    return;
+  }
 
-        if (error) throw error;
+  container.innerHTML = data.map(article => `
+    <div class="article">
 
-        container.innerHTML = "";
+      <div>
+        <h3>${escapeHTML(article.title_fr)}</h3>
 
-        if (!data || data.length === 0) {
+        <small>
+          Auteur : ${escapeHTML(article.author_name)}
+          · Statut : ${escapeHTML(article.status)}
+        </small>
+      </div>
 
-            container.textContent = "Aucun article pour le moment.";
+      <div class="article-actions">
 
-            return;
-        }
+        <button
+          class="button ghost"
+          onclick="editArticle('${article.id}')">
+          Modifier
+        </button>
 
-        data.forEach(article => {
+        <button
+          class="button"
+          onclick="deleteArticle('${article.id}')">
+          Supprimer
+        </button>
 
-            const row = document.createElement("div");
+      </div>
 
-            row.className = "article";
-
-            const info = document.createElement("div");
-
-            const title = document.createElement("h3");
-
-            title.textContent = article.title_fr || "Sans titre";
-
-            const meta = document.createElement("small");
-
-            const date = article.published_at
-                ? new Date(article.published_at).toLocaleString("fr-FR")
-                : "";
-
-            meta.textContent =
-                `${article.author_name || "Auteur inconnu"} · ` +
-                `${date} · ` +
-                `${article.category || "Sans catégorie"} · ` +
-                `${article.status === "published" ? "Publié" : "Brouillon"}`;
-
-            info.append(title, meta);
-
-            const actions = document.createElement("div");
-
-            actions.className = "article-actions";
-
-            const edit = document.createElement("button");
-
-            edit.className = "button ghost";
-
-            edit.textContent = "Modifier";
-
-            edit.type = "button";
-
-            edit.addEventListener("click", () => {
-
-                editArticle(article);
-
-            });
-
-            const del = document.createElement("button");
-
-            del.className = "button ghost";
-
-            del.textContent = "Supprimer";
-
-            del.type = "button";
-
-            del.addEventListener("click", () => {
-
-                deleteArticle(article);
-
-            });
-
-            actions.append(edit, del);
-
-            row.append(info, actions);
-
-            container.appendChild(row);
-
-        });
-
-    } catch (error) {
-
-        container.textContent =
-            "Erreur de chargement : " + error.message;
-
-        console.error(error);
-
-    }
-
+    </div>
+  `).join("");
 }
 
+// ==========================================
+// MODIFIER UN ARTICLE
+// ==========================================
 
-// ========================================
-// EDIT ARTICLE
-// ========================================
+async function editArticle(id) {
+  const { data, error } = await db
+    .from("articles")
+    .select("*")
+    .eq("id", id)
+    .eq("author_id", currentUser.id)
+    .single();
 
-function editArticle(article) {
+  if (error) {
+    alert("Impossible de charger cet article : " + error.message);
+    return;
+  }
 
-    $("articleId").value = article.id;
+  document.getElementById("articleId").value = data.id;
+  document.getElementById("title_fr").value = data.title_fr || "";
+  document.getElementById("title_ht").value = data.title_ht || "";
+  document.getElementById("excerpt").value = data.excerpt || "";
+  document.getElementById("content_fr").value = data.content_fr || "";
+  document.getElementById("content_ht").value = data.content_ht || "";
+  document.getElementById("category").value = data.category || "";
+  document.getElementById("author_name").value = data.author_name || "";
+  document.getElementById("image_url").value = data.image_url || "";
+  document.getElementById("status").value = data.status || "draft";
+  document.getElementById("featured").checked = !!data.featured;
 
-    const fields = [
-        "title_fr",
-        "title_ht",
-        "excerpt",
-        "content_fr",
-        "content_ht",
-        "category",
-        "author_name",
-        "image_url",
-        "status"
-    ];
+  document.getElementById("published_at").value =
+    data.published_at
+      ? localDateTime(new Date(data.published_at))
+      : "";
 
-    fields.forEach(key => {
+  document.getElementById("formTitle").textContent =
+    "Modifier l'article";
 
-        $(key).value = article[key] ?? "";
-
-    });
-
-    $("published_at").value =
-        article.published_at
-        ? localDateTime(article.published_at)
-        : "";
-
-    $("featured").checked = Boolean(article.featured);
-
-    $("formTitle").textContent = "Modifier l'article";
-
-    showMessage(
-        "formMessage",
-        "Modifiez les informations puis enregistrez."
-    );
-
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-    });
-
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
 }
 
+// ==========================================
+// SUPPRIMER UN ARTICLE
+// ==========================================
 
-// ========================================
-// DELETE ARTICLE
-// ========================================
+async function deleteArticle(id) {
+  if (!confirm("Voulez-vous vraiment supprimer cet article ?")) {
+    return;
+  }
 
-async function deleteArticle(article) {
+  const { error } = await db
+    .from("articles")
+    .delete()
+    .eq("id", id)
+    .eq("author_id", currentUser.id);
 
-    const confirmDelete = confirm(
-        `Voulez-vous supprimer "${article.title_fr}" ?`
-    );
+  if (error) {
+    alert("Erreur : " + error.message);
+    return;
+  }
 
-    if (!confirmDelete) return;
+  alert("Article supprimé.");
 
-    try {
-
-        const { error } = await db
-            .from("articles")
-            .delete()
-            .eq("id", article.id)
-            .eq("author_id", currentUser.id);
-
-        if (error) throw error;
-
-        alert("Article supprimé avec succès.");
-
-        await loadArticles();
-
-    } catch (error) {
-
-        alert(
-            "Erreur de suppression : " + error.message
-        );
-
-    }
-
+  await loadArticles();
 }
 
+// ==========================================
+// COMMENTAIRES — CHARGEMENT
+// ==========================================
 
-// ========================================
+async function loadComments() {
+  const container = document.getElementById("commentsList");
+
+  container.innerHTML = "Chargement des commentaires...";
+
+  if (!currentUser) return;
+
+  const filter = document.getElementById("commentFilter").value;
+
+  let query = db
+    .from("comments")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (filter !== "all") {
+    query = query.eq("status", filter);
+  }
+
+  const { data, error } = await query;
+
+  if (error) {
+    console.error(error);
+
+    container.textContent =
+      "Erreur de chargement : " + error.message;
+
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    container.textContent = "Aucun commentaire dans cette catégorie.";
+    return;
+  }
+
+  container.innerHTML = data.map(comment => `
+
+    <div class="comment-item">
+
+      <h3>${escapeHTML(comment.author_name)}</h3>
+
+      <small>
+        Date : ${new Date(comment.created_at).toLocaleString("fr-FR")}
+        · Article : ${escapeHTML(comment.article_id)}
+      </small>
+
+      <p>${escapeHTML(comment.content)}</p>
+
+      <strong>
+        Statut : ${escapeHTML(comment.status)}
+      </strong>
+
+      <div class="comment-actions">
+
+        ${comment.status !== "approved" ? `
+          <button
+            class="button approve-button"
+            onclick="updateCommentStatus('${comment.id}', 'approved')">
+            Approuver
+          </button>
+        ` : ""}
+
+        ${comment.status !== "rejected" ? `
+          <button
+            class="button reject-button"
+            onclick="updateCommentStatus('${comment.id}', 'rejected')">
+            Rejeter
+          </button>
+        ` : ""}
+
+      </div>
+
+    </div>
+
+  `).join("");
+}
+
+// ==========================================
+// COMMENTAIRES — APPROUVER / REJETER
+// ==========================================
+
+async function updateCommentStatus(id, status) {
+  if (!["approved", "rejected"].includes(status)) return;
+
+  const confirmation = confirm(
+    status === "approved"
+      ? "Voulez-vous approuver ce commentaire ?"
+      : "Voulez-vous rejeter ce commentaire ?"
+  );
+
+  if (!confirmation) return;
+
+  const { error } = await db
+    .from("comments")
+    .update({ status })
+    .eq("id", id);
+
+  if (error) {
+    alert("Erreur : " + error.message);
+    return;
+  }
+
+  alert(
+    status === "approved"
+      ? "Commentaire approuvé."
+      : "Commentaire rejeté."
+  );
+
+  await loadComments();
+}
+
+// ==========================================
 // INITIALISATION
-// ========================================
+// ==========================================
 
 document.addEventListener("DOMContentLoaded", async () => {
 
-    $("loginForm").addEventListener("submit", login);
+  document
+    .getElementById("loginForm")
+    .addEventListener("submit", login);
 
-    $("logoutBtn").addEventListener("click", logout);
+  document
+    .getElementById("logoutBtn")
+    .addEventListener("click", logout);
 
-    $("articleForm").addEventListener("submit", saveArticle);
+  document
+    .getElementById("articleForm")
+    .addEventListener("submit", saveArticle);
 
-    $("newArticleBtn").addEventListener("click", () => {
+  document
+    .getElementById("newArticleBtn")
+    .addEventListener("click", resetForm);
 
-        resetForm();
+  document
+    .getElementById("cancelEditBtn")
+    .addEventListener("click", resetForm);
 
-        window.scrollTo({
-            top: 0,
-            behavior: "smooth"
-        });
+  document
+    .getElementById("refreshBtn")
+    .addEventListener("click", loadArticles);
 
-    });
+  document
+    .getElementById("refreshCommentsBtn")
+    .addEventListener("click", loadComments);
 
-    $("cancelEditBtn").addEventListener("click", resetForm);
+  document
+    .getElementById("commentFilter")
+    .addEventListener("change", loadComments);
 
-    $("refreshBtn").addEventListener("click", loadArticles);
+  document.getElementById("published_at").value =
+    localDateTime();
 
-    $("published_at").value = localDateTime();
+  const { data, error } = await db.auth.getSession();
 
-    try {
+  if (error) {
+    console.error(error);
+    return;
+  }
 
-        const { data, error } = await db.auth.getSession();
+  if (data.session) {
+    const authorized = await isAdmin(data.session.user);
 
-        if (error) throw error;
-
-        if (data.session?.user) {
-
-            showDashboard(data.session.user);
-
-        }
-
-    } catch (error) {
-
-        showMessage(
-            "loginMessage",
-            "Impossible de vérifier la session : " + error.message
-        );
-
-        console.error(error);
-
+    if (authorized) {
+      await showDashboard(data.session.user);
+    } else {
+      await db.auth.signOut();
     }
+  }
 
 });
