@@ -190,6 +190,38 @@ textarea {
   flex-wrap: wrap;
 }
 
+.comment-item {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.comment-item h3 {
+  margin: 0 0 8px;
+}
+
+.comment-item p {
+  line-height: 1.6;
+}
+
+.comment-item small {
+  color: var(--muted);
+}
+
+.comment-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.approve-button {
+  background: #16803c;
+}
+
+.reject-button {
+  background: #c0392b;
+}
+
 footer {
   text-align: center;
   padding: 30px;
@@ -228,175 +260,226 @@ footer {
 
 <main class="wrap">
 
+<!-- CONNEXION -->
+
 <section id="loginPanel" class="panel login-panel">
 
-<p class="eyebrow">ESPACE RÉSERVÉ</p>
+  <p class="eyebrow">ESPACE RÉSERVÉ</p>
 
-<h1>Connexion administrateur</h1>
+  <h1>Connexion administrateur</h1>
 
-<p class="muted">
-Connectez-vous avec votre compte administrateur.
-</p>
+  <p class="muted">
+    Connectez-vous avec votre compte administrateur.
+  </p>
 
-<form id="loginForm">
+  <form id="loginForm">
 
-<label>
-Adresse e-mail
-<input id="email" type="email" required>
-</label>
+    <label>
+      Adresse e-mail
+      <input id="email" type="email" required>
+    </label>
 
-<label>
-Mot de passe
-<input id="password" type="password" required>
-</label>
+    <label>
+      Mot de passe
+      <input id="password" type="password" required>
+    </label>
 
-<button id="loginBtn" class="button" type="submit">
-Se connecter
-</button>
+    <button id="loginBtn" class="button" type="submit">
+      Se connecter
+    </button>
 
-</form>
+  </form>
 
-<p id="loginMessage" class="message"></p>
+  <p id="loginMessage" class="message"></p>
 
 </section>
 
+
+<!-- TABLEAU DE BORD -->
 
 <section id="dashboard" class="hidden">
 
-<div class="heading">
+  <div class="heading">
 
-<div>
-<p class="eyebrow">TABLEAU DE BORD</p>
-<h1>Gestion des articles</h1>
-<p class="muted">Administration du journal UNIPRO MEDIA.</p>
-</div>
+    <div>
+      <p class="eyebrow">TABLEAU DE BORD</p>
+      <h1>Gestion des articles</h1>
+      <p class="muted">
+        Administration du journal UNIPRO MEDIA.
+      </p>
+    </div>
 
-<button id="newArticleBtn" class="button">
-+ Nouvel article
-</button>
+    <button id="newArticleBtn" class="button">
+      + Nouvel article
+    </button>
 
-</div>
-
-
-<section class="panel">
-
-<h2 id="formTitle">Nouvel article</h2>
-
-<form id="articleForm">
-
-<input id="articleId" type="hidden">
-
-<div class="grid">
-
-<label>
-Titre en français
-<input id="title_fr" required maxlength="220">
-</label>
-
-<label>
-Titre en kreyòl
-<input id="title_ht" maxlength="220">
-</label>
-
-<label>
-Catégorie
-<input id="category">
-</label>
-
-<label>
-Nom de l'auteur
-<input id="author_name" required maxlength="120">
-</label>
-
-<label>
-Date de publication
-<input id="published_at" type="datetime-local">
-</label>
-
-<label>
-URL de l'image
-<input id="image_url" type="url">
-</label>
-
-</div>
-
-<label>
-Résumé
-<input id="excerpt" maxlength="350">
-</label>
-
-<div class="grid">
-
-<label>
-Contenu en français
-<textarea id="content_fr" rows="10"></textarea>
-</label>
-
-<label>
-Kontni an kreyòl
-<textarea id="content_ht" rows="10"></textarea>
-</label>
-
-</div>
-
-<div class="controls">
-
-<label class="inline">
-Statut
-<select id="status">
-<option value="draft">Brouillon</option>
-<option value="published">Publié</option>
-</select>
-</label>
-
-<label class="inline">
-<input id="featured" type="checkbox">
-Mettre à la une
-</label>
-
-</div>
-
-<div class="actions">
-
-<button class="button" type="submit">
-Enregistrer l'article
-</button>
-
-<button id="cancelEditBtn" class="button ghost" type="button">
-Annuler
-</button>
-
-</div>
-
-<p id="formMessage" class="message"></p>
-
-</form>
-
-</section>
+  </div>
 
 
-<section class="panel">
+  <!-- FORMULAIRE ARTICLE -->
 
-<div class="list-head">
-<h2>Mes articles</h2>
+  <section class="panel">
 
-<button id="refreshBtn" class="button ghost">
-Actualiser
-</button>
-</div>
+    <h2 id="formTitle">Nouvel article</h2>
 
-<div id="articlesList">
-Chargement...
-</div>
+    <form id="articleForm">
 
-</section>
+      <input id="articleId" type="hidden">
+
+      <div class="grid">
+
+        <label>
+          Titre en français
+          <input id="title_fr" required maxlength="220">
+        </label>
+
+        <label>
+          Titre en kreyòl
+          <input id="title_ht" maxlength="220">
+        </label>
+
+        <label>
+          Catégorie
+          <input id="category">
+        </label>
+
+        <label>
+          Nom de l'auteur
+          <input id="author_name" required maxlength="120">
+        </label>
+
+        <label>
+          Date de publication
+          <input id="published_at" type="datetime-local">
+        </label>
+
+        <label>
+          URL de l'image
+          <input id="image_url" type="url">
+        </label>
+
+      </div>
+
+      <label>
+        Résumé
+        <input id="excerpt" maxlength="350">
+      </label>
+
+      <div class="grid">
+
+        <label>
+          Contenu en français
+          <textarea id="content_fr" rows="10"></textarea>
+        </label>
+
+        <label>
+          Kontni an kreyòl
+          <textarea id="content_ht" rows="10"></textarea>
+        </label>
+
+      </div>
+
+      <div class="controls">
+
+        <label class="inline">
+          Statut
+          <select id="status">
+            <option value="draft">Brouillon</option>
+            <option value="published">Publié</option>
+          </select>
+        </label>
+
+        <label class="inline">
+          <input id="featured" type="checkbox">
+          Mettre à la une
+        </label>
+
+      </div>
+
+      <div class="actions">
+
+        <button class="button" type="submit">
+          Enregistrer l'article
+        </button>
+
+        <button id="cancelEditBtn" class="button ghost" type="button">
+          Annuler
+        </button>
+
+      </div>
+
+      <p id="formMessage" class="message"></p>
+
+    </form>
+
+  </section>
+
+
+  <!-- LISTE DES ARTICLES -->
+
+  <section class="panel">
+
+    <div class="list-head">
+
+      <h2>Mes articles</h2>
+
+      <button id="refreshBtn" class="button ghost">
+        Actualiser
+      </button>
+
+    </div>
+
+    <div id="articlesList">
+      Chargement...
+    </div>
+
+  </section>
+
+
+  <!-- MODÉRATION DES COMMENTAIRES -->
+
+  <section class="panel">
+
+    <div class="list-head">
+
+      <div>
+        <p class="eyebrow">ESPACE LECTEURS</p>
+        <h2>Gestion des commentaires</h2>
+        <p class="muted">
+          Consultez, approuvez ou rejetez les commentaires des lecteurs.
+        </p>
+      </div>
+
+      <button id="refreshCommentsBtn" class="button ghost">
+        Actualiser
+      </button>
+
+    </div>
+
+    <label>
+      Filtrer les commentaires
+
+      <select id="commentFilter">
+        <option value="pending">En attente</option>
+        <option value="approved">Approuvés</option>
+        <option value="rejected">Rejetés</option>
+        <option value="all">Tous les commentaires</option>
+      </select>
+
+    </label>
+
+    <div id="commentsList">
+      Chargement des commentaires...
+    </div>
+
+  </section>
 
 </section>
 
 </main>
 
 <footer>
-UNIPRO MEDIA · Informer, analyser et éclairer la société.
+  UNIPRO MEDIA · Informer, analyser et éclairer la société.
 </footer>
 
 <script src="admin.js"></script>
