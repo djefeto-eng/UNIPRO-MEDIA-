@@ -409,31 +409,41 @@ button,input,textarea { font:inherit; }
   background:none;
 }
 
-/* ARTICLE MODAL */
+/* ARTICLE MODAL — FENÈT LA KA DEFILE JISKA NAN FEN */
 
 .modal {
   display:none;
   position:fixed;
   inset:0;
+  width:100%;
+  height:100vh;
+  height:100dvh;
   background:rgba(0,0,0,.8);
   z-index:1000;
-  overflow-y:auto;
-  padding:25px 12px;
+  overflow-y:scroll;
+  overflow-x:hidden;
+  padding:25px 12px 50px;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
 }
 
 .modal-content {
   background:white;
+  width:100%;
   max-width:850px;
-  margin:25px auto;
+  min-height:min-content;
+  margin:0 auto 30px;
   border-radius:6px;
   padding:30px;
   position:relative;
+  overflow:visible;
 }
 
 .close-modal {
-  position:absolute;
-  right:18px;
-  top:12px;
+  position:sticky;
+  float:right;
+  top:0;
+  right:0;
   border:0;
   background:var(--orange);
   color:white;
@@ -442,14 +452,17 @@ button,input,textarea { font:inherit; }
   border-radius:50%;
   font-size:20px;
   cursor:pointer;
+  z-index:5;
 }
 
 .modal-content h2 {
   font:700 32px Georgia,serif;
   margin:20px 0 10px;
+  overflow-wrap:anywhere;
 }
 
 .modal-content img {
+  display:block;
   width:100%;
   max-height:420px;
   object-fit:cover;
@@ -458,6 +471,7 @@ button,input,textarea { font:inherit; }
 
 .modal-text {
   white-space:pre-wrap;
+  overflow-wrap:anywhere;
   font-size:16px;
   line-height:1.9;
   color:#333;
@@ -721,7 +735,8 @@ footer strong { color:white; }
   .about-grid { grid-template-columns:1fr; }
   .pillars { grid-template-columns:repeat(3,1fr); }
   .search-box button { padding:0 13px; }
-  .modal-content { padding:22px 17px; }
+  .modal { padding:12px 8px 30px; }
+  .modal-content { width:100%; padding:22px 17px; margin:0 auto 20px; }
   .modal-content h2 { font-size:25px; }
   .auth-area { grid-template-columns:1fr; }
 }
@@ -1445,7 +1460,9 @@ function openArticle(article) {
   clearMessage('commentMessage');
   clearMessage('authMessage');
 
-  document.getElementById('articleModal').style.display = 'block';
+  const modal = document.getElementById('articleModal');
+  modal.style.display = 'block';
+  modal.scrollTop = 0;
   document.body.style.overflow = 'hidden';
 
   loadApprovedComments();
