@@ -774,13 +774,8 @@ body { padding-bottom: 78px; }
 }
 
 .publicite-item a { color: #fff; }
+.publicite-item img { width:42px;height:38px;object-fit:contain;margin-right:10px;border-radius:4px;background:#fff;padding:2px; }
 .publicite-item a:hover { color: #ec6627; }
-.publicite-item { gap:10px; }
-.publicite-item img { width:42px; height:42px; object-fit:contain; background:#fff; border-radius:4px; padding:2px; }
-.publicite-item .pub-copy { display:flex; flex-direction:column; gap:2px; }
-.publicite-item .pub-business { color:#ec6627; font-size:11px; text-transform:uppercase; letter-spacing:.4px; }
-.publicite-item a { display:inline-flex; align-items:center; gap:9px; text-decoration:none; }
-
 
 @keyframes defilementPub {
   from { transform: translateX(0); }
@@ -1036,9 +1031,13 @@ body { padding-bottom: 78px; }
 
 
 <!-- BANDE PUBLICITAIRE FIXE -->
-<div class="publicite-bar" id="publiciteBar" aria-label="Espace publicitaire" style="display:none">
+<div class="publicite-bar" aria-label="Espace publicitaire">
   <div class="publicite-label">PUBLICITÉ</div>
-  <div class="publicite-window"><div class="publicite-track" id="publiciteTrack"></div></div>
+  <div class="publicite-window">
+    <div class="publicite-track" id="publiciteTrack">
+      <div class="publicite-item"><span class="pub-dot">●</span><span>Chargement des annonces…</span></div>
+    </div>
+  </div>
 </div>
 
 <!-- FENÊTRE ARTICLE ET COMMENTAIRES -->
@@ -2020,36 +2019,76 @@ async function loadApprovedComments() {
 /* =================================
    PUBLICITÉS DYNAMIQUES
 ================================= */
+
 async function loadPublicAdvertisements() {
-  const bar = document.getElementById('publiciteBar');
   const track = document.getElementById('publiciteTrack');
-  if (!bar || !track) return;
+  if (!track) return;
+
   try {
-    const { data, error } = await db.from('advertisements')
+    const { data, error } = await db
+      .from('advertisements')
       .select('id,business_name,ad_text,image_url,target_url')
-      .eq('is_active', true).order('created_at', { ascending: false });
+      .eq('is_active', true)
+      .order('created_at', { ascending: false });
+
     if (error) throw error;
-    if (!data || !data.length) { bar.style.display = 'none'; return; }
+
     track.innerHTML = '';
+
+    if (!data || data.length === 0) {
+      const item = document.createElement('div');
+      item.className = 'publicite-item';
+      item.innerHTML = '<span class="pub-dot">●</span><span>Votre entreprise ici — Contactez UNIPRO MEDIA pour annoncer.</span>';
+      track.appendChild(item);
+      return;
+    }
+
     const makeItem = (ad) => {
-      const item = document.createElement('div'); item.className = 'publicite-item';
-      const link = document.createElement('a');
-      link.href = ad.target_url || '#';
-      if (ad.target_url) { link.target = '_blank'; link.rel = 'noopener noreferrer'; }
-      if (ad.image_url) { const image = document.createElement('img'); image.src = ad.image_url; image.alt = ad.business_name || 'Publicité'; image.loading = 'lazy'; link.appendChild(image); }
-      const copy = document.createElement('span'); copy.className = 'pub-copy';
-      const business = document.createElement('strong'); business.className = 'pub-business'; business.textContent = ad.business_name || 'Annonceur';
-      const message = document.createElement('span'); message.textContent = ad.ad_text || 'Découvrez nos produits et services.';
-      copy.append(business, message); link.appendChild(copy); item.appendChild(link); return item;
+      const item = document.createElement('div');
+      item.className = 'publicite-item';
+      if (ad.image_url) {
+        const img = document.createElement('img');
+        img.src = ad.image_url;
+        img.alt = ad.business_name || 'Publicité';
+        img.loading = 'lazy';
+        item.appendChild(img);
+      }
+      const dot = document.createElement('span');
+      dot.className = 'pub-dot';
+      dot.textContent = '●';
+      item.appendChild(dot);
+
+      const label = document.createElement('span');
+      label.textContent = [ad.business_name, ad.ad_text].filter(Boolean).join(' — ');
+      if (ad.target_url) {
+        let url = ad.target_url.trim();
+        if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+        try {
+          const parsed = new URL(url);
+          if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+            const link = document.createElement('a');
+            link.href = parsed.href;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.appendChild(label);
+            item.appendChild(link);
+          } else {
+            item.appendChild(label);
+          }
+        } catch (_) {
+          item.appendChild(label);
+        }
+      } else {
+        item.appendChild(label);
+      }
+      return item;
     };
-    // Deux copies permettent un défilement continu.
-    [...data, ...data].forEach(ad => track.appendChild(makeItem(ad)));
-    const duration = Math.max(18, data.length * 9);
-    track.style.animationDuration = duration + 's';
-    bar.style.display = 'flex';
+
+    data.forEach(ad => track.appendChild(makeItem(ad)));
+    data.forEach(ad => track.appendChild(makeItem(ad)));
   } catch (error) {
-    console.error('Chargement des publicités impossible:', error);
-    bar.style.display = 'none';
+    console.error('Erreur chargement publicités:', error);
+    track.innerHTML = '<div class="publicite-item"><span class="pub-dot">●</span><span>Les annonces seront bientôt disponibles.</span></div>';
   }
 }
 
@@ -2057,10 +2096,10 @@ async function loadPublicAdvertisements() {
    DÉMARRAGE
 ================================= */
 
+loadPublicAdvertisements();
 updateReaderInterface();
 restoreReaderSession();
 loadPublicArticles();
-loadPublicAdvertisements();
 
 </script>
 
