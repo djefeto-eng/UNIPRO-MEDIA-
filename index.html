@@ -710,6 +710,90 @@ footer strong { color:white; }
   border-radius:4px;
 }
 
+
+/* BANDE PUBLICITAIRE FIXE EN BAS DE L’ECRAN */
+body { padding-bottom: 78px; }
+
+.publicite-bar {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: #171717;
+  color: #fff;
+  border-top: 3px solid #ec6627;
+  z-index: 2000;
+}
+
+.publicite-label {
+  height: 100%;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  padding: 0 15px;
+  background: #ec6627;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .5px;
+  z-index: 2;
+}
+
+.publicite-window {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.publicite-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  animation: defilementPub 28s linear infinite;
+}
+
+.publicite-track:hover { animation-play-state: paused; }
+
+.publicite-item {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 32px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.publicite-item .pub-dot {
+  color: #ec6627;
+  font-size: 20px;
+  margin-right: 10px;
+}
+
+.publicite-item a { color: #fff; }
+.publicite-item a:hover { color: #ec6627; }
+.publicite-item { gap:10px; }
+.publicite-item img { width:42px; height:42px; object-fit:contain; background:#fff; border-radius:4px; padding:2px; }
+.publicite-item .pub-copy { display:flex; flex-direction:column; gap:2px; }
+.publicite-item .pub-business { color:#ec6627; font-size:11px; text-transform:uppercase; letter-spacing:.4px; }
+.publicite-item a { display:inline-flex; align-items:center; gap:9px; text-decoration:none; }
+
+
+@keyframes defilementPub {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (max-width: 600px) {
+  .publicite-bar { height: 58px; }
+  body { padding-bottom: 68px; }
+  .publicite-label { padding: 0 9px; font-size: 9px; }
+  .publicite-item { padding: 0 20px; font-size: 12px; }
+}
+
 /* RESPONSIVE */
 
 @media(max-width:850px) {
@@ -949,6 +1033,13 @@ footer strong { color:white; }
        target="_blank" rel="noopener">Facebook</a>
   </div>
 </footer>
+
+
+<!-- BANDE PUBLICITAIRE FIXE -->
+<div class="publicite-bar" id="publiciteBar" aria-label="Espace publicitaire" style="display:none">
+  <div class="publicite-label">PUBLICITÉ</div>
+  <div class="publicite-window"><div class="publicite-track" id="publiciteTrack"></div></div>
+</div>
 
 <!-- FENÊTRE ARTICLE ET COMMENTAIRES -->
 
@@ -1927,12 +2018,49 @@ async function loadApprovedComments() {
 }
 
 /* =================================
+   PUBLICITÉS DYNAMIQUES
+================================= */
+async function loadPublicAdvertisements() {
+  const bar = document.getElementById('publiciteBar');
+  const track = document.getElementById('publiciteTrack');
+  if (!bar || !track) return;
+  try {
+    const { data, error } = await db.from('advertisements')
+      .select('id,business_name,ad_text,image_url,target_url')
+      .eq('is_active', true).order('created_at', { ascending: false });
+    if (error) throw error;
+    if (!data || !data.length) { bar.style.display = 'none'; return; }
+    track.innerHTML = '';
+    const makeItem = (ad) => {
+      const item = document.createElement('div'); item.className = 'publicite-item';
+      const link = document.createElement('a');
+      link.href = ad.target_url || '#';
+      if (ad.target_url) { link.target = '_blank'; link.rel = 'noopener noreferrer'; }
+      if (ad.image_url) { const image = document.createElement('img'); image.src = ad.image_url; image.alt = ad.business_name || 'Publicité'; image.loading = 'lazy'; link.appendChild(image); }
+      const copy = document.createElement('span'); copy.className = 'pub-copy';
+      const business = document.createElement('strong'); business.className = 'pub-business'; business.textContent = ad.business_name || 'Annonceur';
+      const message = document.createElement('span'); message.textContent = ad.ad_text || 'Découvrez nos produits et services.';
+      copy.append(business, message); link.appendChild(copy); item.appendChild(link); return item;
+    };
+    // Deux copies permettent un défilement continu.
+    [...data, ...data].forEach(ad => track.appendChild(makeItem(ad)));
+    const duration = Math.max(18, data.length * 9);
+    track.style.animationDuration = duration + 's';
+    bar.style.display = 'flex';
+  } catch (error) {
+    console.error('Chargement des publicités impossible:', error);
+    bar.style.display = 'none';
+  }
+}
+
+/* =================================
    DÉMARRAGE
 ================================= */
 
 updateReaderInterface();
 restoreReaderSession();
 loadPublicArticles();
+loadPublicAdvertisements();
 
 </script>
 
