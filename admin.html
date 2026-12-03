@@ -76,31 +76,71 @@
         </form>
       </section>
 
-
       <section class="panel" id="adsPanel">
-        <div class="list-head"><div><h2>Gestion des publicités</h2><p class="muted">Ajoutez des annonces qui défileront en bas du site.</p></div><button id="refreshAdsBtn" class="button ghost" type="button">Actualiser</button></div>
+        <div class="list-head">
+          <div>
+            <h2>Gestion des publicités</h2>
+            <p class="muted">Ajoutez des annonces qui défileront en bas du site.</p>
+          </div>
+          <button id="refreshAdsBtn" class="button ghost" type="button">Actualiser</button>
+        </div>
+
         <form id="adForm">
           <input id="adId" type="hidden">
           <div class="grid">
-            <label>Nom de l’entreprise / organisation<input id="adBusiness" maxlength="140" required></label>
-            <label>Lien de destination (URL)<input id="adUrl" type="url" placeholder="https://…"></label>
+            <label>Nom de l’entreprise / organisation
+              <input id="adBusiness" maxlength="140" required>
+            </label>
+            <label>Lien de destination (URL)
+              <input id="adUrl" type="url" placeholder="https://…">
+            </label>
           </div>
-          <label>Texte de la publicité<textarea id="adText" rows="3" maxlength="400" placeholder="Présentez vos produits ou services…"></textarea></label>
-          <label>Image, logo ou bannière (depuis votre ordinateur)<input id="adImage" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+
+          <label>Texte de la publicité
+            <textarea id="adText" rows="3" maxlength="400" placeholder="Présentez vos produits ou services…"></textarea>
+          </label>
+
+          <label>Image, logo ou bannière (depuis votre ordinateur)
+            <input id="adImage" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+          </label>
+
           <p class="muted" id="adImageHelp">Formats acceptés : JPG, PNG, WEBP ou GIF — 5 Mo maximum.</p>
-          <label class="inline check"><input id="adActive" type="checkbox" checked> Publicité active</label>
+
+          <label class="inline check">
+            <input id="adActive" type="checkbox" checked>
+            Publicité active
+          </label>
+
           <div id="adPreview" class="ad-preview muted">Aucune nouvelle image sélectionnée.</div>
-          <div class="actions"><button class="button" type="submit" id="saveAdBtn">Enregistrer la publicité</button><button class="button ghost" id="cancelAdBtn" type="button">Annuler</button></div>
+
+          <div class="actions">
+            <button class="button" type="submit" id="saveAdBtn">Enregistrer la publicité</button>
+            <button class="button ghost" id="cancelAdBtn" type="button">Annuler</button>
+          </div>
+
           <p id="adMessage" class="message" role="status" aria-live="polite"></p>
         </form>
       </section>
-      <section class="panel"><h2>Publicités enregistrées</h2><div id="adsList" class="articles-list"><p class="muted">Chargement…</p></div></section>
+
       <section class="panel">
-        <div class="list-head"><h2>Mes articles</h2><button id="refreshBtn" class="button ghost" type="button">Actualiser</button></div>
-        <div id="articlesList" class="articles-list"><p class="muted">Chargement…</p></div>
+        <h2>Publicités enregistrées</h2>
+        <div id="adsList" class="articles-list">
+          <p class="muted">Chargement…</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="list-head">
+          <h2>Mes articles</h2>
+          <button id="refreshBtn" class="button ghost" type="button">Actualiser</button>
+        </div>
+        <div id="articlesList" class="articles-list">
+          <p class="muted">Chargement…</p>
+        </div>
       </section>
     </section>
   </main>
+
   <footer>UNIPRO MEDIA · Informer, analyser et éclairer la société.</footer>
 </body>
 </html>
