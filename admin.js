@@ -1,355 +1,312 @@
-// ==========================================
+// ============================================
 // UNIPRO MEDIA — ADMINISTRATION
-// Articles et modération des commentaires
-// ==========================================
+// Gestion des articles et des publicités
+// ============================================
 
 const SUPABASE_URL = "https://wjxtkcvnubtewhxrwtsh.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_aDP4tIbP9s4yVrvselssDA_EsBpDnzE";
 
-const SUPABASE_PUBLISHABLE_KEY =
-"sb_publishable_aDP4tIbP9s4yVrvselssDA_EsBpDnzE";
+const $ = (id) => document.getElementById(id);
 
-const { createClient } = supabase;
-
-const db = createClient(
-  SUPABASE_URL,
-  SUPABASE_PUBLISHABLE_KEY
-);
-
+let db;
 let currentUser = null;
+let editingAdImageUrl = null;
 
-// ==========================================
-// OUTILS
-// ==========================================
+// ============================================
+// MESSAGES
+// ============================================
 
-function showMessage(id, message, success = false) {
-  const element = document.getElementById(id);
+function showMessage(id, text, success = false) {
+  const el = $(id);
+  if (!el) return;
 
-  if (!element) return;
-
-  element.textContent = message;
-  element.className = success ? "message success" : "message";
+  el.textContent = text;
+  el.classList.toggle("success", success);
 }
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[char]);
+// ============================================
+// CONNEXION ADMINISTRATEUR
+// ============================================
+
+function setLoggedIn(user) {
+  currentUser = user;
+
+  $("loginPanel").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  $("logoutBtn").classList.remove("hidden");
+
+  loadArticles();
+  loadAdvertisements();
 }
 
-function localDateTime(date = new Date()) {
-  const offset = date.getTimezoneOffset();
-  const local = new Date(date.getTime() - offset * 60000);
+function setLoggedOut() {
+  currentUser = null;
 
-  return local.toISOString().slice(0, 16);
+  $("dashboard").classList.add("hidden");
+  $("logoutBtn").classList.add("hidden");
+  $("loginPanel").classList.remove("hidden");
 }
-
-function slugify(text) {
-  return text
-    .toString()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
-// ==========================================
-// VERIFICATION ADMINISTRATEUR
-// ==========================================
-
-async function isAdmin(user) {
-  const { data, error } = await db
-    .from("admin_users")
-    .select("user_id")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  if (error) {
-    console.error("Erreur vérification admin:", error);
-    return false;
-  }
-
-  return !!data;
-}
-
-// ==========================================
-// CONNEXION
-// ==========================================
 
 async function login(event) {
   event.preventDefault();
 
-  const button = document.getElementById("loginBtn");
-
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-
+  const button = $("loginBtn");
   button.disabled = true;
-  button.textContent = "Connexion...";
 
-  showMessage("loginMessage", "");
+  showMessage("loginMessage", "Connexion en cours…");
 
-  const { data, error } = await db.auth.signInWithPassword({
-    email,
-    password
-  });
+  try {
+    const email = $("email").value.trim();
+    const password = $("password").value;
 
-  button.disabled = false;
-  button.textContent = "Se connecter";
+    const { data, error } = await db.auth.signInWithPassword({
+      email,
+      password
+    });
 
-  if (error) {
-    showMessage("loginMessage", "Erreur : " + error.message);
-    return;
-  }
+    if (error) {
+      showMessage("loginMessage", "Connexion impossible : " + error.message);
+      return;
+    }
 
-  const authorized = await isAdmin(data.user);
+    if (!data.user) {
+      showMessage("loginMessage", "Connexion non confirmée.");
+      return;
+    }
 
-  if (!authorized) {
-    await db.auth.signOut();
+    showMessage("loginMessage", "");
+    setLoggedIn(data.user);
 
+  } catch (error) {
     showMessage(
       "loginMessage",
-      "Accès refusé : ce compte n'est pas administrateur."
+      "Erreur technique : " + (error.message || "Connexion impossible.")
     );
 
-    return;
+    console.error(error);
+
+  } finally {
+    button.disabled = false;
   }
-
-  await showDashboard(data.user);
 }
-
-// ==========================================
-// AFFICHAGE TABLEAU DE BORD
-// ==========================================
-
-async function showDashboard(user) {
-  currentUser = user;
-
-  document.getElementById("loginPanel").classList.add("hidden");
-  document.getElementById("dashboard").classList.remove("hidden");
-  document.getElementById("logoutBtn").classList.remove("hidden");
-
-  await loadArticles();
-  await loadComments();
-}
-
-// ==========================================
-// DECONNEXION
-// ==========================================
 
 async function logout() {
-  await db.auth.signOut();
+  try {
+    const { error } = await db.auth.signOut();
 
-  currentUser = null;
+    if (error) throw error;
 
-  document.getElementById("dashboard").classList.add("hidden");
-  document.getElementById("logoutBtn").classList.add("hidden");
-  document.getElementById("loginPanel").classList.remove("hidden");
+    setLoggedOut();
+    $("loginForm").reset();
+
+    showMessage("loginMessage", "Vous êtes déconnecté.", true);
+
+  } catch (error) {
+    alert("Déconnexion impossible : " + error.message);
+  }
 }
 
-// ==========================================
-// FORMULAIRE ARTICLE
-// ==========================================
+// ============================================
+// GESTION DES ARTICLES
+// ============================================
+
+function slugify(value) {
+  return value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    + "-" + Date.now().toString().slice(-6);
+}
 
 function resetForm() {
-  document.getElementById("articleForm").reset();
+  $("articleForm").reset();
 
-  document.getElementById("articleId").value = "";
-
-  document.getElementById("formTitle").textContent =
-    "Nouvel article";
-
-  document.getElementById("status").value = "draft";
-
-  document.getElementById("published_at").value =
-    localDateTime();
+  $("articleId").value = "";
+  $("formTitle").textContent = "Nouvel article";
+  $("status").value = "draft";
 
   showMessage("formMessage", "");
 }
 
-// ==========================================
-// ENREGISTRER UN ARTICLE
-// ==========================================
-
 async function saveArticle(event) {
   event.preventDefault();
 
-  if (!currentUser) return;
+  if (!currentUser) {
+    showMessage("formMessage", "Reconnectez-vous pour enregistrer un article.");
+    return;
+  }
 
-  const button = document.querySelector(
-    '#articleForm button[type="submit"]'
-  );
-
-  button.disabled = true;
-  button.textContent = "Enregistrement...";
-
-  const articleId = document.getElementById("articleId").value;
-
-  const title = document.getElementById("title_fr").value.trim();
+  const id = $("articleId").value;
+  const title = $("title_fr").value.trim();
+  const chosenDate = $("published_at").value;
 
   const payload = {
     title_fr: title,
-    title_ht: document.getElementById("title_ht").value.trim(),
-    excerpt: document.getElementById("excerpt").value.trim(),
-    content_fr: document.getElementById("content_fr").value,
-    content_ht: document.getElementById("content_ht").value,
-    category: document.getElementById("category").value.trim(),
-    author_name: document.getElementById("author_name").value.trim(),
-    published_at:
-      document.getElementById("published_at").value
-        ? new Date(
-            document.getElementById("published_at").value
-          ).toISOString()
-        : new Date().toISOString(),
-    image_url: document.getElementById("image_url").value.trim(),
-    status: document.getElementById("status").value,
-    featured: document.getElementById("featured").checked,
+    title_ht: $("title_ht").value.trim() || null,
+    excerpt: $("excerpt").value.trim() || null,
+    content_fr: $("content_fr").value.trim() || null,
+    content_ht: $("content_ht").value.trim() || null,
+    category: $("category").value.trim() || null,
+    author_name: $("author_name").value.trim(),
+
+    published_at: chosenDate
+      ? new Date(chosenDate).toISOString()
+      : new Date().toISOString(),
+
+    image_url: $("image_url").value.trim() || null,
+    status: $("status").value,
+    featured: $("featured").checked,
     author_id: currentUser.id,
     updated_at: new Date().toISOString()
   };
 
-  if (!articleId) {
-    payload.slug = slugify(title) + "-" + Date.now();
+  if (!id) {
+    payload.slug = slugify(title);
   }
 
-  let result;
+  showMessage("formMessage", "Enregistrement en cours…");
 
-  if (articleId) {
-    result = await db
-      .from("articles")
-      .update(payload)
-      .eq("id", articleId)
-      .eq("author_id", currentUser.id);
-  } else {
-    result = await db
-      .from("articles")
-      .insert([payload]);
+  try {
+    let result;
+
+    if (id) {
+      result = await db
+        .from("articles")
+        .update(payload)
+        .eq("id", id)
+        .eq("author_id", currentUser.id);
+
+    } else {
+      result = await db
+        .from("articles")
+        .insert(payload);
+    }
+
+    if (result.error) {
+      showMessage("formMessage", "Erreur Supabase : " + result.error.message);
+      console.error(result.error);
+      return;
+    }
+
+    showMessage("formMessage", "Article enregistré avec succès.", true);
+
+    resetForm();
+    await loadArticles();
+
+  } catch (error) {
+    showMessage("formMessage", "Erreur technique : " + error.message);
+    console.error(error);
   }
-
-  button.disabled = false;
-  button.textContent = "Enregistrer l'article";
-
-  if (result.error) {
-    console.error(result.error);
-
-    showMessage(
-      "formMessage",
-      "Erreur : " + result.error.message
-    );
-
-    return;
-  }
-
-  showMessage(
-    "formMessage",
-    "Article enregistré avec succès !",
-    true
-  );
-
-  resetForm();
-  await loadArticles();
 }
-
-// ==========================================
-// CHARGER LES ARTICLES
-// ==========================================
 
 async function loadArticles() {
-  const container = document.getElementById("articlesList");
-
-  container.innerHTML = "Chargement...";
-
   if (!currentUser) return;
 
-  const { data, error } = await db
-    .from("articles")
-    .select("*")
-    .eq("author_id", currentUser.id)
-    .order("created_at", { ascending: false });
+  $("articlesList").innerHTML = "<p class='muted'>Chargement…</p>";
 
-  if (error) {
-    container.textContent = "Erreur : " + error.message;
-    return;
+  try {
+    const { data, error } = await db
+      .from("articles")
+      .select("*")
+      .eq("author_id", currentUser.id)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      $("articlesList").innerHTML =
+        "<p class='muted'>Aucun article pour le moment.</p>";
+      return;
+    }
+
+    $("articlesList").innerHTML = "";
+
+    data.forEach((article) => {
+      const row = document.createElement("div");
+      row.className = "article";
+
+      const info = document.createElement("div");
+
+      const title = document.createElement("h3");
+      title.textContent = article.title_fr || "Article sans titre";
+
+      const meta = document.createElement("small");
+
+      const date = article.published_at
+        ? new Date(article.published_at).toLocaleString("fr-FR")
+        : "";
+
+      meta.textContent =
+        `${article.author_name || "Auteur non précisé"} · ${date} · ` +
+        `${article.category || "Sans catégorie"} · ` +
+        `${article.status === "published" ? "Publié" : "Brouillon"}`;
+
+      info.append(title, meta);
+
+      const actions = document.createElement("div");
+      actions.className = "article-actions";
+
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "button ghost";
+      edit.textContent = "Modifier";
+      edit.addEventListener("click", () => editArticle(article));
+
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "button ghost";
+      del.textContent = "Supprimer";
+      del.addEventListener("click", () => deleteArticle(article));
+
+      actions.append(edit, del);
+      row.append(info, actions);
+
+      $("articlesList").append(row);
+    });
+
+  } catch (error) {
+    $("articlesList").textContent =
+      "Impossible de charger les articles : " + error.message;
+
+    console.error(error);
   }
-
-  if (!data || data.length === 0) {
-    container.textContent = "Aucun article pour le moment.";
-    return;
-  }
-
-  container.innerHTML = data.map(article => `
-    <div class="article">
-
-      <div>
-        <h3>${escapeHTML(article.title_fr)}</h3>
-
-        <small>
-          Auteur : ${escapeHTML(article.author_name)}
-          · Statut : ${escapeHTML(article.status)}
-        </small>
-      </div>
-
-      <div class="article-actions">
-
-        <button
-          class="button ghost"
-          onclick="editArticle('${article.id}')">
-          Modifier
-        </button>
-
-        <button
-          class="button"
-          onclick="deleteArticle('${article.id}')">
-          Supprimer
-        </button>
-
-      </div>
-
-    </div>
-  `).join("");
 }
 
-// ==========================================
-// MODIFIER UN ARTICLE
-// ==========================================
+function editArticle(article) {
+  $("articleId").value = article.id;
 
-async function editArticle(id) {
-  const { data, error } = await db
-    .from("articles")
-    .select("*")
-    .eq("id", id)
-    .eq("author_id", currentUser.id)
-    .single();
+  [
+    "title_fr",
+    "title_ht",
+    "excerpt",
+    "content_fr",
+    "content_ht",
+    "category",
+    "author_name",
+    "image_url",
+    "status"
+  ].forEach((key) => {
+    $(key).value = article[key] ?? "";
+  });
 
-  if (error) {
-    alert("Impossible de charger cet article : " + error.message);
-    return;
+  if (article.published_at) {
+    const d = new Date(article.published_at);
+
+    $("published_at").value = new Date(
+      d.getTime() - d.getTimezoneOffset() * 60000
+    ).toISOString().slice(0, 16);
+
+  } else {
+    $("published_at").value = "";
   }
 
-  document.getElementById("articleId").value = data.id;
-  document.getElementById("title_fr").value = data.title_fr || "";
-  document.getElementById("title_ht").value = data.title_ht || "";
-  document.getElementById("excerpt").value = data.excerpt || "";
-  document.getElementById("content_fr").value = data.content_fr || "";
-  document.getElementById("content_ht").value = data.content_ht || "";
-  document.getElementById("category").value = data.category || "";
-  document.getElementById("author_name").value = data.author_name || "";
-  document.getElementById("image_url").value = data.image_url || "";
-  document.getElementById("status").value = data.status || "draft";
-  document.getElementById("featured").checked = !!data.featured;
+  $("featured").checked = Boolean(article.featured);
 
-  document.getElementById("published_at").value =
-    data.published_at
-      ? localDateTime(new Date(data.published_at))
-      : "";
+  $("formTitle").textContent = "Modifier l’article";
 
-  document.getElementById("formTitle").textContent =
-    "Modifier l'article";
+  showMessage("formMessage", "Modifiez les champs puis enregistrez.");
 
   window.scrollTo({
     top: 0,
@@ -357,201 +314,417 @@ async function editArticle(id) {
   });
 }
 
-// ==========================================
-// SUPPRIMER UN ARTICLE
-// ==========================================
-
-async function deleteArticle(id) {
-  if (!confirm("Voulez-vous vraiment supprimer cet article ?")) {
+async function deleteArticle(article) {
+  if (!confirm(`Supprimer « ${article.title_fr} » ? Cette action est définitive.`)) {
     return;
   }
 
   const { error } = await db
     .from("articles")
     .delete()
-    .eq("id", id)
+    .eq("id", article.id)
     .eq("author_id", currentUser.id);
 
   if (error) {
-    alert("Erreur : " + error.message);
+    alert("Suppression impossible : " + error.message);
+  } else {
+    await loadArticles();
+  }
+}
+
+// ============================================
+// GESTION DES PUBLICITÉS
+// ============================================
+
+function resetAdForm() {
+  $("adForm").reset();
+
+  $("adId").value = "";
+  editingAdImageUrl = null;
+
+  $("adActive").checked = true;
+
+  $("adPreview").textContent =
+    "Aucune nouvelle image sélectionnée.";
+
+  $("saveAdBtn").textContent = "Enregistrer la publicité";
+
+  showMessage("adMessage", "");
+}
+
+// Aperçu de l'image choisie
+
+$("adImage").addEventListener("change", () => {
+  const file = $("adImage").files[0];
+  const preview = $("adPreview");
+
+  preview.innerHTML = "";
+
+  if (!file) {
+    preview.textContent = "Aucune nouvelle image sélectionnée.";
     return;
   }
 
-  alert("Article supprimé.");
-
-  await loadArticles();
-}
-
-// ==========================================
-// COMMENTAIRES — CHARGEMENT
-// ==========================================
-
-async function loadComments() {
-  const container = document.getElementById("commentsList");
-
-  container.innerHTML = "Chargement des commentaires...";
-
-  if (!currentUser) return;
-
-  const filter = document.getElementById("commentFilter").value;
-
-  let query = db
-    .from("comments")
-    .select("*")
-    .order("created_at", { ascending: false });
-
-  if (filter !== "all") {
-    query = query.eq("status", filter);
+  if (!file.type.startsWith("image/")) {
+    preview.textContent = "Veuillez choisir un fichier image.";
+    $("adImage").value = "";
+    return;
   }
 
-  const { data, error } = await query;
+  if (file.size > 5 * 1024 * 1024) {
+    preview.textContent =
+      "L’image dépasse 5 Mo. Choisissez un fichier plus léger.";
 
-  if (error) {
+    $("adImage").value = "";
+    return;
+  }
+
+  const img = document.createElement("img");
+
+  img.src = URL.createObjectURL(file);
+  img.alt = "Aperçu de l’image";
+
+  preview.append("Aperçu : ", img);
+});
+
+// Téléverser l'image dans Supabase Storage
+
+async function uploadAdImage(file) {
+  const safeName = file.name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9._-]/g, "-");
+
+  const path =
+    `${Date.now()}-${crypto.randomUUID()}-${safeName}`;
+
+  const { data, error } = await db
+    .storage
+    .from("advertisements")
+    .upload(path, file, {
+      cacheControl: "3600",
+      upsert: false,
+      contentType: file.type
+    });
+
+  if (error) throw error;
+
+  const { data: publicData } = db
+    .storage
+    .from("advertisements")
+    .getPublicUrl(data.path);
+
+  return publicData.publicUrl;
+}
+
+// Enregistrer une publicité
+
+async function saveAdvertisement(event) {
+  event.preventDefault();
+
+  if (!currentUser) {
+    showMessage("adMessage", "Reconnectez-vous pour gérer les publicités.");
+    return;
+  }
+
+  const file = $("adImage").files[0];
+
+  if (file && (
+    file.size > 5 * 1024 * 1024 ||
+    !file.type.startsWith("image/")
+  )) {
+    showMessage(
+      "adMessage",
+      "Image invalide : choisissez une image de 5 Mo maximum."
+    );
+    return;
+  }
+
+  const button = $("saveAdBtn");
+  button.disabled = true;
+
+  showMessage("adMessage", "Enregistrement de la publicité…");
+
+  try {
+    let imageUrl = editingAdImageUrl;
+
+    if (file) {
+      imageUrl = await uploadAdImage(file);
+    }
+
+    const payload = {
+      business_name: $("adBusiness").value.trim(),
+      ad_text: $("adText").value.trim() || null,
+      image_url: imageUrl || null,
+      target_url: $("adUrl").value.trim() || null,
+      is_active: $("adActive").checked
+    };
+
+    const id = $("adId").value;
+
+    let result;
+
+    if (id) {
+      result = await db
+        .from("advertisements")
+        .update(payload)
+        .eq("id", id);
+
+    } else {
+      result = await db
+        .from("advertisements")
+        .insert(payload);
+    }
+
+    if (result.error) throw result.error;
+
+    showMessage(
+      "adMessage",
+      "Publicité enregistrée avec succès.",
+      true
+    );
+
+    resetAdForm();
+
+    await loadAdvertisements();
+
+  } catch (error) {
+    console.error("Erreur publicité:", error);
+
+    showMessage(
+      "adMessage",
+      "Impossible d’enregistrer : " + (error.message || error)
+    );
+
+  } finally {
+    button.disabled = false;
+  }
+}
+
+// Afficher les publicités enregistrées
+
+async function loadAdvertisements() {
+  const list = $("adsList");
+
+  if (!list || !currentUser) return;
+
+  list.textContent = "Chargement des publicités…";
+
+  try {
+    const { data, error } = await db
+      .from("advertisements")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    list.innerHTML = "";
+
+    if (!data || !data.length) {
+      list.innerHTML =
+        '<p class="muted">Aucune publicité enregistrée.</p>';
+      return;
+    }
+
+    data.forEach((ad) => {
+      const row = document.createElement("div");
+      row.className = "ad-row";
+
+      const info = document.createElement("div");
+      info.className = "ad-row-info";
+
+      if (ad.image_url) {
+        const img = document.createElement("img");
+
+        img.src = ad.image_url;
+        img.alt = "Image publicitaire";
+
+        info.appendChild(img);
+      }
+
+      const details = document.createElement("div");
+
+      const name = document.createElement("strong");
+      name.textContent = ad.business_name;
+
+      const meta = document.createElement("small");
+
+      meta.textContent =
+        `${ad.is_active ? "Active" : "Désactivée"} · ` +
+        `${ad.ad_text || "Sans texte"}`;
+
+      details.append(name, meta);
+      info.appendChild(details);
+
+      const actions = document.createElement("div");
+      actions.className = "article-actions";
+
+      // Modifier
+
+      const edit = document.createElement("button");
+
+      edit.type = "button";
+      edit.className = "button ghost";
+      edit.textContent = "Modifier";
+
+      edit.addEventListener("click", () => {
+        $("adId").value = ad.id;
+
+        $("adBusiness").value = ad.business_name || "";
+        $("adText").value = ad.ad_text || "";
+        $("adUrl").value = ad.target_url || "";
+
+        $("adActive").checked = Boolean(ad.is_active);
+
+        editingAdImageUrl = ad.image_url || null;
+
+        $("adImage").value = "";
+        $("adPreview").innerHTML = "";
+
+        if (ad.image_url) {
+          const img = document.createElement("img");
+
+          img.src = ad.image_url;
+          img.alt = "Image actuelle";
+
+          $("adPreview").append("Image actuelle : ", img);
+
+        } else {
+          $("adPreview").textContent = "Aucune image associée.";
+        }
+
+        $("saveAdBtn").textContent =
+          "Mettre à jour la publicité";
+
+        showMessage(
+          "adMessage",
+          "Modifiez les informations puis enregistrez."
+        );
+
+        $("adsPanel").scrollIntoView({
+          behavior: "smooth"
+        });
+      });
+
+      // Activer / désactiver
+
+      const toggle = document.createElement("button");
+
+      toggle.type = "button";
+      toggle.className = "button ghost";
+      toggle.textContent = ad.is_active ? "Désactiver" : "Activer";
+
+      toggle.addEventListener("click", async () => {
+        const { error } = await db
+          .from("advertisements")
+          .update({ is_active: !ad.is_active })
+          .eq("id", ad.id);
+
+        if (error) {
+          alert("Modification impossible : " + error.message);
+        } else {
+          await loadAdvertisements();
+        }
+      });
+
+      // Supprimer
+
+      const del = document.createElement("button");
+
+      del.type = "button";
+      del.className = "button ghost";
+      del.textContent = "Supprimer";
+
+      del.addEventListener("click", async () => {
+        if (!confirm(
+          `Supprimer la publicité « ${ad.business_name} » ?`
+        )) {
+          return;
+        }
+
+        const { error } = await db
+          .from("advertisements")
+          .delete()
+          .eq("id", ad.id);
+
+        if (error) {
+          alert("Suppression impossible : " + error.message);
+        } else {
+          await loadAdvertisements();
+        }
+      });
+
+      actions.append(edit, toggle, del);
+
+      row.append(info, actions);
+
+      list.appendChild(row);
+    });
+
+  } catch (error) {
+    list.textContent =
+      "Impossible de charger les publicités : " + error.message;
+
     console.error(error);
-
-    container.textContent =
-      "Erreur de chargement : " + error.message;
-
-    return;
   }
-
-  if (!data || data.length === 0) {
-    container.textContent = "Aucun commentaire dans cette catégorie.";
-    return;
-  }
-
-  container.innerHTML = data.map(comment => `
-
-    <div class="comment-item">
-
-      <h3>${escapeHTML(comment.author_name)}</h3>
-
-      <small>
-        Date : ${new Date(comment.created_at).toLocaleString("fr-FR")}
-        · Article : ${escapeHTML(comment.article_id)}
-      </small>
-
-      <p>${escapeHTML(comment.content)}</p>
-
-      <strong>
-        Statut : ${escapeHTML(comment.status)}
-      </strong>
-
-      <div class="comment-actions">
-
-        ${comment.status !== "approved" ? `
-          <button
-            class="button approve-button"
-            onclick="updateCommentStatus('${comment.id}', 'approved')">
-            Approuver
-          </button>
-        ` : ""}
-
-        ${comment.status !== "rejected" ? `
-          <button
-            class="button reject-button"
-            onclick="updateCommentStatus('${comment.id}', 'rejected')">
-            Rejeter
-          </button>
-        ` : ""}
-
-      </div>
-
-    </div>
-
-  `).join("");
 }
 
-// ==========================================
-// COMMENTAIRES — APPROUVER / REJETER
-// ==========================================
-
-async function updateCommentStatus(id, status) {
-  if (!["approved", "rejected"].includes(status)) return;
-
-  const confirmation = confirm(
-    status === "approved"
-      ? "Voulez-vous approuver ce commentaire ?"
-      : "Voulez-vous rejeter ce commentaire ?"
-  );
-
-  if (!confirmation) return;
-
-  const { error } = await db
-    .from("comments")
-    .update({ status })
-    .eq("id", id);
-
-  if (error) {
-    alert("Erreur : " + error.message);
-    return;
-  }
-
-  alert(
-    status === "approved"
-      ? "Commentaire approuvé."
-      : "Commentaire rejeté."
-  );
-
-  await loadComments();
-}
-
-// ==========================================
+// ============================================
 // INITIALISATION
-// ==========================================
+// ============================================
 
 document.addEventListener("DOMContentLoaded", async () => {
 
-  document
-    .getElementById("loginForm")
-    .addEventListener("submit", login);
+  if (!window.supabase || !window.supabase.createClient) {
+    showMessage(
+      "loginMessage",
+      "La bibliothèque Supabase ne s’est pas chargée. Vérifiez votre connexion Internet puis rechargez la page."
+    );
 
-  document
-    .getElementById("logoutBtn")
-    .addEventListener("click", logout);
-
-  document
-    .getElementById("articleForm")
-    .addEventListener("submit", saveArticle);
-
-  document
-    .getElementById("newArticleBtn")
-    .addEventListener("click", resetForm);
-
-  document
-    .getElementById("cancelEditBtn")
-    .addEventListener("click", resetForm);
-
-  document
-    .getElementById("refreshBtn")
-    .addEventListener("click", loadArticles);
-
-  document
-    .getElementById("refreshCommentsBtn")
-    .addEventListener("click", loadComments);
-
-  document
-    .getElementById("commentFilter")
-    .addEventListener("change", loadComments);
-
-  document.getElementById("published_at").value =
-    localDateTime();
-
-  const { data, error } = await db.auth.getSession();
-
-  if (error) {
-    console.error(error);
     return;
   }
 
-  if (data.session) {
-    const authorized = await isAdmin(data.session.user);
+  db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
 
-    if (authorized) {
-      await showDashboard(data.session.user);
-    } else {
-      await db.auth.signOut();
+  $("loginForm").addEventListener("submit", login);
+  $("logoutBtn").addEventListener("click", logout);
+
+  $("articleForm").addEventListener("submit", saveArticle);
+
+  $("newArticleBtn").addEventListener("click", () => {
+    resetForm();
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+  });
+
+  $("cancelEditBtn").addEventListener("click", resetForm);
+  $("refreshBtn").addEventListener("click", loadArticles);
+
+  $("adForm").addEventListener("submit", saveAdvertisement);
+  $("cancelAdBtn").addEventListener("click", resetAdForm);
+  $("refreshAdsBtn").addEventListener("click", loadAdvertisements);
+
+  try {
+    const { data, error } = await db.auth.getSession();
+
+    if (error) throw error;
+
+    if (data.session?.user) {
+      setLoggedIn(data.session.user);
     }
-  }
 
+  } catch (error) {
+    showMessage(
+      "loginMessage",
+      "Impossible de vérifier la session : " + error.message
+    );
+
+    console.error(error);
+  }
 });
