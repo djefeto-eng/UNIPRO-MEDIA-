@@ -530,6 +530,18 @@ button,input,textarea { font:inherit; }
   color:#333;
 }
 
+/* PARTAGE DES ARTICLES */
+.article-share { margin:25px 0 30px; padding:18px; background:#fff8f4; border:1px solid #f1d5c7; border-radius:6px; }
+.article-share h3 { font:700 18px Georgia,serif; margin-bottom:12px; }
+.share-buttons { display:flex; flex-wrap:wrap; gap:8px; }
+.share-btn { border:0; border-radius:4px; padding:9px 12px; color:#fff; font-size:12px; font-weight:bold; cursor:pointer; transition:opacity .2s,transform .2s; }
+.share-btn:hover { opacity:.88; transform:translateY(-1px); }
+.share-whatsapp { background:#25D366; } .share-facebook { background:#1877F2; }
+.share-messenger { background:#0866FF; } .share-telegram { background:#229ED9; }
+.share-x { background:#171717; } .share-copy { background:#555; }
+.share-message { min-height:18px; margin-top:9px; font-size:12px; color:#176b2c; }
+@media(max-width:600px) { .share-buttons { gap:6px; } .share-btn { padding:9px 10px; font-size:11px; } }
+
 /* COMMENTS */
 
 .comments-area {
@@ -1122,6 +1134,20 @@ body { padding-bottom: 78px; }
 
     <div class="modal-text" id="modalText"></div>
 
+    <!-- PARTAGE DE L'ARTICLE -->
+    <section class="article-share" aria-label="Partager cet article">
+      <h3 data-fr="Partager cet article" data-ht="Pataje atik sa a">Partager cet article</h3>
+      <div class="share-buttons">
+        <button type="button" class="share-btn share-whatsapp" data-share="whatsapp">WhatsApp</button>
+        <button type="button" class="share-btn share-facebook" data-share="facebook">Facebook</button>
+        <button type="button" class="share-btn share-messenger" data-share="messenger">Messenger</button>
+        <button type="button" class="share-btn share-telegram" data-share="telegram">Telegram</button>
+        <button type="button" class="share-btn share-x" data-share="x">X</button>
+        <button type="button" class="share-btn share-copy" data-share="copy" data-fr="Copier le lien" data-ht="Kopye lyen an">Copier le lien</button>
+      </div>
+      <p class="share-message" id="shareMessage" aria-live="polite"></p>
+    </section>
+
     <!-- ESPACE COMMENTAIRES -->
 
     <section class="comments-area" id="commentsArea">
@@ -1421,6 +1447,15 @@ async function loadPublicArticles() {
     updateHero();
     displayArticles();
 
+    // Ouvrir automatiquement l'article demandé par un lien partagé.
+    const requestedArticleId = new URLSearchParams(window.location.search).get('article');
+    if (requestedArticleId) {
+      const requestedArticle = publicArticles.find(item =>
+        String(item.id) === String(requestedArticleId)
+      );
+      if (requestedArticle) openArticle(requestedArticle);
+    }
+
   } catch(error) {
 
     console.error('Erreur Supabase:', error);
@@ -1579,12 +1614,99 @@ function displayArticles() {
 }
 
 /* =================================
+   PARTAGE ET LIEN DIRECT DES ARTICLES
+================================= */
+
+function getArticleShareUrl(article) {
+  const url = new URL(window.location.href);
+  url.search = '';
+  url.hash = '';
+  url.searchParams.set('article', article.id);
+  return url.toString();
+}
+
+async function copyArticleLink(url) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(url);
+    } else {
+      const field = document.createElement('textarea');
+      field.value = url;
+      field.style.position = 'fixed';
+      field.style.opacity = '0';
+      document.body.appendChild(field);
+      field.select();
+      const copied = document.execCommand('copy');
+      field.remove();
+      if (!copied) throw new Error('Copie impossible');
+    }
+    return true;
+  } catch (error) {
+    console.error('Erreur copie du lien:', error);
+    return false;
+  }
+}
+
+document.querySelectorAll('[data-share]').forEach(button => {
+  button.addEventListener('click', async () => {
+    const article = publicArticles.find(item => String(item.id) === String(activeArticleId));
+    if (!article) return;
+
+    const url = getArticleShareUrl(article);
+    const title = getTitle(article);
+    const textToShare = title + ' — UNIPRO MEDIA';
+
+    if (button.dataset.share === 'copy') {
+      const copied = await copyArticleLink(url);
+      document.getElementById('shareMessage').textContent = copied
+        ? text('Lien copié. Vous pouvez le partager.', 'Lyen an kopye. Ou kapab pataje li.')
+        : text('Impossible de copier le lien. Copiez-le depuis la barre d’adresse.', 'Nou pa kapab kopye lyen an. Kopye li nan ba adrès la.');
+      return;
+    }
+
+    const encodedUrl = encodeURIComponent(url);
+    const encodedText = encodeURIComponent(textToShare);
+    let shareUrl = '';
+
+    switch (button.dataset.share) {
+      case 'whatsapp':
+        shareUrl = 'https://wa.me/?text=' + encodedText + '%20' + encodedUrl;
+        break;
+      case 'facebook':
+        shareUrl = 'https://www.facebook.com/sharer/sharer.php?u=' + encodedUrl;
+        break;
+      case 'messenger':
+        await copyArticleLink(url);
+        shareUrl = 'https://www.messenger.com/';
+        break;
+      case 'telegram':
+        shareUrl = 'https://t.me/share/url?url=' + encodedUrl + '&text=' + encodedText;
+        break;
+      case 'x':
+        shareUrl = 'https://twitter.com/intent/tweet?url=' + encodedUrl + '&text=' + encodedText;
+        break;
+    }
+
+    if (shareUrl) {
+      window.open(shareUrl, '_blank', 'noopener,noreferrer');
+      if (button.dataset.share === 'messenger') {
+        document.getElementById('shareMessage').textContent =
+          text('Lien copié : collez-le dans votre conversation Messenger.', 'Lyen an kopye: kole li nan konvèsasyon Messenger ou.');
+      }
+    }
+  });
+});
+
+/* =================================
    OUVRIR UN ARTICLE
 ================================= */
 
 function openArticle(article) {
 
   activeArticleId = article.id;
+  const shareUrl = getArticleShareUrl(article);
+  window.history.replaceState({ articleId: article.id }, '', shareUrl);
+  document.getElementById('shareMessage').textContent = '';
 
   document.getElementById('modalCategory').textContent =
     article.category || 'Actualités';
@@ -1625,6 +1747,9 @@ function closeArticle() {
   document.getElementById('articleModal').style.display = 'none';
   document.body.style.overflow = '';
   activeArticleId = null;
+  const cleanUrl = new URL(window.location.href);
+  cleanUrl.searchParams.delete('article');
+  window.history.replaceState({}, '', cleanUrl.toString());
 }
 
 document.getElementById('closeModal')
