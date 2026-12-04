@@ -7,6 +7,7 @@
 <title>UNIPRO MEDIA | Informer, analyser, éclairer</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
 <style>
 :root {
@@ -1244,6 +1245,9 @@ body { padding-bottom: 78px; }
                      minlength="6" required>
             </div>
 
+            <div class="cf-turnstile" data-sitekey="0x4AAAAAAGgSFIe3uUyGjRqO"
+                 data-callback="onTurnstileSuccess"></div>
+
             <button class="form-button" type="submit"
                     data-fr="CRÉER MON COMPTE"
                     data-ht="KREYE KONT MWEN">
@@ -1272,6 +1276,9 @@ body { padding-bottom: 78px; }
                      data-ht="Modpas">Mot de passe</label>
               <input type="password" id="loginPassword" required>
             </div>
+
+            <div class="cf-turnstile" data-sitekey="0x4AAAAAAGgSFIe3uUyGjRqO"
+                 data-callback="onTurnstileSuccess"></div>
 
             <button class="form-button" type="submit"
                     data-fr="SE CONNECTER"
@@ -1358,6 +1365,21 @@ const db = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
+
+// Cloudflare Turnstile: collect and reset CAPTCHA widgets.
+window.turnstileWidgetIds = window.turnstileWidgetIds || [];
+window.onTurnstileSuccess = function(token, widgetId) {
+  if (widgetId && !window.turnstileWidgetIds.includes(widgetId)) {
+    window.turnstileWidgetIds.push(widgetId);
+  }
+};
+
+function resetTurnstileWidgets() {
+  if (!window.turnstile || typeof window.turnstile.reset !== 'function') return;
+  window.turnstileWidgetIds.forEach(function(widgetId) {
+    window.turnstile.reset(widgetId);
+  });
+}
 
 /* =================================
    VARIABLES
@@ -1894,6 +1916,17 @@ document.getElementById('signupForm')
     const name = document.getElementById('signupName').value.trim();
     const email = document.getElementById('signupEmail').value.trim();
     const password = document.getElementById('signupPassword').value;
+    const captchaToken = event.target.querySelector('[name="cf-turnstile-response"]')?.value;
+
+    if (!captchaToken) {
+      showMessage(
+        'authMessage',
+        text('Veuillez terminer la vérification de sécurité.',
+             'Tanpri fini verifikasyon sekirite a.'),
+        'error'
+      );
+      return;
+    }
 
     if (!name || !email || password.length < 6) {
       showMessage(
@@ -1919,7 +1952,8 @@ document.getElementById('signupForm')
             full_name:name
           },
           // Après confirmation, revenir sur la page d’accueil GitHub Pages.
-          emailRedirectTo: 'https://djefeto-eng.github.io/UNIPRO-MEDIA-/'
+          emailRedirectTo: 'https://djefeto-eng.github.io/UNIPRO-MEDIA-/',
+          captchaToken: captchaToken
         }
       });
 
@@ -1965,6 +1999,7 @@ document.getElementById('signupForm')
       button.disabled = false;
       button.textContent =
         text('CRÉER MON COMPTE', 'KREYE KONT MWEN');
+      resetTurnstileWidgets();
     }
 });
 
@@ -1978,6 +2013,17 @@ document.getElementById('loginForm')
 
     const email = document.getElementById('loginEmail').value.trim();
     const password = document.getElementById('loginPassword').value;
+    const captchaToken = event.target.querySelector('[name="cf-turnstile-response"]')?.value;
+
+    if (!captchaToken) {
+      showMessage(
+        'authMessage',
+        text('Veuillez terminer la vérification de sécurité.',
+             'Tanpri fini verifikasyon sekirite a.'),
+        'error'
+      );
+      return;
+    }
 
     const button = event.target.querySelector('button');
     button.disabled = true;
@@ -1987,7 +2033,10 @@ document.getElementById('loginForm')
 
       const { data, error } = await db.auth.signInWithPassword({
         email:email,
-        password:password
+        password:password,
+        options: {
+          captchaToken: captchaToken
+        }
       });
 
       if (error) throw error;
@@ -2018,6 +2067,7 @@ document.getElementById('loginForm')
 
       button.disabled = false;
       button.textContent = text('SE CONNECTER', 'KONEKTE');
+      resetTurnstileWidgets();
     }
 });
 
