@@ -530,17 +530,60 @@ button,input,textarea { font:inherit; }
   color:#333;
 }
 
-/* PARTAGE DES ARTICLES */
-.article-share { margin:25px 0 30px; padding:18px; background:#fff8f4; border:1px solid #f1d5c7; border-radius:6px; }
-.article-share h3 { font:700 18px Georgia,serif; margin-bottom:12px; }
-.share-buttons { display:flex; flex-wrap:wrap; gap:8px; }
-.share-btn { border:0; border-radius:4px; padding:9px 12px; color:#fff; font-size:12px; font-weight:bold; cursor:pointer; transition:opacity .2s,transform .2s; }
-.share-btn:hover { opacity:.88; transform:translateY(-1px); }
-.share-whatsapp { background:#25D366; } .share-facebook { background:#1877F2; }
-.share-messenger { background:#0866FF; } .share-telegram { background:#229ED9; }
-.share-x { background:#171717; } .share-copy { background:#555; }
-.share-message { min-height:18px; margin-top:9px; font-size:12px; color:#176b2c; }
-@media(max-width:600px) { .share-buttons { gap:6px; } .share-btn { padding:9px 10px; font-size:11px; } }
+/* PARTAGE MODERNE DES ARTICLES */
+.article-share {
+  margin:30px 0;
+  padding:24px;
+  border:1px solid rgba(236,102,39,.18);
+  border-radius:18px;
+  background:linear-gradient(135deg,#fffaf7 0%,#fff 70%);
+  box-shadow:0 12px 30px rgba(23,23,23,.06);
+}
+.article-share h3 {
+  display:flex; align-items:center; gap:10px;
+  font:700 19px Georgia,serif; margin-bottom:5px;
+}
+.article-share h3::before {
+  content:""; width:4px; height:23px; border-radius:5px;
+  background:var(--orange);
+}
+.article-share .share-subtitle {
+  color:#777; font-size:12px; margin-bottom:17px;
+}
+.share-buttons { display:flex; flex-wrap:wrap; gap:10px; }
+.share-btn {
+  --share-color:#333;
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  min-height:44px; padding:8px 15px;
+  border:1px solid rgba(0,0,0,.07); border-radius:999px;
+  background:#fff; color:#292929; font-size:12px; font-weight:700;
+  cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,.06);
+  transition:transform .22s ease,box-shadow .22s ease,color .22s ease,border-color .22s ease;
+}
+.share-btn:hover {
+  transform:translateY(-3px); color:var(--share-color);
+  border-color:var(--share-color);
+  box-shadow:0 9px 20px rgba(0,0,0,.12);
+}
+.share-icon {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:27px; height:27px; flex:0 0 27px;
+  border-radius:50%; color:#fff; background:var(--share-color);
+  font-size:12px; font-weight:900; line-height:1;
+}
+.share-whatsapp { --share-color:#20b85a; }
+.share-facebook { --share-color:#1877f2; }
+.share-messenger { --share-color:#087cff; }
+.share-telegram { --share-color:#229ed9; }
+.share-x { --share-color:#171717; }
+.share-copy { --share-color:#ec6627; }
+.share-message { min-height:18px; margin-top:13px; font-size:12px; color:#176b2c; }
+@media(max-width:600px) {
+  .article-share { padding:18px 14px; border-radius:14px; }
+  .share-buttons { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  .share-btn { width:100%; min-width:0; padding:8px 9px; font-size:11px; }
+}
+@media(prefers-reduced-motion:reduce) { .share-btn { transition:none; } }
 
 /* COMMENTS */
 
@@ -1137,13 +1180,14 @@ body { padding-bottom: 78px; }
     <!-- PARTAGE DE L'ARTICLE -->
     <section class="article-share" aria-label="Partager cet article">
       <h3 data-fr="Partager cet article" data-ht="Pataje atik sa a">Partager cet article</h3>
+      <p class="share-subtitle" data-fr="Faites découvrir cette publication autour de vous." data-ht="Fè lòt moun dekouvri piblikasyon sa a.">Faites découvrir cette publication autour de vous.</p>
       <div class="share-buttons">
-        <button type="button" class="share-btn share-whatsapp" data-share="whatsapp">WhatsApp</button>
-        <button type="button" class="share-btn share-facebook" data-share="facebook">Facebook</button>
-        <button type="button" class="share-btn share-messenger" data-share="messenger">Messenger</button>
-        <button type="button" class="share-btn share-telegram" data-share="telegram">Telegram</button>
-        <button type="button" class="share-btn share-x" data-share="x">X</button>
-        <button type="button" class="share-btn share-copy" data-share="copy" data-fr="Copier le lien" data-ht="Kopye lyen an">Copier le lien</button>
+        <button type="button" class="share-btn share-whatsapp" data-share="whatsapp"><span class="share-icon" aria-hidden="true">W</span>WhatsApp</button>
+        <button type="button" class="share-btn share-facebook" data-share="facebook"><span class="share-icon" aria-hidden="true">f</span>Facebook</button>
+        <button type="button" class="share-btn share-messenger" data-share="messenger"><span class="share-icon" aria-hidden="true">M</span>Messenger</button>
+        <button type="button" class="share-btn share-telegram" data-share="telegram"><span class="share-icon" aria-hidden="true">➤</span>Telegram</button>
+        <button type="button" class="share-btn share-x" data-share="x"><span class="share-icon" aria-hidden="true">X</span>X</button>
+        <button type="button" class="share-btn share-copy" data-share="copy" data-fr="Copier le lien" data-ht="Kopye lyen an"><span class="share-icon" aria-hidden="true">↗</span><span data-fr="Copier le lien" data-ht="Kopye lyen an">Copier le lien</span></button>
       </div>
       <p class="share-message" id="shareMessage" aria-live="polite"></p>
     </section>
