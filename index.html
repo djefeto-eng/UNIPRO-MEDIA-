@@ -264,6 +264,38 @@ button,input,textarea { font:inherit; }
   margin-top:7px;
 }
 
+
+/* DIAPORAMA DES FONDATEURS */
+.founders-panel {
+  position:relative;
+  min-height:420px;
+  overflow:hidden;
+  background:#171717;
+  color:#fff;
+  border-radius:6px;
+  border-top:4px solid var(--orange);
+  display:flex;
+  flex-direction:column;
+}
+.founders-heading { padding:16px 18px 8px; }
+.founders-heading small { color:var(--orange); font-size:10px; font-weight:900; letter-spacing:1.5px; text-transform:uppercase; }
+.founders-heading h2 { font:700 22px Georgia,serif; margin-top:4px; }
+.founder-slides { position:relative; flex:1; min-height:300px; }
+.founder-slide { display:none; height:100%; padding:8px 18px 18px; text-align:center; }
+.founder-slide.active { display:flex; flex-direction:column; align-items:center; animation:founderFade .45s ease; }
+.founder-slide img { width:150px; height:165px; object-fit:cover; object-position:center 25%; border:3px solid var(--orange); border-radius:5px; background:#eee; }
+.founder-slide h3 { color:#fff; font:700 20px Georgia,serif; margin:10px 0 5px; }
+.founder-slide p { color:#ddd; font-size:12px; line-height:1.5; max-width:330px; }
+.founder-controls { display:flex; align-items:center; justify-content:center; gap:12px; padding:0 12px 15px; }
+.founder-controls button { border:1px solid #555; background:#292929; color:#fff; width:30px; height:30px; border-radius:50%; cursor:pointer; }
+.founder-controls button:hover { background:var(--orange); border-color:var(--orange); }
+.founder-dots { display:flex; gap:6px; }
+.founder-dot { width:7px; height:7px; border:0; border-radius:50%; background:#777; padding:0; cursor:pointer; }
+.founder-dot.active { background:var(--orange); transform:scale(1.25); }
+@keyframes founderFade { from { opacity:.35; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+@media(max-width:850px) { .founders-panel { min-height:390px; } }
+@media(max-width:600px) { .founders-panel { min-height:390px; } .founder-slide img { width:135px; height:145px; } }
+
 /* SEARCH */
 
 .search-section { padding:15px 0 25px; }
@@ -910,28 +942,38 @@ body { padding-bottom: 78px; }
       </div>
     </article>
 
-    <div class="hero-side">
-      <div class="side-item">
-        <small data-fr="Notre mission" data-ht="Misyon nou">Notre mission</small>
-        <h3 data-fr="Informer avec rigueur." data-ht="Enfòme avèk rigè.">
-          Informer avec rigueur.
-        </h3>
+    <aside class="hero-side founders-panel" aria-label="Présentation des fondateurs de UNIPRO MEDIA">
+      <div class="founders-heading">
+        <small>UNIPRO MEDIA</small>
+        <h2 data-fr="Nos fondateurs" data-ht="Fondatè nou yo">Nos fondateurs</h2>
       </div>
-
-      <div class="side-item">
-        <small data-fr="Notre engagement" data-ht="Angajman nou">Notre engagement</small>
-        <h3 data-fr="Donner place aux idées." data-ht="Bay lide yo plas.">
-          Donner place aux idées.
-        </h3>
+      <div class="founder-slides" id="founderSlides">
+        <article class="founder-slide active">
+          <img src="fondateur-alcina-wisler.webp" alt="Portrait d’Alcina T. Wisler" loading="lazy">
+          <h3>Alcina T. Wisler</h3>
+          <p>Avocat au barreau de la Grande-Rivière-du-Nord, enseignant et étudiant en théologie au Séminaire théologique Concordia d’Haïti.</p>
+        </article>
+        <article class="founder-slide">
+          <img src="fondateur-williamson-charles.webp" alt="Portrait de Williamson Charles" loading="lazy">
+          <h3>Williamson Charles</h3>
+          <p>Avocat au barreau de la Grande-Rivière-du-Nord, enseignant et titulaire d’un master en gouvernance locale.</p>
+        </article>
+        <article class="founder-slide">
+          <img src="fondateur-phaete-fenito.webp" alt="Portrait de Phaete Fenito" loading="lazy">
+          <h3>Phaete Fenito</h3>
+          <p>Informaticien, enseignant et étudiant en théologie au Séminaire théologique Concordia d’Haïti.</p>
+        </article>
       </div>
-
-      <div class="side-item">
-        <small data-fr="Notre ambition" data-ht="Anbisyon nou">Notre ambition</small>
-        <h3 data-fr="Éclairer le débat public." data-ht="Eklere deba piblik la.">
-          Éclairer le débat public.
-        </h3>
+      <div class="founder-controls">
+        <button type="button" id="founderPrev" aria-label="Fondateur précédent">‹</button>
+        <div class="founder-dots" id="founderDots" aria-label="Choisir un fondateur">
+          <button type="button" class="founder-dot active" aria-label="Alcina T. Wisler"></button>
+          <button type="button" class="founder-dot" aria-label="Williamson Charles"></button>
+          <button type="button" class="founder-dot" aria-label="Phaete Fenito"></button>
+        </div>
+        <button type="button" id="founderNext" aria-label="Fondateur suivant">›</button>
       </div>
-    </div>
+    </aside>
 
   </div>
 </section>
