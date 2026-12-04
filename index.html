@@ -949,17 +949,17 @@ body { padding-bottom: 78px; }
       </div>
       <div class="founder-slides" id="founderSlides">
         <article class="founder-slide active">
-          <img src="fondateur-alcina-wisler.webp" alt="Portrait d’Alcina T. Wisler" loading="lazy">
+          <img src="fondateur-alcina-wisler.webp" alt="Portrait d’Alcina T. Wisler" loading="eager">
           <h3>Alcina T. Wisler</h3>
           <p>Avocat au barreau de la Grande-Rivière-du-Nord, enseignant et étudiant en théologie au Séminaire théologique Concordia d’Haïti.</p>
         </article>
         <article class="founder-slide">
-          <img src="fondateur-williamson-charles.webp" alt="Portrait de Williamson Charles" loading="lazy">
+          <img src="fondateur-williamson-charles.webp" alt="Portrait de Williamson Charles" loading="eager">
           <h3>Williamson Charles</h3>
           <p>Avocat au barreau de la Grande-Rivière-du-Nord, enseignant et titulaire d’un master en gouvernance locale.</p>
         </article>
         <article class="founder-slide">
-          <img src="fondateur-phaete-fenito.webp" alt="Portrait de Phaete Fenito" loading="lazy">
+          <img src="fondateur-phaete-fenito.webp" alt="Portrait de Phaete Fenito" loading="eager">
           <h3>Phaete Fenito</h3>
           <p>Informaticien, enseignant et étudiant en théologie au Séminaire théologique Concordia d’Haïti.</p>
         </article>
@@ -2145,6 +2145,64 @@ updateReaderInterface();
 restoreReaderSession();
 loadPublicArticles();
 
+</script>
+
+
+<script>
+/* DIAPORAMA AUTOMATIQUE DES FONDATEURS */
+(function () {
+  function initFounderSlideshow() {
+    const slides = Array.from(document.querySelectorAll('#founderSlides .founder-slide'));
+    const dots = Array.from(document.querySelectorAll('#founderDots .founder-dot'));
+    const prev = document.getElementById('founderPrev');
+    const next = document.getElementById('founderNext');
+    if (slides.length < 2) return;
+
+    let current = Math.max(0, slides.findIndex(slide => slide.classList.contains('active')));
+    let timer = null;
+
+    function showSlide(index) {
+      current = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => {
+        slide.classList.toggle('active', i === current);
+        slide.setAttribute('aria-hidden', i === current ? 'false' : 'true');
+      });
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('active', i === current);
+        dot.setAttribute('aria-current', i === current ? 'true' : 'false');
+      });
+    }
+
+    function stopTimer() {
+      if (timer) window.clearInterval(timer);
+      timer = null;
+    }
+    function startTimer() {
+      stopTimer();
+      timer = window.setInterval(() => showSlide(current + 1), 5000);
+    }
+
+    if (prev) prev.addEventListener('click', () => { showSlide(current - 1); startTimer(); });
+    if (next) next.addEventListener('click', () => { showSlide(current + 1); startTimer(); });
+    dots.forEach((dot, i) => dot.addEventListener('click', () => { showSlide(i); startTimer(); }));
+
+    const panel = document.querySelector('.founders-panel');
+    if (panel) {
+      panel.addEventListener('mouseenter', stopTimer);
+      panel.addEventListener('mouseleave', startTimer);
+      panel.addEventListener('focusin', stopTimer);
+      panel.addEventListener('focusout', startTimer);
+    }
+    showSlide(current);
+    startTimer();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initFounderSlideshow);
+  } else {
+    initFounderSlideshow();
+  }
+})();
 </script>
 
 </body>
