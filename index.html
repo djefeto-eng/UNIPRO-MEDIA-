@@ -753,7 +753,7 @@ body { padding-bottom: 78px; }
   display: flex;
   align-items: center;
   width: max-content;
-  animation: defilementPub 28s linear infinite;
+  animation: defilementPub 60s linear infinite;
 }
 
 .publicite-track:hover { animation-play-state: paused; }
@@ -1685,7 +1685,9 @@ document.getElementById('signupForm')
         options:{
           data:{
             full_name:name
-          }
+          },
+          // Après confirmation, revenir sur la page d’accueil GitHub Pages.
+          emailRedirectTo: 'https://djefeto-eng.github.io/UNIPRO-MEDIA-/'
         }
       });
 
