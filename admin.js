@@ -1,7 +1,6 @@
-// ============================================
-// UNIPRO MEDIA — ADMINISTRATION
-// Gestion des articles et des publicités
-// ============================================
+// UNIPRO MEDIA — Administration Supabase
+// Utilise uniquement la clé publishable dans le navigateur.
+// Ne jamais mettre une clé service_role ici.
 
 const SUPABASE_URL = "https://wjxtkcvnubtewhxrwtsh.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_aDP4tIbP9s4yVrvselssDA_EsBpDnzE";
@@ -10,33 +9,66 @@ const $ = (id) => document.getElementById(id);
 
 let db;
 let currentUser = null;
-let editingAdImageUrl = null;
-
-// ============================================
-// MESSAGES
-// ============================================
 
 function showMessage(id, text, success = false) {
   const el = $(id);
   if (!el) return;
-
   el.textContent = text;
   el.classList.toggle("success", success);
 }
 
-// ============================================
-// CONNEXION ADMINISTRATEUR
-// ============================================
+// Vérification obligatoire du statut administrateur
+async function setLoggedIn(user) {
+  currentUser = null;
+  setLoggedOut();
 
-function setLoggedIn(user) {
-  currentUser = user;
-
-  $("loginPanel").classList.add("hidden");
-  $("dashboard").classList.remove("hidden");
   $("logoutBtn").classList.remove("hidden");
+  showMessage("loginMessage", "Vérification des droits administrateur…");
 
-  loadArticles();
-  loadAdvertisements();
+  try {
+    const { data: adminRecord, error } = await db
+      .from("admin_users")
+      .select("user_id")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!adminRecord) {
+      $("logoutBtn").classList.add("hidden");
+      showMessage(
+        "loginMessage",
+        "Accès refusé : ce compte n’est pas autorisé à administrer UNIPRO MEDIA."
+      );
+      return;
+    }
+
+    currentUser = user;
+
+    $("loginPanel").classList.add("hidden");
+    $("dashboard").classList.remove("hidden");
+    $("logoutBtn").classList.remove("hidden");
+
+    showMessage("loginMessage", "");
+
+    await Promise.all([
+      loadArticles(),
+      loadAdvertisements()
+    ]);
+
+  } catch (error) {
+    currentUser = null;
+    setLoggedOut();
+    $("logoutBtn").classList.add("hidden");
+
+    showMessage(
+      "loginMessage",
+      "Impossible de vérifier les droits administrateur : " +
+      (error.message || error)
+    );
+
+    console.error("Erreur vérification administrateur:", error);
+  }
 }
 
 function setLoggedOut() {
@@ -45,6 +77,26 @@ function setLoggedOut() {
   $("dashboard").classList.add("hidden");
   $("logoutBtn").classList.add("hidden");
   $("loginPanel").classList.remove("hidden");
+}
+
+function slugify(value) {
+  return value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "") +
+    "-" + Date.now().toString().slice(-6);
+}
+
+// FORMULAIRE DES ARTICLES
+
+function resetForm() {
+  $("articleForm").reset();
+  $("articleId").value = "";
+  $("formTitle").textContent = "Nouvel article";
+  $("status").value = "draft";
+  showMessage("formMessage", "");
 }
 
 async function login(event) {
@@ -70,20 +122,23 @@ async function login(event) {
     }
 
     if (!data.user) {
-      showMessage("loginMessage", "Connexion non confirmée.");
+      showMessage(
+        "loginMessage",
+        "Connexion non confirmée. Vérifiez votre compte Supabase."
+      );
       return;
     }
 
-    showMessage("loginMessage", "");
-    setLoggedIn(data.user);
+    await setLoggedIn(data.user);
 
   } catch (error) {
     showMessage(
       "loginMessage",
-      "Erreur technique : " + (error.message || "Connexion impossible.")
+      "Erreur technique : " +
+      (error?.message || "impossible de joindre Supabase.")
     );
 
-    console.error(error);
+    console.error("Erreur de connexion UNIPRO MEDIA:", error);
 
   } finally {
     button.disabled = false;
@@ -106,35 +161,14 @@ async function logout() {
   }
 }
 
-// ============================================
-// GESTION DES ARTICLES
-// ============================================
-
-function slugify(value) {
-  return value
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    + "-" + Date.now().toString().slice(-6);
-}
-
-function resetForm() {
-  $("articleForm").reset();
-
-  $("articleId").value = "";
-  $("formTitle").textContent = "Nouvel article";
-  $("status").value = "draft";
-
-  showMessage("formMessage", "");
-}
-
 async function saveArticle(event) {
   event.preventDefault();
 
   if (!currentUser) {
-    showMessage("formMessage", "Reconnectez-vous pour enregistrer un article.");
+    showMessage(
+      "formMessage",
+      "Reconnectez-vous pour enregistrer un article."
+    );
     return;
   }
 
@@ -185,12 +219,20 @@ async function saveArticle(event) {
     }
 
     if (result.error) {
-      showMessage("formMessage", "Erreur Supabase : " + result.error.message);
-      console.error(result.error);
+      showMessage(
+        "formMessage",
+        "Erreur Supabase : " + result.error.message
+      );
+
+      console.error("Erreur enregistrement article:", result.error);
       return;
     }
 
-    showMessage("formMessage", "Article enregistré avec succès.", true);
+    showMessage(
+      "formMessage",
+      "Article enregistré avec succès.",
+      true
+    );
 
     resetForm();
     await loadArticles();
@@ -204,7 +246,8 @@ async function saveArticle(event) {
 async function loadArticles() {
   if (!currentUser) return;
 
-  $("articlesList").innerHTML = "<p class='muted'>Chargement…</p>";
+  $("articlesList").innerHTML =
+    "<p class='muted'>Chargement…</p>";
 
   try {
     const { data, error } = await db
@@ -270,7 +313,7 @@ async function loadArticles() {
     $("articlesList").textContent =
       "Impossible de charger les articles : " + error.message;
 
-    console.error(error);
+    console.error("Erreur chargement articles:", error);
   }
 }
 
@@ -294,30 +337,32 @@ function editArticle(article) {
   if (article.published_at) {
     const d = new Date(article.published_at);
 
-    $("published_at").value = new Date(
-      d.getTime() - d.getTimezoneOffset() * 60000
-    ).toISOString().slice(0, 16);
+    $("published_at").value =
+      new Date(
+        d.getTime() - d.getTimezoneOffset() * 60000
+      ).toISOString().slice(0, 16);
 
   } else {
     $("published_at").value = "";
   }
 
   $("featured").checked = Boolean(article.featured);
-
   $("formTitle").textContent = "Modifier l’article";
 
-  showMessage("formMessage", "Modifiez les champs puis enregistrez.");
+  showMessage(
+    "formMessage",
+    "Modifiez les champs puis enregistrez."
+  );
 
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 async function deleteArticle(article) {
-  if (!confirm(`Supprimer « ${article.title_fr} » ? Cette action est définitive.`)) {
-    return;
-  }
+  if (!currentUser) return;
+
+  if (!confirm(
+    `Supprimer « ${article.title_fr} » ? Cette action est définitive.`
+  )) return;
 
   const { error } = await db
     .from("articles")
@@ -332,13 +377,12 @@ async function deleteArticle(article) {
   }
 }
 
-// ============================================
 // GESTION DES PUBLICITÉS
-// ============================================
+
+let editingAdImageUrl = null;
 
 function resetAdForm() {
   $("adForm").reset();
-
   $("adId").value = "";
   editingAdImageUrl = null;
 
@@ -347,12 +391,11 @@ function resetAdForm() {
   $("adPreview").textContent =
     "Aucune nouvelle image sélectionnée.";
 
-  $("saveAdBtn").textContent = "Enregistrer la publicité";
+  $("saveAdBtn").textContent =
+    "Enregistrer la publicité";
 
   showMessage("adMessage", "");
 }
-
-// Aperçu de l'image choisie
 
 $("adImage").addEventListener("change", () => {
   const file = $("adImage").files[0];
@@ -380,14 +423,11 @@ $("adImage").addEventListener("change", () => {
   }
 
   const img = document.createElement("img");
-
   img.src = URL.createObjectURL(file);
   img.alt = "Aperçu de l’image";
 
   preview.append("Aperçu : ", img);
 });
-
-// Téléverser l'image dans Supabase Storage
 
 async function uploadAdImage(file) {
   const safeName = file.name
@@ -409,35 +449,33 @@ async function uploadAdImage(file) {
 
   if (error) throw error;
 
-  const { data: publicData } = db
+  return db
     .storage
     .from("advertisements")
-    .getPublicUrl(data.path);
-
-  return publicData.publicUrl;
+    .getPublicUrl(data.path).data.publicUrl;
 }
-
-// Enregistrer une publicité
 
 async function saveAdvertisement(event) {
   event.preventDefault();
 
   if (!currentUser) {
-    showMessage("adMessage", "Reconnectez-vous pour gérer les publicités.");
-    return;
+    return showMessage(
+      "adMessage",
+      "Reconnectez-vous pour gérer les publicités."
+    );
   }
 
   const file = $("adImage").files[0];
 
-  if (file && (
-    file.size > 5 * 1024 * 1024 ||
-    !file.type.startsWith("image/")
-  )) {
-    showMessage(
+  if (
+    file &&
+    (file.size > 5 * 1024 * 1024 ||
+    !file.type.startsWith("image/"))
+  ) {
+    return showMessage(
       "adMessage",
       "Image invalide : choisissez une image de 5 Mo maximum."
     );
-    return;
   }
 
   const button = $("saveAdBtn");
@@ -462,19 +500,14 @@ async function saveAdvertisement(event) {
 
     const id = $("adId").value;
 
-    let result;
-
-    if (id) {
-      result = await db
-        .from("advertisements")
-        .update(payload)
-        .eq("id", id);
-
-    } else {
-      result = await db
-        .from("advertisements")
-        .insert(payload);
-    }
+    const result = id
+      ? await db
+          .from("advertisements")
+          .update(payload)
+          .eq("id", id)
+      : await db
+          .from("advertisements")
+          .insert(payload);
 
     if (result.error) throw result.error;
 
@@ -485,7 +518,6 @@ async function saveAdvertisement(event) {
     );
 
     resetAdForm();
-
     await loadAdvertisements();
 
   } catch (error) {
@@ -493,15 +525,14 @@ async function saveAdvertisement(event) {
 
     showMessage(
       "adMessage",
-      "Impossible d’enregistrer : " + (error.message || error)
+      "Impossible d’enregistrer : " +
+      (error.message || error)
     );
 
   } finally {
     button.disabled = false;
   }
 }
-
-// Afficher les publicités enregistrées
 
 async function loadAdvertisements() {
   const list = $("adsList");
@@ -526,7 +557,7 @@ async function loadAdvertisements() {
       return;
     }
 
-    data.forEach((ad) => {
+    data.forEach(ad => {
       const row = document.createElement("div");
       row.className = "ad-row";
 
@@ -535,10 +566,8 @@ async function loadAdvertisements() {
 
       if (ad.image_url) {
         const img = document.createElement("img");
-
         img.src = ad.image_url;
         img.alt = "Image publicitaire";
-
         info.appendChild(img);
       }
 
@@ -548,7 +577,6 @@ async function loadAdvertisements() {
       name.textContent = ad.business_name;
 
       const meta = document.createElement("small");
-
       meta.textContent =
         `${ad.is_active ? "Active" : "Désactivée"} · ` +
         `${ad.ad_text || "Sans texte"}`;
@@ -559,23 +587,18 @@ async function loadAdvertisements() {
       const actions = document.createElement("div");
       actions.className = "article-actions";
 
-      // Modifier
-
       const edit = document.createElement("button");
-
       edit.type = "button";
       edit.className = "button ghost";
       edit.textContent = "Modifier";
 
       edit.addEventListener("click", () => {
         $("adId").value = ad.id;
-
         $("adBusiness").value = ad.business_name || "";
         $("adText").value = ad.ad_text || "";
         $("adUrl").value = ad.target_url || "";
 
         $("adActive").checked = Boolean(ad.is_active);
-
         editingAdImageUrl = ad.image_url || null;
 
         $("adImage").value = "";
@@ -583,14 +606,13 @@ async function loadAdvertisements() {
 
         if (ad.image_url) {
           const img = document.createElement("img");
-
           img.src = ad.image_url;
           img.alt = "Image actuelle";
 
           $("adPreview").append("Image actuelle : ", img);
-
         } else {
-          $("adPreview").textContent = "Aucune image associée.";
+          $("adPreview").textContent =
+            "Aucune image associée.";
         }
 
         $("saveAdBtn").textContent =
@@ -606,13 +628,11 @@ async function loadAdvertisements() {
         });
       });
 
-      // Activer / désactiver
-
       const toggle = document.createElement("button");
-
       toggle.type = "button";
       toggle.className = "button ghost";
-      toggle.textContent = ad.is_active ? "Désactiver" : "Activer";
+      toggle.textContent =
+        ad.is_active ? "Désactiver" : "Activer";
 
       toggle.addEventListener("click", async () => {
         const { error } = await db
@@ -623,14 +643,11 @@ async function loadAdvertisements() {
         if (error) {
           alert("Modification impossible : " + error.message);
         } else {
-          await loadAdvertisements();
+          loadAdvertisements();
         }
       });
 
-      // Supprimer
-
       const del = document.createElement("button");
-
       del.type = "button";
       del.className = "button ghost";
       del.textContent = "Supprimer";
@@ -638,9 +655,7 @@ async function loadAdvertisements() {
       del.addEventListener("click", async () => {
         if (!confirm(
           `Supprimer la publicité « ${ad.business_name} » ?`
-        )) {
-          return;
-        }
+        )) return;
 
         const { error } = await db
           .from("advertisements")
@@ -650,14 +665,12 @@ async function loadAdvertisements() {
         if (error) {
           alert("Suppression impossible : " + error.message);
         } else {
-          await loadAdvertisements();
+          loadAdvertisements();
         }
       });
 
       actions.append(edit, toggle, del);
-
       row.append(info, actions);
-
       list.appendChild(row);
     });
 
@@ -669,9 +682,7 @@ async function loadAdvertisements() {
   }
 }
 
-// ============================================
 // INITIALISATION
-// ============================================
 
 document.addEventListener("DOMContentLoaded", async () => {
 
@@ -680,7 +691,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       "loginMessage",
       "La bibliothèque Supabase ne s’est pas chargée. Vérifiez votre connexion Internet puis rechargez la page."
     );
-
     return;
   }
 
@@ -696,11 +706,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   $("newArticleBtn").addEventListener("click", () => {
     resetForm();
-
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth"
-    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
   $("cancelEditBtn").addEventListener("click", resetForm);
@@ -716,7 +722,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (error) throw error;
 
     if (data.session?.user) {
-      setLoggedIn(data.session.user);
+      await setLoggedIn(data.session.user);
     }
 
   } catch (error) {
