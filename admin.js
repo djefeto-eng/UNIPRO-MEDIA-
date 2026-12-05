@@ -1,5 +1,6 @@
 // UNIPRO MEDIA — Administration Supabase
 // Ne jamais mettre une clé secrète/service_role dans ce fichier.
+
 const SUPABASE_URL = "https://wjxtkcvnubtewhxrwtsh.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_aDP4tIbP9s4yVrvselssDA_EsBpDnzE";
 
@@ -17,6 +18,7 @@ function showMessage(id, text, success = false) {
 async function setLoggedIn(user) {
   currentUser = null;
   setLoggedOut();
+
   $("logoutBtn").classList.remove("hidden");
   showMessage("loginMessage", "Vérification des droits administrateur…");
 
@@ -31,11 +33,15 @@ async function setLoggedIn(user) {
 
     if (!adminRecord) {
       $("logoutBtn").classList.add("hidden");
-      showMessage("loginMessage", "Accès refusé : ce compte n’est pas autorisé à administrer UNIPRO MEDIA.");
+      showMessage(
+        "loginMessage",
+        "Accès refusé : ce compte n’est pas autorisé à administrer UNIPRO MEDIA."
+      );
       return;
     }
 
     currentUser = user;
+
     $("loginPanel").classList.add("hidden");
     $("dashboard").classList.remove("hidden");
     $("logoutBtn").classList.remove("hidden");
@@ -45,14 +51,20 @@ async function setLoggedIn(user) {
     await Promise.all([
       loadArticles(),
       loadAdvertisements(),
-      loadVideos()
+      loadComments()
     ]);
 
   } catch (error) {
     currentUser = null;
     setLoggedOut();
     $("logoutBtn").classList.add("hidden");
-    showMessage("loginMessage", "Impossible de vérifier les droits administrateur : " + (error.message || error));
+
+    showMessage(
+      "loginMessage",
+      "Impossible de vérifier les droits administrateur : " +
+      (error.message || error)
+    );
+
     console.error(error);
   }
 }
@@ -65,17 +77,15 @@ function setLoggedOut() {
 }
 
 function slugify(value) {
-  return value.toLowerCase()
+  return value
+    .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "") + "-" + Date.now().toString().slice(-6);
+    .replace(/^-|-$/g, "") +
+    "-" +
+    Date.now().toString().slice(-6);
 }
-
-
-// ======================================
-// GESTION DES ARTICLES
-// ======================================
 
 function resetForm() {
   $("articleForm").reset();
@@ -84,6 +94,8 @@ function resetForm() {
   $("status").value = "draft";
   showMessage("formMessage", "");
 }
+
+// CONNEXION ADMINISTRATEUR
 
 async function login(event) {
   event.preventDefault();
@@ -97,18 +109,9 @@ async function login(event) {
     const email = $("email").value.trim();
     const password = $("password").value;
 
-    const captchaToken = $("loginForm")
-      .querySelector('[name="cf-turnstile-response"]')?.value;
-
-    if (!captchaToken) {
-      showMessage("loginMessage", "Veuillez compléter la vérification Cloudflare avant de vous connecter.");
-      return;
-    }
-
     const { data, error } = await db.auth.signInWithPassword({
       email,
-      password,
-      options: { captchaToken }
+      password
     });
 
     if (error) {
@@ -117,19 +120,26 @@ async function login(event) {
     }
 
     if (!data.user) {
-      showMessage("loginMessage", "Connexion non confirmée. Vérifiez votre compte Supabase.");
+      showMessage(
+        "loginMessage",
+        "Connexion non confirmée. Vérifiez votre compte Supabase."
+      );
       return;
     }
 
     await setLoggedIn(data.user);
 
   } catch (error) {
-    showMessage("loginMessage", "Erreur technique : " + (error?.message || "impossible de joindre Supabase."));
+    showMessage(
+      "loginMessage",
+      "Erreur technique : " +
+      (error?.message || "impossible de joindre Supabase.")
+    );
+
     console.error(error);
 
   } finally {
     button.disabled = false;
-    if (window.turnstile) window.turnstile.reset();
   }
 }
 
@@ -148,6 +158,8 @@ async function logout() {
     alert("Déconnexion impossible : " + error.message);
   }
 }
+
+// GESTION DES ARTICLES
 
 async function saveArticle(event) {
   event.preventDefault();
@@ -187,7 +199,8 @@ async function saveArticle(event) {
     let result;
 
     if (id) {
-      result = await db.from("articles")
+      result = await db
+        .from("articles")
         .update(payload)
         .eq("id", id)
         .eq("author_id", currentUser.id);
@@ -218,7 +231,8 @@ async function loadArticles() {
   $("articlesList").innerHTML = "<p class='muted'>Chargement…</p>";
 
   try {
-    const { data, error } = await db.from("articles")
+    const { data, error } = await db
+      .from("articles")
       .select("*")
       .eq("author_id", currentUser.id)
       .order("created_at", { ascending: false });
@@ -226,7 +240,8 @@ async function loadArticles() {
     if (error) throw error;
 
     if (!data || data.length === 0) {
-      $("articlesList").innerHTML = "<p class='muted'>Aucun article pour le moment.</p>";
+      $("articlesList").innerHTML =
+        "<p class='muted'>Aucun article pour le moment.</p>";
       return;
     }
 
@@ -248,7 +263,9 @@ async function loadArticles() {
         : "";
 
       meta.textContent =
-        `${article.author_name || "Auteur non précisé"} · ${date} · ${article.category || "Sans catégorie"} · ${article.status === "published" ? "Publié" : "Brouillon"}`;
+        `${article.author_name || "Auteur non précisé"} · ${date} · ` +
+        `${article.category || "Sans catégorie"} · ` +
+        `${article.status === "published" ? "Publié" : "Brouillon"}`;
 
       info.append(title, meta);
 
@@ -301,9 +318,10 @@ function editArticle(article) {
   if (article.published_at) {
     const d = new Date(article.published_at);
 
-    $("published_at").value =
-      new Date(d.getTime() - d.getTimezoneOffset() * 60000)
-        .toISOString().slice(0, 16);
+    $("published_at").value = new Date(
+      d.getTime() - d.getTimezoneOffset() * 60000
+    ).toISOString().slice(0, 16);
+
   } else {
     $("published_at").value = "";
   }
@@ -321,7 +339,8 @@ async function deleteArticle(article) {
     return;
   }
 
-  const { error } = await db.from("articles")
+  const { error } = await db
+    .from("articles")
     .delete()
     .eq("id", article.id)
     .eq("author_id", currentUser.id);
@@ -333,10 +352,186 @@ async function deleteArticle(article) {
   }
 }
 
+// MODÉRATION DES COMMENTAIRES
 
-// ======================================
+async function loadComments() {
+  const list = $("commentsList");
+
+  if (!list || !currentUser) return;
+
+  list.textContent = "Chargement des commentaires…";
+
+  try {
+    const filter = $("commentFilter")?.value || "all";
+
+    let query = db
+      .from("comments")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (filter !== "all") {
+      query = query.eq("status", filter);
+    }
+
+    const { data: comments, error } = await query;
+
+    if (error) throw error;
+
+    if (!comments || comments.length === 0) {
+      list.innerHTML =
+        '<p class="muted">Aucun commentaire dans cette catégorie.</p>';
+      return;
+    }
+
+    const articleIds = [
+      ...new Set(comments.map(c => c.article_id).filter(Boolean))
+    ];
+
+    let articleTitles = {};
+
+    if (articleIds.length) {
+      const { data: articles, error: articlesError } = await db
+        .from("articles")
+        .select("id,title_fr")
+        .in("id", articleIds);
+
+      if (articlesError) throw articlesError;
+
+      (articles || []).forEach(a => {
+        articleTitles[String(a.id)] = a.title_fr || "Article";
+      });
+    }
+
+    list.innerHTML = "";
+
+    comments.forEach(comment => {
+      const row = document.createElement("article");
+      row.className = "article";
+
+      const info = document.createElement("div");
+
+      const author = document.createElement("h3");
+      author.textContent = comment.author_name || "Lecteur";
+
+      const meta = document.createElement("small");
+
+      const date = comment.created_at
+        ? new Date(comment.created_at).toLocaleString("fr-FR")
+        : "Date inconnue";
+
+      const status = comment.status || "pending";
+
+      const statusLabel =
+        status === "approved"
+          ? "Approuvé"
+          : status === "rejected"
+          ? "Rejeté"
+          : "En attente";
+
+      meta.textContent =
+        `${articleTitles[String(comment.article_id)] || "Article associé"} · ` +
+        `${date} · ${statusLabel}`;
+
+      const body = document.createElement("p");
+      body.style.whiteSpace = "pre-wrap";
+      body.textContent = comment.content || "(Commentaire vide)";
+
+      info.append(author, meta, body);
+
+      const actions = document.createElement("div");
+      actions.className = "article-actions";
+
+      if (status !== "approved") {
+        const approve = document.createElement("button");
+
+        approve.type = "button";
+        approve.className = "button ghost";
+        approve.textContent = "Approuver";
+        approve.dataset.commentAction = "approved";
+        approve.dataset.id = comment.id;
+
+        actions.appendChild(approve);
+      }
+
+      if (status !== "rejected") {
+        const reject = document.createElement("button");
+
+        reject.type = "button";
+        reject.className = "button ghost";
+        reject.textContent = "Rejeter";
+        reject.dataset.commentAction = "rejected";
+        reject.dataset.id = comment.id;
+
+        actions.appendChild(reject);
+      }
+
+      const del = document.createElement("button");
+
+      del.type = "button";
+      del.className = "button ghost";
+      del.textContent = "Supprimer";
+      del.dataset.commentDelete = comment.id;
+
+      actions.appendChild(del);
+
+      row.append(info, actions);
+      list.appendChild(row);
+    });
+
+  } catch (error) {
+    list.textContent =
+      "Impossible de charger les commentaires : " +
+      (error.message || error);
+
+    console.error(error);
+  }
+}
+
+async function updateCommentStatus(commentId, status) {
+  if (!currentUser || !["approved", "rejected"].includes(status)) return;
+
+  const label = status === "approved" ? "approuver" : "rejeter";
+
+  if (!confirm(`Voulez-vous ${label} ce commentaire ?`)) return;
+
+  try {
+    const { error } = await db
+      .from("comments")
+      .update({ status })
+      .eq("id", commentId);
+
+    if (error) throw error;
+
+    await loadComments();
+
+  } catch (error) {
+    alert("Modification du commentaire impossible : " + error.message);
+    console.error(error);
+  }
+}
+
+async function deleteComment(commentId) {
+  if (!currentUser) return;
+
+  if (!confirm("Supprimer définitivement ce commentaire ?")) return;
+
+  try {
+    const { error } = await db
+      .from("comments")
+      .delete()
+      .eq("id", commentId);
+
+    if (error) throw error;
+
+    await loadComments();
+
+  } catch (error) {
+    alert("Suppression du commentaire impossible : " + error.message);
+    console.error(error);
+  }
+}
+
 // GESTION DES PUBLICITÉS
-// ======================================
 
 let editingAdImageUrl = null;
 
@@ -344,6 +539,7 @@ function resetAdForm() {
   $("adForm").reset();
   $("adId").value = "";
   editingAdImageUrl = null;
+
   $("adActive").checked = true;
   $("adPreview").textContent = "Aucune nouvelle image sélectionnée.";
   $("saveAdBtn").textContent = "Enregistrer la publicité";
@@ -375,6 +571,7 @@ $("adImage").addEventListener("change", () => {
   }
 
   const img = document.createElement("img");
+
   img.src = URL.createObjectURL(file);
   img.alt = "Aperçu de l’image";
 
@@ -382,7 +579,8 @@ $("adImage").addEventListener("change", () => {
 });
 
 async function uploadAdImage(file) {
-  const safeName = file.name.normalize("NFD")
+  const safeName = file.name
+    .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-zA-Z0-9._-]/g, "-");
 
@@ -398,7 +596,8 @@ async function uploadAdImage(file) {
 
   if (error) throw error;
 
-  return db.storage.from("advertisements")
+  return db.storage
+    .from("advertisements")
     .getPublicUrl(data.path).data.publicUrl;
 }
 
@@ -406,16 +605,22 @@ async function saveAdvertisement(event) {
   event.preventDefault();
 
   if (!currentUser) {
-    return showMessage("adMessage", "Reconnectez-vous pour gérer les publicités.");
+    return showMessage(
+      "adMessage",
+      "Reconnectez-vous pour gérer les publicités."
+    );
   }
 
   const file = $("adImage").files[0];
 
-  if (file && (
-    file.size > 5 * 1024 * 1024 ||
-    !file.type.startsWith("image/")
-  )) {
-    return showMessage("adMessage", "Image invalide : choisissez une image de 5 Mo maximum.");
+  if (
+    file &&
+    (file.size > 5 * 1024 * 1024 || !file.type.startsWith("image/"))
+  ) {
+    return showMessage(
+      "adMessage",
+      "Image invalide : choisissez une image de 5 Mo maximum."
+    );
   }
 
   const button = $("saveAdBtn");
@@ -452,7 +657,7 @@ async function saveAdvertisement(event) {
     await loadAdvertisements();
 
   } catch (error) {
-    console.error("Erreur publicité:", error);
+    console.error(error);
 
     showMessage(
       "adMessage",
@@ -472,7 +677,8 @@ async function loadAdvertisements() {
   list.textContent = "Chargement des publicités…";
 
   try {
-    const { data, error } = await db.from("advertisements")
+    const { data, error } = await db
+      .from("advertisements")
       .select("*")
       .order("created_at", { ascending: false });
 
@@ -481,7 +687,8 @@ async function loadAdvertisements() {
     list.innerHTML = "";
 
     if (!data || !data.length) {
-      list.innerHTML = '<p class="muted">Aucune publicité enregistrée.</p>';
+      list.innerHTML =
+        '<p class="muted">Aucune publicité enregistrée.</p>';
       return;
     }
 
@@ -494,8 +701,10 @@ async function loadAdvertisements() {
 
       if (ad.image_url) {
         const img = document.createElement("img");
+
         img.src = ad.image_url;
         img.alt = "Image publicitaire";
+
         info.appendChild(img);
       }
 
@@ -506,7 +715,8 @@ async function loadAdvertisements() {
 
       const meta = document.createElement("small");
       meta.textContent =
-        `${ad.is_active ? "Active" : "Désactivée"} · ${ad.ad_text || "Sans texte"}`;
+        `${ad.is_active ? "Active" : "Désactivée"} · ` +
+        `${ad.ad_text || "Sans texte"}`;
 
       details.append(name, meta);
       info.appendChild(details);
@@ -515,6 +725,7 @@ async function loadAdvertisements() {
       actions.className = "article-actions";
 
       const edit = document.createElement("button");
+
       edit.type = "button";
       edit.className = "button ghost";
       edit.textContent = "Modifier";
@@ -524,8 +735,8 @@ async function loadAdvertisements() {
         $("adBusiness").value = ad.business_name || "";
         $("adText").value = ad.ad_text || "";
         $("adUrl").value = ad.target_url || "";
-
         $("adActive").checked = Boolean(ad.is_active);
+
         editingAdImageUrl = ad.image_url || null;
 
         $("adImage").value = "";
@@ -533,8 +744,10 @@ async function loadAdvertisements() {
 
         if (ad.image_url) {
           const img = document.createElement("img");
+
           img.src = ad.image_url;
           img.alt = "Image actuelle";
+
           $("adPreview").append("Image actuelle : ", img);
         } else {
           $("adPreview").textContent = "Aucune image associée.";
@@ -542,18 +755,23 @@ async function loadAdvertisements() {
 
         $("saveAdBtn").textContent = "Mettre à jour la publicité";
 
-        showMessage("adMessage", "Modifiez les informations puis enregistrez.");
+        showMessage(
+          "adMessage",
+          "Modifiez les informations puis enregistrez."
+        );
 
         $("adsPanel").scrollIntoView({ behavior: "smooth" });
       });
 
       const toggle = document.createElement("button");
+
       toggle.type = "button";
       toggle.className = "button ghost";
       toggle.textContent = ad.is_active ? "Désactiver" : "Activer";
 
       toggle.addEventListener("click", async () => {
-        const { error } = await db.from("advertisements")
+        const { error } = await db
+          .from("advertisements")
           .update({ is_active: !ad.is_active })
           .eq("id", ad.id);
 
@@ -565,6 +783,7 @@ async function loadAdvertisements() {
       });
 
       const del = document.createElement("button");
+
       del.type = "button";
       del.className = "button ghost";
       del.textContent = "Supprimer";
@@ -574,7 +793,8 @@ async function loadAdvertisements() {
           return;
         }
 
-        const { error } = await db.from("advertisements")
+        const { error } = await db
+          .from("advertisements")
           .delete()
           .eq("id", ad.id);
 
@@ -587,6 +807,7 @@ async function loadAdvertisements() {
 
       actions.append(edit, toggle, del);
       row.append(info, actions);
+
       list.appendChild(row);
     });
 
@@ -598,346 +819,7 @@ async function loadAdvertisements() {
   }
 }
 
-
-// ======================================
-// GESTION DES VIDÉOS — UNIPRO TV
-// ======================================
-
-const MAX_VIDEO_SIZE = 50 * 1024 * 1024;
-let editingVideoStoragePath = null;
-
-function resetVideoForm() {
-  const form = $("videoForm");
-
-  if (!form) return;
-
-  form.reset();
-
-  $("videoId").value = "";
-  $("videoStoragePath").value = "";
-  $("videoStatus").value = "draft";
-  $("videoType").value = "upload";
-
-  editingVideoStoragePath = null;
-
-  $("videoPreview").textContent = "Aucun fichier sélectionné.";
-  $("saveVideoBtn").textContent = "Enregistrer la vidéo";
-
-  toggleVideoType();
-
-  showMessage("videoMessage", "");
-}
-
-function toggleVideoType() {
-  if (!$("videoType")) return;
-
-  const isYoutube = $("videoType").value === "youtube";
-
-  $("videoUploadGroup").hidden = isYoutube;
-  $("videoYoutubeGroup").hidden = !isYoutube;
-}
-
-function getYouTubeId(value) {
-  try {
-    const url = new URL(value);
-
-    if (url.hostname.includes("youtu.be")) {
-      return url.pathname.split("/").filter(Boolean)[0] || null;
-    }
-
-    if (url.hostname.includes("youtube.com")) {
-      if (url.pathname === "/watch") {
-        return url.searchParams.get("v");
-      }
-
-      const parts = url.pathname.split("/").filter(Boolean);
-
-      if (["embed", "shorts", "live"].includes(parts[0])) {
-        return parts[1] || null;
-      }
-    }
-
-  } catch (_) {}
-
-  return null;
-}
-
-async function uploadVideoFile(file) {
-  const safeName = file.name.normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-zA-Z0-9._-]/g, "-");
-
-  const path = `${Date.now()}-${crypto.randomUUID()}-${safeName}`;
-
-  const { data, error } = await db.storage
-    .from("videos")
-    .upload(path, file, {
-      cacheControl: "3600",
-      upsert: false,
-      contentType: file.type || "video/mp4"
-    });
-
-  if (error) throw error;
-
-  const { data: publicData } = db.storage
-    .from("videos")
-    .getPublicUrl(data.path);
-
-  return {
-    path: data.path,
-    url: publicData.publicUrl
-  };
-}
-
-async function saveVideo(event) {
-  event.preventDefault();
-
-  if (!currentUser) {
-    return showMessage("videoMessage", "Reconnectez-vous pour gérer les vidéos.");
-  }
-
-  const button = $("saveVideoBtn");
-  const id = $("videoId").value;
-  const type = $("videoType").value;
-  const file = $("videoFile").files[0];
-  const youtubeUrl = $("videoYoutubeUrl").value.trim();
-
-  button.disabled = true;
-
-  showMessage("videoMessage", "Enregistrement de la vidéo en cours…");
-
-  try {
-    let videoUrl = "";
-    let storagePath = editingVideoStoragePath ||
-      $("videoStoragePath").value || null;
-
-    let thumbnailUrl = $("videoThumbnail").value.trim() || null;
-
-    if (type === "youtube") {
-      const youtubeId = getYouTubeId(youtubeUrl);
-
-      if (!youtubeId) {
-        throw new Error("Veuillez saisir une adresse YouTube valide.");
-      }
-
-      videoUrl = `https://www.youtube.com/watch?v=${youtubeId}`;
-
-      if (!thumbnailUrl) {
-        thumbnailUrl = `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg`;
-      }
-
-      storagePath = null;
-
-    } else {
-      if (file) {
-        if (!file.type.startsWith("video/")) {
-          throw new Error("Choisissez un fichier vidéo valide.");
-        }
-
-        if (file.size > MAX_VIDEO_SIZE) {
-          throw new Error("La vidéo dépasse la limite de 50 Mo.");
-        }
-
-        const uploaded = await uploadVideoFile(file);
-
-        videoUrl = uploaded.url;
-        storagePath = uploaded.path;
-
-      } else if (id && editingVideoStoragePath) {
-        videoUrl = $("videoForm").dataset.currentVideoUrl || "";
-
-      } else {
-        throw new Error("Veuillez choisir un fichier vidéo à téléverser.");
-      }
-
-      if (!videoUrl) {
-        throw new Error("Le fichier vidéo est introuvable. Sélectionnez-le à nouveau.");
-      }
-    }
-
-    const payload = {
-      title: $("videoTitle").value.trim(),
-      description: $("videoDescription").value.trim() || null,
-      author_name: $("videoAuthor").value.trim() || null,
-      video_type: type,
-      video_url: videoUrl,
-      thumbnail_url: thumbnailUrl,
-      storage_path: storagePath,
-      status: $("videoStatus").value,
-      published_at: new Date().toISOString()
-    };
-
-    const result = id
-      ? await db.from("videos").update(payload).eq("id", id)
-      : await db.from("videos").insert(payload);
-
-    if (result.error) throw result.error;
-
-    const oldPath = editingVideoStoragePath;
-
-    if (oldPath && type === "upload" && file && oldPath !== storagePath) {
-      const { error: removeError } = await db.storage
-        .from("videos")
-        .remove([oldPath]);
-
-      if (removeError) {
-        console.warn("Ancien fichier non supprimé:", removeError.message);
-      }
-    }
-
-    showMessage("videoMessage", "Vidéo enregistrée avec succès.", true);
-
-    resetVideoForm();
-
-    await loadVideos();
-
-  } catch (error) {
-    console.error("Erreur enregistrement vidéo:", error);
-
-    showMessage(
-      "videoMessage",
-      "Impossible d’enregistrer la vidéo : " + (error.message || error)
-    );
-
-  } finally {
-    button.disabled = false;
-  }
-}
-
-async function loadVideos() {
-  const list = $("videosList");
-
-  if (!list || !currentUser) return;
-
-  list.textContent = "Chargement des vidéos…";
-
-  try {
-    const { data, error } = await db.from("videos")
-      .select("*")
-      .order("created_at", { ascending: false });
-
-    if (error) throw error;
-
-    list.innerHTML = "";
-
-    if (!data || !data.length) {
-      list.innerHTML = '<p class="muted">Aucune vidéo enregistrée.</p>';
-      return;
-    }
-
-    data.forEach((video) => {
-      const row = document.createElement("div");
-      row.className = "article";
-
-      const info = document.createElement("div");
-
-      const title = document.createElement("h3");
-      title.textContent = video.title || "Vidéo sans titre";
-
-      const meta = document.createElement("small");
-
-      meta.textContent =
-        `${video.video_type === "youtube" ? "YouTube" : "Fichier vidéo"} · ${video.status === "published" ? "Publié" : "Brouillon"} · ${video.author_name || "Auteur non précisé"}`;
-
-      info.append(title, meta);
-
-      const actions = document.createElement("div");
-      actions.className = "article-actions";
-
-      const edit = document.createElement("button");
-      edit.type = "button";
-      edit.className = "button ghost";
-      edit.textContent = "Modifier";
-      edit.addEventListener("click", () => editVideo(video));
-
-      const del = document.createElement("button");
-      del.type = "button";
-      del.className = "button ghost";
-      del.textContent = "Supprimer";
-      del.addEventListener("click", () => deleteVideo(video));
-
-      actions.append(edit, del);
-
-      row.append(info, actions);
-
-      list.append(row);
-    });
-
-  } catch (error) {
-    list.textContent =
-      "Impossible de charger les vidéos : " + error.message;
-
-    console.error("Erreur chargement vidéos:", error);
-  }
-}
-
-function editVideo(video) {
-  $("videoId").value = video.id;
-
-  $("videoTitle").value = video.title || "";
-  $("videoAuthor").value = video.author_name || "";
-  $("videoType").value = video.video_type || "upload";
-  $("videoStatus").value = video.status || "draft";
-  $("videoDescription").value = video.description || "";
-  $("videoThumbnail").value = video.thumbnail_url || "";
-
-  $("videoYoutubeUrl").value =
-    video.video_type === "youtube" ? video.video_url : "";
-
-  $("videoFile").value = "";
-
-  editingVideoStoragePath = video.storage_path || null;
-  $("videoStoragePath").value = video.storage_path || "";
-
-  $("videoForm").dataset.currentVideoUrl = video.video_url || "";
-
-  $("videoPreview").textContent =
-    video.video_type === "youtube"
-      ? "Vidéo YouTube actuelle."
-      : "Fichier vidéo actuel conservé si aucun nouveau fichier n’est choisi.";
-
-  $("saveVideoBtn").textContent = "Mettre à jour la vidéo";
-
-  toggleVideoType();
-
-  showMessage("videoMessage", "Modifiez les informations puis enregistrez.");
-
-  $("videosPanel").scrollIntoView({ behavior: "smooth" });
-}
-
-async function deleteVideo(video) {
-  if (!confirm(`Supprimer la vidéo « ${video.title} » ? Cette action est définitive.`)) {
-    return;
-  }
-
-  try {
-    const { error } = await db.from("videos")
-      .delete()
-      .eq("id", video.id);
-
-    if (error) throw error;
-
-    if (video.storage_path) {
-      const { error: storageError } = await db.storage
-        .from("videos")
-        .remove([video.storage_path]);
-
-      if (storageError) {
-        console.warn("Fichier Storage non supprimé:", storageError.message);
-      }
-    }
-
-    await loadVideos();
-
-  } catch (error) {
-    alert("Suppression impossible : " + error.message);
-  }
-}
-
-
-// ======================================
 // INITIALISATION
-// ======================================
 
 document.addEventListener("DOMContentLoaded", async () => {
 
@@ -971,33 +853,33 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("cancelAdBtn").addEventListener("click", resetAdForm);
   $("refreshAdsBtn").addEventListener("click", loadAdvertisements);
 
-  // Événements des vidéos
-  $("videoForm").addEventListener("submit", saveVideo);
-  $("videoType").addEventListener("change", toggleVideoType);
-  $("cancelVideoBtn").addEventListener("click", resetVideoForm);
-  $("refreshVideosBtn").addEventListener("click", loadVideos);
+  if ($("refreshCommentsBtn")) {
+    $("refreshCommentsBtn").addEventListener("click", loadComments);
+  }
 
-  $("videoFile").addEventListener("change", () => {
-    const file = $("videoFile").files[0];
+  if ($("commentFilter")) {
+    $("commentFilter").addEventListener("change", loadComments);
+  }
 
-    if (!file) {
-      $("videoPreview").textContent = "Aucun fichier sélectionné.";
-      return;
-    }
+  if ($("commentsList")) {
+    $("commentsList").addEventListener("click", (event) => {
 
-    if (file.size > MAX_VIDEO_SIZE) {
-      showMessage("videoMessage", "La vidéo dépasse la limite de 50 Mo.");
-      $("videoFile").value = "";
-      return;
-    }
+      const statusButton = event.target.closest("[data-comment-action]");
+      const deleteButton = event.target.closest("[data-comment-delete]");
 
-    $("videoPreview").textContent =
-      `Fichier sélectionné : ${file.name} (${(file.size / 1024 / 1024).toFixed(1)} Mo)`;
+      if (statusButton) {
+        updateCommentStatus(
+          statusButton.dataset.id,
+          statusButton.dataset.commentAction
+        );
+      }
 
-    showMessage("videoMessage", "");
-  });
+      if (deleteButton) {
+        deleteComment(deleteButton.dataset.commentDelete);
+      }
 
-  toggleVideoType();
+    });
+  }
 
   try {
     const { data, error } = await db.auth.getSession();
@@ -1009,7 +891,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
   } catch (error) {
-    showMessage("loginMessage", "Impossible de vérifier la session : " + error.message);
+    showMessage(
+      "loginMessage",
+      "Impossible de vérifier la session : " + error.message
+    );
+
     console.error(error);
   }
+
 });
