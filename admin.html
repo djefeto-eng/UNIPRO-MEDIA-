@@ -14,10 +14,6 @@
 .ad-row img{width:76px;height:58px;object-fit:contain;background:#f5f5f5;border-radius:5px}
 .ad-row-info{display:flex;align-items:center;gap:12px;flex:1;min-width:220px}
 .ad-row small{display:block;color:#777;margin-top:4px}
-.video-preview{margin:12px 0;padding:12px;border:1px dashed #ccc;border-radius:8px;color:#777}
-.video-preview video{display:block;width:min(100%,520px);max-height:280px;margin-top:8px;background:#111}
-.video-row{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid #eee;flex-wrap:wrap}
-.video-row small{display:block;color:#777;margin-top:4px}
 </style>
 </head>
 <body>
@@ -81,43 +77,6 @@
       </section>
 
 
-      <section class="panel" id="videosPanel">
-        <div class="list-head">
-          <div><h2>UNIPRO TV — Gestion des vidéos</h2><p class="muted">Téléversez une vidéo (50 Mo maximum) ou ajoutez un lien YouTube.</p></div>
-          <button id="refreshVideosBtn" class="button ghost" type="button">Actualiser</button>
-        </div>
-        <form id="videoForm">
-          <input id="videoId" type="hidden">
-          <input id="videoStoragePath" type="hidden">
-          <div class="grid">
-            <label>Titre de la vidéo<input id="videoTitle" maxlength="220" required></label>
-            <label>Nom du journaliste / auteur<input id="videoAuthor" maxlength="120" placeholder="Nom du journaliste"></label>
-            <label>Type de vidéo
-              <select id="videoType"><option value="upload">Vidéo depuis ordinateur / téléphone</option><option value="youtube">Lien YouTube</option></select>
-            </label>
-            <label>Statut
-              <select id="videoStatus"><option value="draft">Brouillon</option><option value="published">Publier</option></select>
-            </label>
-          </div>
-          <label>Description<textarea id="videoDescription" rows="3" maxlength="1500" placeholder="Présentez cette vidéo..."></textarea></label>
-          <div id="videoUploadGroup">
-            <label>Choisir une vidéo (MP4, WEBM ou MOV)<input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime,video/*"></label>
-            <p class="muted">Taille maximale : 50 Mo. Si vous modifiez une vidéo déjà téléversée, laissez ce champ vide pour conserver le fichier actuel.</p>
-          </div>
-          <div id="videoYoutubeGroup" hidden>
-            <label>Adresse de la vidéo YouTube<input id="videoYoutubeUrl" type="url" placeholder="https://www.youtube.com/watch?v=..."></label>
-          </div>
-          <label>Image de couverture (URL facultative)<input id="videoThumbnail" type="url" placeholder="https://..."></label>
-          <div id="videoPreview" class="video-preview">Aucun fichier sélectionné.</div>
-          <div class="actions">
-            <button id="saveVideoBtn" class="button" type="submit">Enregistrer la vidéo</button>
-            <button id="cancelVideoBtn" class="button ghost" type="button">Annuler</button>
-          </div>
-          <p id="videoMessage" class="message" role="status" aria-live="polite"></p>
-        </form>
-      </section>
-      <section class="panel"><h2>Vidéos enregistrées</h2><div id="videosList" class="articles-list"><p class="muted">Chargement...</p></div></section>
-
       <section class="panel" id="adsPanel">
         <div class="list-head"><div><h2>Gestion des publicités</h2><p class="muted">Ajoutez des annonces qui défileront en bas du site.</p></div><button id="refreshAdsBtn" class="button ghost" type="button">Actualiser</button></div>
         <form id="adForm">
@@ -140,6 +99,22 @@
         <div class="list-head"><h2>Mes articles</h2><button id="refreshBtn" class="button ghost" type="button">Actualiser</button></div>
         <div id="articlesList" class="articles-list"><p class="muted">Chargement…</p></div>
       </section>
+      <section class="panel" id="commentsPanel">
+        <div class="list-head">
+          <div><h2>Modération des commentaires</h2><p class="muted">Approuvez, rejetez ou supprimez les commentaires des lecteurs.</p></div>
+          <button id="refreshCommentsBtn" class="button ghost" type="button">Actualiser</button>
+        </div>
+        <label>Filtrer les commentaires
+          <select id="commentFilter">
+            <option value="all">Tous les commentaires</option>
+            <option value="pending">En attente</option>
+            <option value="approved">Approuvés</option>
+            <option value="rejected">Rejetés</option>
+          </select>
+        </label>
+        <div id="commentsList" class="articles-list"><p class="muted">Les commentaires apparaîtront ici.</p></div>
+      </section>
+
     </section>
   </main>
   <footer>UNIPRO MEDIA · Informer, analyser et éclairer la société.</footer>
