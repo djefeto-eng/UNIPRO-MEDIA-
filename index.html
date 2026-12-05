@@ -1416,6 +1416,7 @@ body { padding-bottom: 78px; }
       <a href="#education" data-fr="Éducation" data-ht="Edikasyon">Éducation</a>
       <a href="#societe" data-fr="Société" data-ht="Sosyete">Société</a>
       <a href="#apropos" data-fr="À propos" data-ht="Sou nou">À propos</a>
+      <a href="#espace-lecteur" data-fr="Espace lecteur" data-ht="Espas lektè">Espace lecteur</a>
     </div>
 
     <button class="language-button" id="langBtn">FR / KREYÒL</button>
@@ -2392,63 +2393,6 @@ function updateReaderInterface() {
   }
 }
 
-/* INSCRIPTION */
-
-document.getElementById('signupForm')
-  .addEventListener('submit', async event => {
-
-    event.preventDefault();
-    clearMessage('authMessage');
-
-    const name = document.getElementById('signupName').value.trim();
-    const email = document.getElementById('signupEmail').value.trim();
-    const password = document.getElementById('signupPassword').value;
-    const captchaToken = event.target.querySelector('[name="cf-turnstile-response"]')?.value;
-
-    if (!captchaToken) {
-      showMessage(
-        'authMessage',
-        text('Veuillez terminer la vérification de sécurité.',
-             'Tanpri fini verifikasyon sekirite a.'),
-        'error'
-      );
-      return;
-    }
-
-    if (!name || !email || password.length < 6) {
-      showMessage(
-        'authMessage',
-        text('Veuillez remplir tous les champs correctement.',
-             'Tanpri ranpli tout chan yo kòrèkteman.'),
-        'error'
-      );
-      return;
-    }
-
-    const button = event.target.querySelector('button');
-    button.disabled = true;
-    button.textContent = text('Création en cours...', 'Kont lan ap kreye...');
-
-    try {
-
-      const { data, error } = await db.auth.signUp({
-        email:email,
-        password:password,
-        options:{
-          data:{
-            full_name:name
-          },
-          // Après confirmation, revenir sur la page d’accueil GitHub Pages.
-          emailRedirectTo: 'https://djefeto-eng.github.io/UNIPRO-MEDIA-/',
-          captchaToken: captchaToken
-        }
-      });
-
-      if (error) throw error;
-
-      if (data.session && data.user) {
-
-        currentReader = data.user;
         async function loadPublicAdvertisements() {
   const track = document.getElementById('publiciteTrack');
   if (!track) return;
@@ -2522,7 +2466,64 @@ document.getElementById('signupForm')
 }
 
 
-loadPublicAdvertisements();
+/* INSCRIPTION */
+
+document.getElementById('signupForm')
+  .addEventListener('submit', async event => {
+
+    event.preventDefault();
+    clearMessage('authMessage');
+
+    const name = document.getElementById('signupName').value.trim();
+    const email = document.getElementById('signupEmail').value.trim();
+    const password = document.getElementById('signupPassword').value;
+    const captchaToken = event.target.querySelector('[name="cf-turnstile-response"]')?.value;
+
+    if (!captchaToken) {
+      showMessage(
+        'authMessage',
+        text('Veuillez terminer la vérification de sécurité.',
+             'Tanpri fini verifikasyon sekirite a.'),
+        'error'
+      );
+      return;
+    }
+
+    if (!name || !email || password.length < 6) {
+      showMessage(
+        'authMessage',
+        text('Veuillez remplir tous les champs correctement.',
+             'Tanpri ranpli tout chan yo kòrèkteman.'),
+        'error'
+      );
+      return;
+    }
+
+    const button = event.target.querySelector('button');
+    button.disabled = true;
+    button.textContent = text('Création en cours...', 'Kont lan ap kreye...');
+
+    try {
+
+      const { data, error } = await db.auth.signUp({
+        email:email,
+        password:password,
+        options:{
+          data:{
+            full_name:name
+          },
+          // Après confirmation, revenir sur la page d’accueil GitHub Pages.
+          emailRedirectTo: 'https://djefeto-eng.github.io/UNIPRO-MEDIA-/',
+          captchaToken: captchaToken
+        }
+      });
+
+      if (error) throw error;
+
+      if (data.session && data.user) {
+
+        currentReader = data.user;
+        updateReaderInterface();
 updateReaderInterface();
 
         showMessage(
@@ -2868,6 +2869,7 @@ async function loadApprovedComments() {
 updateReaderInterface();
 restoreReaderSession();
 loadPublicArticles();
+loadPublicAdvertisements();
 
 </script>
 
