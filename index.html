@@ -25,12 +25,7 @@ html { scroll-behavior:smooth; }
 
 body {
   font-family:Arial,Helvetica,sans-serif;
-  background-color:#dce8ed;
-  background-image:linear-gradient(rgba(255,255,255,.70),rgba(255,255,255,.70)),url('citadelle-unipro.jpg');
-  background-position:center center;
-  background-repeat:no-repeat;
-  background-attachment:fixed;
-  background-size:cover;
+  background:#fff;
   color:var(--dark);
   line-height:1.6;
 }
@@ -906,12 +901,7 @@ footer strong { color:white; }
 }
 
 body {
-  background-color:#dce8ed;
-  background-image:linear-gradient(rgba(255,255,255,.70),rgba(255,255,255,.70)),url('citadelle-unipro.jpg');
-  background-position:center center;
-  background-repeat:no-repeat;
-  background-attachment:fixed;
-  background-size:cover;
+  background:#faf9f7;
   color:#202020;
   font-family:Inter,Arial,Helvetica,sans-serif;
   letter-spacing:.005em;
@@ -1230,9 +1220,7 @@ footer a:hover { color:var(--orange); }
   display:flex;
   align-items:center;
   justify-content:center;
-  background:
-    linear-gradient(110deg,rgba(15,15,15,.72),rgba(35,25,20,.58),rgba(236,102,39,.48)),
-    url('unipro-background.jpg') center 48% / cover no-repeat;
+  background:linear-gradient(110deg,#171717 0%,#29211e 48%,#ec6627 100%);
   border-top:3px solid #ec6627;
   border-bottom:3px solid #ec6627;
   box-shadow:0 8px 24px rgba(0,0,0,.13);
@@ -1346,7 +1334,7 @@ body { padding-bottom: 78px; }
   display: flex;
   align-items: center;
   width: max-content;
-  animation: defilementPub 70s linear infinite;
+  animation: defilementPub 60s linear infinite;
 }
 
 .publicite-track:hover { animation-play-state: paused; }
@@ -1423,10 +1411,10 @@ body { padding-bottom: 78px; }
   <div class="container nav-content">
     <div class="nav-links">
       <a href="#accueil" data-fr="Accueil" data-ht="Akèy">Accueil</a>
-      <a href="#actualites" data-nav-category="all" data-fr="Actualités" data-ht="Nouvèl">Actualités</a>
-      <a href="#actualites" data-nav-category="Politique" data-fr="Politique" data-ht="Politik">Politique</a>
-      <a href="#actualites" data-nav-category="Éducation" data-fr="Éducation" data-ht="Edikasyon">Éducation</a>
-      <a href="#actualites" data-nav-category="Société" data-fr="Société" data-ht="Sosyete">Société</a>
+      <a href="#actualites" data-fr="Actualités" data-ht="Nouvèl">Actualités</a>
+      <a href="#politique" data-fr="Politique" data-ht="Politik">Politique</a>
+      <a href="#education" data-fr="Éducation" data-ht="Edikasyon">Éducation</a>
+      <a href="#societe" data-fr="Société" data-ht="Sosyete">Société</a>
       <a href="#apropos" data-fr="À propos" data-ht="Sou nou">À propos</a>
       <a href="#espace-lecteur" data-fr="Espace lecteur" data-ht="Espas lektè">Espace lecteur</a>
     </div>
@@ -1688,6 +1676,26 @@ body { padding-bottom: 78px; }
               SE CONNECTER
             </button>
           </form>
+          <p style="margin-top:12px;text-align:right">
+            <button type="button" id="forgotPasswordBtn" class="text-button" style="border:0;background:none;color:var(--orange);text-decoration:underline;cursor:pointer;font-weight:600" data-fr="Mot de passe oublié ?" data-ht="Ou bliye modpas ou ?">Mot de passe oublié ?</button>
+          </p>
+        </div>
+
+        <!-- RÉINITIALISATION DU MOT DE PASSE -->
+        <div class="comment-box" id="passwordRecoveryBox" style="display:none">
+          <h4 data-fr="Réinitialiser votre mot de passe" data-ht="Chanje modpas ou">Réinitialiser votre mot de passe</h4>
+          <p data-fr="Entrez votre nouveau mot de passe." data-ht="Antre nouvo modpas ou.">Entrez votre nouveau mot de passe.</p>
+          <form id="passwordRecoveryForm">
+            <div class="form-group">
+              <label for="newPassword" data-fr="Nouveau mot de passe (6 caractères minimum)" data-ht="Nouvo modpas (6 karaktè minimòm)">Nouveau mot de passe (6 caractères minimum)</label>
+              <input type="password" id="newPassword" minlength="6" required autocomplete="new-password">
+            </div>
+            <div class="form-group">
+              <label for="confirmNewPassword" data-fr="Confirmer le nouveau mot de passe" data-ht="Konfime nouvo modpas la">Confirmer le nouveau mot de passe</label>
+              <input type="password" id="confirmNewPassword" minlength="6" required autocomplete="new-password">
+            </div>
+            <button class="form-button" type="submit" data-fr="ENREGISTRER LE NOUVEAU MOT DE PASSE" data-ht="ANREJISTRE NOUVO MODPAS LA">ENREGISTRER LE NOUVEAU MOT DE PASSE</button>
+          </form>
         </div>
 
       </div>
@@ -1892,6 +1900,7 @@ let currentSearch = '';
 
 let activeArticleId = null;
 let currentReader = null;
+let isPasswordRecovery = false;
 
 document.getElementById('year').textContent =
   new Date().getFullYear();
@@ -2364,21 +2373,6 @@ document.querySelectorAll('.filter-btn').forEach(button => {
   });
 });
 
-// Menu principal : amener vizitè a sou piblikasyon yo epi filtre kategori a.
-document.querySelectorAll('.nav-links a[data-nav-category]').forEach(link => {
-  link.addEventListener('click', event => {
-    event.preventDefault();
-    const category = link.getAttribute('data-nav-category');
-    const section = document.getElementById('actualites');
-    const filter = Array.from(document.querySelectorAll('.filter-btn'))
-      .find(button => button.getAttribute('data-category') === category);
-
-    if (filter) filter.click();
-    if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    history.replaceState(null, '', '#actualites');
-  });
-});
-
 /* =================================
    CONNEXION ET INSCRIPTION DES LECTEURS
 ================================= */
@@ -2389,6 +2383,19 @@ function updateReaderInterface() {
   const loggedBox = document.getElementById('loggedUserBox');
   const guestGroup = document.getElementById('guestNameGroup');
   const status = document.getElementById('authStatus');
+
+  if (isPasswordRecovery) {
+    forms.style.display = 'grid';
+    loggedBox.style.display = 'none';
+    guestGroup.style.display = 'none';
+    document.querySelectorAll('#authForms > .comment-box').forEach(box => box.style.display = 'none');
+    document.getElementById('passwordRecoveryBox').style.display = 'block';
+    status.textContent = text('Choisissez un nouveau mot de passe.', 'Chwazi yon nouvo modpas.');
+    return;
+  }
+
+  document.querySelectorAll('#authForms > .comment-box').forEach(box => box.style.display = 'block');
+  document.getElementById('passwordRecoveryBox').style.display = 'none';
 
   if (currentReader) {
 
@@ -2486,9 +2493,6 @@ function updateReaderInterface() {
 
     data.forEach(ad => track.appendChild(makeItem(ad)));
     data.forEach(ad => track.appendChild(makeItem(ad)));
-
-    // Chaque publicité bénéficie d'environ 70 secondes de défilement.
-    track.style.animationDuration = `${Math.max(1, data.length) * 70}s`;
   } catch (error) {
     console.error('Erreur chargement publicités:', error);
     track.innerHTML = '<div class="publicite-item"><span class="pub-dot">●</span><span>Les annonces seront bientôt disponibles.</span></div>';
@@ -2663,6 +2667,64 @@ document.getElementById('loginForm')
     }
 });
 
+/* MOT DE PASSE OUBLIÉ */
+document.getElementById('forgotPasswordBtn').addEventListener('click', async () => {
+  const email = document.getElementById('loginEmail').value.trim();
+  clearMessage('authMessage');
+  if (!email) {
+    showMessage('authMessage', text('Entrez votre adresse email dans le champ de connexion, puis réessayez.', 'Antre adrès imel ou nan chan koneksyon an, epi eseye ankò.'), 'error');
+    document.getElementById('loginEmail').focus();
+    return;
+  }
+  const button = document.getElementById('forgotPasswordBtn');
+  button.disabled = true;
+  try {
+    const { error } = await db.auth.resetPasswordForEmail(email, {
+      redirectTo: 'https://djefeto-eng.github.io/UNIPRO-MEDIA-/'
+    });
+    if (error) throw error;
+    showMessage('authMessage', text('Si cette adresse est associée à un compte, un email de réinitialisation vient d’être envoyé. Vérifiez aussi vos courriers indésirables.', 'Si imel sa a asosye ak yon kont, yon mesaj pou chanje modpas voye. Tcheke bwat spam lan tou.'), 'success');
+  } catch (error) {
+    console.error('Erreur réinitialisation:', error);
+    showMessage('authMessage', error.message || text('Impossible d’envoyer le lien. Réessayez.', 'Nou pa kapab voye lyen an. Eseye ankò.'), 'error');
+  } finally {
+    button.disabled = false;
+  }
+});
+
+/* ENREGISTRER LE NOUVEAU MOT DE PASSE APRÈS LE LIEN EMAIL */
+document.getElementById('passwordRecoveryForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  clearMessage('authMessage');
+  const password = document.getElementById('newPassword').value;
+  const confirmation = document.getElementById('confirmNewPassword').value;
+  if (password.length < 6) {
+    showMessage('authMessage', text('Le mot de passe doit contenir au moins 6 caractères.', 'Modpas la dwe gen omwen 6 karaktè.'), 'error');
+    return;
+  }
+  if (password !== confirmation) {
+    showMessage('authMessage', text('Les deux mots de passe ne correspondent pas.', 'De modpas yo pa menm.'), 'error');
+    return;
+  }
+  const button = event.target.querySelector('button');
+  button.disabled = true;
+  try {
+    const { error } = await db.auth.updateUser({ password });
+    if (error) throw error;
+    isPasswordRecovery = false;
+    currentReader = null;
+    await db.auth.signOut();
+    updateReaderInterface();
+    event.target.reset();
+    showMessage('authMessage', text('Votre mot de passe a été modifié. Vous pouvez maintenant vous connecter.', 'Modpas ou chanje. Kounye a ou kapab konekte.'), 'success');
+  } catch (error) {
+    console.error('Erreur nouveau mot de passe:', error);
+    showMessage('authMessage', error.message || text('Impossible de modifier le mot de passe.', 'Nou pa kapab chanje modpas la.'), 'error');
+  } finally {
+    button.disabled = false;
+  }
+});
+
 /* DÉCONNEXION */
 
 document.getElementById('logoutBtn')
@@ -2702,8 +2764,11 @@ async function restoreReaderSession() {
 
 /* SURVEILLER LES CHANGEMENTS DE SESSION */
 
-db.auth.onAuthStateChange((_event, session) => {
+db.auth.onAuthStateChange((event, session) => {
 
+  if (event === 'PASSWORD_RECOVERY') {
+    isPasswordRecovery = true;
+  }
   currentReader = session?.user || null;
   updateReaderInterface();
 
@@ -2768,9 +2833,7 @@ document.getElementById('commentForm')
       user_id:currentReader ? currentReader.id : null,
       author_name:authorName,
       content:content,
-      // Les lecteurs connectés sont publiés automatiquement.
-      // Les visiteurs non connectés restent soumis à modération.
-      status: currentReader ? 'approved' : 'pending'
+      status:'pending'
     };
 
     const button = document.getElementById('submitCommentBtn');
@@ -2789,11 +2852,8 @@ document.getElementById('commentForm')
 
       showMessage(
         'commentMessage',
-        currentReader
-          ? text('Merci ! Votre commentaire est publié automatiquement.',
-                 'Mèsi ! Kòmantè ou a pibliye otomatikman.')
-          : text('Merci ! Votre commentaire a été envoyé et sera publié après modération.',
-                 'Mèsi ! Nou resevwa kòmantè ou. Li pral parèt apre moderasyon.'),
+        text('Merci ! Votre commentaire a été envoyé et sera publié après modération.',
+             'Mèsi ! Nou resevwa kòmantè ou. Li pral parèt apre moderasyon.'),
         'success'
       );
 
