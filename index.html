@@ -1423,10 +1423,10 @@ body { padding-bottom: 78px; }
   <div class="container nav-content">
     <div class="nav-links">
       <a href="#accueil" data-fr="Accueil" data-ht="Akèy">Accueil</a>
-      <a href="#actualites" data-fr="Actualités" data-ht="Nouvèl">Actualités</a>
-      <a href="#politique" data-fr="Politique" data-ht="Politik">Politique</a>
-      <a href="#education" data-fr="Éducation" data-ht="Edikasyon">Éducation</a>
-      <a href="#societe" data-fr="Société" data-ht="Sosyete">Société</a>
+      <a href="#actualites" data-nav-category="all" data-fr="Actualités" data-ht="Nouvèl">Actualités</a>
+      <a href="#actualites" data-nav-category="Politique" data-fr="Politique" data-ht="Politik">Politique</a>
+      <a href="#actualites" data-nav-category="Éducation" data-fr="Éducation" data-ht="Edikasyon">Éducation</a>
+      <a href="#actualites" data-nav-category="Société" data-fr="Société" data-ht="Sosyete">Société</a>
       <a href="#apropos" data-fr="À propos" data-ht="Sou nou">À propos</a>
       <a href="#espace-lecteur" data-fr="Espace lecteur" data-ht="Espas lektè">Espace lecteur</a>
     </div>
@@ -2361,6 +2361,21 @@ document.querySelectorAll('.filter-btn').forEach(button => {
     currentCategory = button.getAttribute('data-category');
 
     displayArticles();
+  });
+});
+
+// Menu principal : amener vizitè a sou piblikasyon yo epi filtre kategori a.
+document.querySelectorAll('.nav-links a[data-nav-category]').forEach(link => {
+  link.addEventListener('click', event => {
+    event.preventDefault();
+    const category = link.getAttribute('data-nav-category');
+    const section = document.getElementById('actualites');
+    const filter = Array.from(document.querySelectorAll('.filter-btn'))
+      .find(button => button.getAttribute('data-category') === category);
+
+    if (filter) filter.click();
+    if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    history.replaceState(null, '', '#actualites');
   });
 });
 
