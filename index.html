@@ -586,6 +586,39 @@ button,input,textarea { font:inherit; }
 }
 @media(prefers-reduced-motion:reduce) { .share-btn { transition:none; } }
 
+/* ESPACE LECTEUR SUR LA PAGE D’ACCUEIL */
+.reader-account-section {
+  padding:65px 0;
+  background:#f7f6f4;
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+}
+.reader-account-heading { text-align:center; margin-bottom:25px; }
+.reader-account-heading > span {
+  color:var(--orange); font-size:11px; font-weight:800; letter-spacing:2px;
+}
+.reader-account-heading h2 {
+  font:700 32px Georgia,serif; margin:7px 0 8px;
+}
+.reader-account-heading h2 em { color:var(--orange); font-style:normal; }
+.reader-account-heading p { color:var(--muted); font-size:14px; }
+.reader-account-card {
+  max-width:900px; margin:0 auto; padding:24px;
+  background:#fff; border:1px solid var(--border); border-radius:10px;
+  box-shadow:0 10px 30px rgba(0,0,0,.05);
+}
+.reader-account-card .auth-area { margin-bottom:0; }
+.reader-login-hint {
+  margin:12px 0 20px; padding:12px 14px;
+  background:#fff5ef; border-left:4px solid var(--orange);
+  color:#555; font-size:13px;
+}
+@media(max-width:600px) {
+  .reader-account-section { padding:42px 0; }
+  .reader-account-heading h2 { font-size:27px; }
+  .reader-account-card { padding:15px; }
+}
+
 /* COMMENTS */
 
 .comments-area {
@@ -1338,23 +1371,6 @@ body { padding-bottom: 78px; }
 }
 
 
-
-/* UNIPRO TV */
-.unipro-tv-section{padding:48px 0 55px;background:#f7f5f3;border-top:1px solid #eee8e3}
-.unipro-tv-heading{display:flex;justify-content:space-between;align-items:end;gap:15px;border-bottom:2px solid #171717;padding-bottom:12px;margin-bottom:22px}
-.unipro-tv-heading h2{font:700 clamp(25px,3vw,32px) Georgia,serif;color:#171717}
-.unipro-tv-heading h2 span{color:#ec6627}
-.unipro-tv-heading p{font-size:12px;color:#737373}
-.unipro-videos-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
-.unipro-video-card{background:#fff;border:1px solid #e9e5e1;border-radius:7px;overflow:hidden;box-shadow:0 10px 28px rgba(23,23,23,.06)}
-.unipro-video-player{width:100%;aspect-ratio:16/9;display:block;background:#111;border:0}
-.unipro-video-body{padding:16px}
-.unipro-video-body h3{font:700 20px/1.25 Georgia,serif;margin-bottom:8px;color:#171717}
-.unipro-video-meta{font-size:11px;color:#ec6627;font-weight:700;margin-bottom:9px}
-.unipro-video-description{font-size:13px;line-height:1.6;color:#666;white-space:pre-wrap}
-@media(max-width:850px){.unipro-videos-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.unipro-tv-section{padding:34px 0}.unipro-videos-grid{grid-template-columns:1fr}.unipro-tv-heading{align-items:start;flex-direction:column}}
-
 </style>
 </head>
 
@@ -1524,21 +1540,6 @@ body { padding-bottom: 78px; }
   </div>
 </section>
 
-
-<section class="unipro-tv-section" id="unipro-tv">
-  <div class="container">
-    <div class="unipro-tv-heading">
-      <div>
-        <h2>UNIPRO <span>TV</span></h2>
-        <p data-fr="Reportages, entretiens et vidéos d’actualité." data-ht="Repòtaj, entèvyou ak videyo aktyalite.">Reportages, entretiens et vidéos d’actualité.</p>
-      </div>
-    </div>
-    <div class="unipro-videos-grid" id="publicVideosContainer">
-      <div class="message">Chargement des vidéos...</div>
-    </div>
-  </div>
-</section>
-
 <section class="founders-section" aria-label="L'équipe fondatrice de UNIPRO MEDIA">
   <div class="container">
     <div class="founders-section-heading">
@@ -1577,6 +1578,109 @@ body { padding-bottom: 78px; }
         </div>
         <button type="button" id="founderNext" aria-label="Fondateur suivant">›</button>
       </div>
+    </div>
+  </div>
+</section>
+
+<section class="reader-account-section" id="espace-lecteur">
+  <div class="container">
+    <div class="reader-account-heading">
+      <span>UNIPRO MEDIA</span>
+      <h2 data-fr="Espace <em>lecteur</em>" data-ht="Espas <em>lektè</em>">Espace <em>lecteur</em></h2>
+      <p data-fr="Créez votre compte ou connectez-vous pour participer à la communauté des lecteurs d’UNIPRO MEDIA." data-ht="Kreye kont ou oswa konekte pou patisipe nan kominote lektè UNIPRO MEDIA.">Créez votre compte ou connectez-vous pour participer à la communauté des lecteurs d’UNIPRO MEDIA.</p>
+    </div>
+    <div class="reader-account-card">
+      <div id="authStatus" class="auth-status">
+        Vous pouvez commenter avec un compte ou comme invité.
+      </div>
+
+      <div id="loggedUserBox" class="auth-logged" style="display:none">
+        <span id="loggedUserName"></span>
+        <button class="secondary-button" id="logoutBtn">
+          Déconnexion
+        </button>
+      </div>
+
+      <div class="auth-area" id="authForms">
+
+        <!-- INSCRIPTION -->
+
+        <div class="comment-box">
+          <h4 data-fr="Créer un compte lecteur"
+              data-ht="Kreye yon kont lektè">
+            Créer un compte lecteur
+          </h4>
+
+          <form id="signupForm">
+            <div class="form-group">
+              <label for="signupName"
+                     data-fr="Nom complet"
+                     data-ht="Non konplè">Nom complet</label>
+              <input type="text" id="signupName" required maxlength="80">
+            </div>
+
+            <div class="form-group">
+              <label for="signupEmail">Email</label>
+              <input type="email" id="signupEmail" required>
+            </div>
+
+            <div class="form-group">
+              <label for="signupPassword"
+                     data-fr="Mot de passe (6 caractères minimum)"
+                     data-ht="Modpas (6 karaktè minimòm)">
+                Mot de passe (6 caractères minimum)
+              </label>
+              <input type="password" id="signupPassword"
+                     minlength="6" required>
+            </div>
+
+            <div class="cf-turnstile" data-sitekey="0x4AAAAAAGgSFIe3uUyGjRqO"
+                 data-callback="onTurnstileSuccess"></div>
+
+            <button class="form-button" type="submit"
+                    data-fr="CRÉER MON COMPTE"
+                    data-ht="KREYE KONT MWEN">
+              CRÉER MON COMPTE
+            </button>
+          </form>
+        </div>
+
+        <!-- CONNEXION -->
+
+        <div class="comment-box">
+          <h4 data-fr="Déjà membre ? Connectez-vous"
+              data-ht="Ou deja manm ? Konekte">
+            Déjà membre ? Connectez-vous
+          </h4>
+
+          <form id="loginForm">
+            <div class="form-group">
+              <label for="loginEmail">Email</label>
+              <input type="email" id="loginEmail" required>
+            </div>
+
+            <div class="form-group">
+              <label for="loginPassword"
+                     data-fr="Mot de passe"
+                     data-ht="Modpas">Mot de passe</label>
+              <input type="password" id="loginPassword" required>
+            </div>
+
+            <div class="cf-turnstile" data-sitekey="0x4AAAAAAGgSFIe3uUyGjRqO"
+                 data-callback="onTurnstileSuccess"></div>
+
+            <button class="form-button" type="submit"
+                    data-fr="SE CONNECTER"
+                    data-ht="KONEKTE">
+              SE CONNECTER
+            </button>
+          </form>
+        </div>
+
+      </div>
+
+      <div id="authMessage" class="comment-message"></div>
+
     </div>
   </div>
 </section>
@@ -1673,96 +1777,7 @@ body { padding-bottom: 78px; }
         <span data-fr="Commentaires" data-ht="Kòmantè">Commentaires</span>
       </h3>
 
-      <div id="authStatus" class="auth-status">
-        Vous pouvez commenter avec un compte ou comme invité.
-      </div>
-
-      <div id="loggedUserBox" class="auth-logged" style="display:none">
-        <span id="loggedUserName"></span>
-        <button class="secondary-button" id="logoutBtn">
-          Déconnexion
-        </button>
-      </div>
-
-      <div class="auth-area" id="authForms">
-
-        <!-- INSCRIPTION -->
-
-        <div class="comment-box">
-          <h4 data-fr="Créer un compte lecteur"
-              data-ht="Kreye yon kont lektè">
-            Créer un compte lecteur
-          </h4>
-
-          <form id="signupForm">
-            <div class="form-group">
-              <label for="signupName"
-                     data-fr="Nom complet"
-                     data-ht="Non konplè">Nom complet</label>
-              <input type="text" id="signupName" required maxlength="80">
-            </div>
-
-            <div class="form-group">
-              <label for="signupEmail">Email</label>
-              <input type="email" id="signupEmail" required>
-            </div>
-
-            <div class="form-group">
-              <label for="signupPassword"
-                     data-fr="Mot de passe (6 caractères minimum)"
-                     data-ht="Modpas (6 karaktè minimòm)">
-                Mot de passe (6 caractères minimum)
-              </label>
-              <input type="password" id="signupPassword"
-                     minlength="6" required>
-            </div>
-
-            <div class="cf-turnstile" data-sitekey="0x4AAAAAAGgSFIe3uUyGjRqO"
-                 data-callback="onTurnstileSuccess"></div>
-
-            <button class="form-button" type="submit"
-                    data-fr="CRÉER MON COMPTE"
-                    data-ht="KREYE KONT MWEN">
-              CRÉER MON COMPTE
-            </button>
-          </form>
-        </div>
-
-        <!-- CONNEXION -->
-
-        <div class="comment-box">
-          <h4 data-fr="Déjà membre ? Connectez-vous"
-              data-ht="Ou deja manm ? Konekte">
-            Déjà membre ? Connectez-vous
-          </h4>
-
-          <form id="loginForm">
-            <div class="form-group">
-              <label for="loginEmail">Email</label>
-              <input type="email" id="loginEmail" required>
-            </div>
-
-            <div class="form-group">
-              <label for="loginPassword"
-                     data-fr="Mot de passe"
-                     data-ht="Modpas">Mot de passe</label>
-              <input type="password" id="loginPassword" required>
-            </div>
-
-            <div class="cf-turnstile" data-sitekey="0x4AAAAAAGgSFIe3uUyGjRqO"
-                 data-callback="onTurnstileSuccess"></div>
-
-            <button class="form-button" type="submit"
-                    data-fr="SE CONNECTER"
-                    data-ht="KONEKTE">
-              SE CONNECTER
-            </button>
-          </form>
-        </div>
-
-      </div>
-
-      <div id="authMessage" class="comment-message"></div>
+      <p class="reader-login-hint" data-fr="Pour créer un compte ou vous connecter, utilisez l’Espace lecteur sur la page d’accueil." data-ht="Pou kreye kont oswa konekte, itilize Espas lektè ki sou paj dakèy la.">Pour créer un compte ou vous connecter, utilisez l’Espace lecteur sur la page d’accueil.</p>
 
       <!-- FORMULAIRE COMMENTAIRE -->
 
@@ -2377,159 +2392,6 @@ function updateReaderInterface() {
   }
 }
 
-
-
-// CHARGEMENT DES VIDÉOS PUBLIÉES — UNIPRO TV
-function getPublicYoutubeId(value) {
-  try {
-    const url = new URL(value);
-    let id = '';
-    if (url.hostname.includes('youtu.be')) id = url.pathname.split('/').filter(Boolean)[0] || '';
-    else if (url.hostname.includes('youtube.com')) {
-      id = url.searchParams.get('v') || '';
-      if (!id) {
-        const parts = url.pathname.split('/').filter(Boolean);
-        if (['embed', 'shorts', 'live'].includes(parts[0])) id = parts[1] || '';
-      }
-    }
-    return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
-  } catch (_) { return null; }
-}
-
-async function loadPublicVideos() {
-  const container = document.getElementById('publicVideosContainer');
-  if (!container) return;
-  try {
-    const { data, error } = await db.from('videos')
-      .select('id,title,description,author_name,video_type,video_url,thumbnail_url,published_at')
-      .eq('status', 'published')
-      .order('published_at', { ascending: false });
-    if (error) throw error;
-    container.innerHTML = '';
-    if (!data || !data.length) {
-      container.innerHTML = '<div class="message">Aucune vidéo publiée pour le moment.</div>';
-      return;
-    }
-    data.forEach(video => {
-      const card = document.createElement('article');
-      card.className = 'unipro-video-card';
-      let player;
-      if (video.video_type === 'youtube') {
-        const videoId = getPublicYoutubeId(video.video_url || '');
-        if (videoId) {
-          player = document.createElement('iframe');
-          player.className = 'unipro-video-player';
-          player.src = `https://www.youtube-nocookie.com/embed/${videoId}`;
-          player.title = video.title || 'UNIPRO TV';
-          player.loading = 'lazy';
-          player.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-          player.allowFullscreen = true;
-          player.referrerPolicy = 'strict-origin-when-cross-origin';
-        }
-      } else if (/^https:\/\//i.test(video.video_url || '')) {
-        player = document.createElement('video');
-        player.className = 'unipro-video-player';
-        player.src = video.video_url;
-        player.controls = true;
-        player.preload = 'metadata';
-        player.playsInline = true;
-        if (video.thumbnail_url) player.poster = video.thumbnail_url;
-      }
-      if (!player) return;
-      card.appendChild(player);
-      const body = document.createElement('div'); body.className = 'unipro-video-body';
-      const title = document.createElement('h3'); title.textContent = video.title || 'Vidéo UNIPRO MEDIA';
-      const meta = document.createElement('div'); meta.className = 'unipro-video-meta';
-      const date = video.published_at ? new Date(video.published_at).toLocaleDateString('fr-FR') : '';
-      meta.textContent = [video.author_name, date].filter(Boolean).join(' · ');
-      const description = document.createElement('p'); description.className = 'unipro-video-description';
-      description.textContent = video.description || '';
-      body.append(title, meta, description); card.appendChild(body); container.appendChild(card);
-    });
-    if (!container.children.length) container.innerHTML = '<div class="message">Aucune vidéo lisible pour le moment.</div>';
-  } catch (error) {
-    console.error('Erreur chargement UNIPRO TV:', error);
-    container.innerHTML = '<div class="message">Impossible de charger les vidéos pour le moment.</div>';
-  }
-}
-
-async function loadPublicAdvertisements() {
-  const track = document.getElementById('publiciteTrack');
-  if (!track) return;
-
-  try {
-    const { data, error } = await db
-      .from('advertisements')
-      .select('id,business_name,ad_text,image_url,target_url')
-      .eq('is_active', true)
-      .order('created_at', { ascending: false });
-
-    if (error) throw error;
-
-    track.innerHTML = '';
-
-    if (!data || data.length === 0) {
-      const item = document.createElement('div');
-      item.className = 'publicite-item';
-      item.innerHTML = '<span class="pub-dot">●</span><span>Votre entreprise ici — Contactez UNIPRO MEDIA pour annoncer.</span>';
-      track.appendChild(item);
-      return;
-    }
-
-    const makeItem = (ad) => {
-      const item = document.createElement('div');
-      item.className = 'publicite-item';
-      if (ad.image_url) {
-const img = document.createElement('img');
-img.src = ad.image_url;
-img.alt = ad.business_name || 'Publicité';
-img.loading = 'lazy';
-item.appendChild(img);
-      }
-      const dot = document.createElement('span');
-      dot.className = 'pub-dot';
-      dot.textContent = '●';
-      item.appendChild(dot);
-
-      const label = document.createElement('span');
-      label.textContent = [ad.business_name, ad.ad_text].filter(Boolean).join(' — ');
-      if (ad.target_url) {
-let url = ad.target_url.trim();
-if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
-try {
-  const parsed = new URL(url);
-  if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-    const link = document.createElement('a');
-    link.href = parsed.href;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.appendChild(label);
-    item.appendChild(link);
-  } else {
-    item.appendChild(label);
-  }
-} catch (_) {
-  item.appendChild(label);
-}
-      } else {
-item.appendChild(label);
-      }
-      return item;
-    };
-
-    data.forEach(ad => track.appendChild(makeItem(ad)));
-    data.forEach(ad => track.appendChild(makeItem(ad)));
-  } catch (error) {
-    console.error('Erreur chargement publicités:', error);
-    track.innerHTML = '<div class="publicite-item"><span class="pub-dot">●</span><span>Les annonces seront bientôt disponibles.</span></div>';
-  }
-}
-
-
-loadPublicAdvertisements();
-loadPublicVideos();
-
-
 /* INSCRIPTION */
 
 document.getElementById('signupForm')
@@ -2587,7 +2449,80 @@ document.getElementById('signupForm')
       if (data.session && data.user) {
 
         currentReader = data.user;
-        updateReaderInterface();
+        async function loadPublicAdvertisements() {
+  const track = document.getElementById('publiciteTrack');
+  if (!track) return;
+
+  try {
+    const { data, error } = await db
+      .from('advertisements')
+      .select('id,business_name,ad_text,image_url,target_url')
+      .eq('is_active', true)
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    track.innerHTML = '';
+
+    if (!data || data.length === 0) {
+      const item = document.createElement('div');
+      item.className = 'publicite-item';
+      item.innerHTML = '<span class="pub-dot">●</span><span>Votre entreprise ici — Contactez UNIPRO MEDIA pour annoncer.</span>';
+      track.appendChild(item);
+      return;
+    }
+
+    const makeItem = (ad) => {
+      const item = document.createElement('div');
+      item.className = 'publicite-item';
+      if (ad.image_url) {
+        const img = document.createElement('img');
+        img.src = ad.image_url;
+        img.alt = ad.business_name || 'Publicité';
+        img.loading = 'lazy';
+        item.appendChild(img);
+      }
+      const dot = document.createElement('span');
+      dot.className = 'pub-dot';
+      dot.textContent = '●';
+      item.appendChild(dot);
+
+      const label = document.createElement('span');
+      label.textContent = [ad.business_name, ad.ad_text].filter(Boolean).join(' — ');
+      if (ad.target_url) {
+        let url = ad.target_url.trim();
+        if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+        try {
+          const parsed = new URL(url);
+          if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+            const link = document.createElement('a');
+            link.href = parsed.href;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.appendChild(label);
+            item.appendChild(link);
+          } else {
+            item.appendChild(label);
+          }
+        } catch (_) {
+          item.appendChild(label);
+        }
+      } else {
+        item.appendChild(label);
+      }
+      return item;
+    };
+
+    data.forEach(ad => track.appendChild(makeItem(ad)));
+    data.forEach(ad => track.appendChild(makeItem(ad)));
+  } catch (error) {
+    console.error('Erreur chargement publicités:', error);
+    track.innerHTML = '<div class="publicite-item"><span class="pub-dot">●</span><span>Les annonces seront bientôt disponibles.</span></div>';
+  }
+}
+
+
+loadPublicAdvertisements();
 updateReaderInterface();
 
         showMessage(
@@ -2933,7 +2868,6 @@ async function loadApprovedComments() {
 updateReaderInterface();
 restoreReaderSession();
 loadPublicArticles();
-loadPublicAdvertisements();
 
 </script>
 
