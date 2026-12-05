@@ -1256,6 +1256,99 @@ footer a:hover { color:var(--orange); }
   .founder-slide p { font-size: 12px; }
 }
 
+
+/* BANDEAU PUBLICITAIRE ANIME — LE COUREUR ET SON DRAPEAU */
+.welcome-ad {
+  position: relative;
+  height: 118px;
+  margin: 18px auto 22px;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  background: linear-gradient(110deg, #171717 0%, #29211e 48%, #ec6627 100%);
+  border-top: 3px solid #ec6627;
+  border-bottom: 3px solid #ec6627;
+  box-shadow: 0 8px 24px rgba(0,0,0,.16);
+}
+.welcome-ad::before {
+  content: "PUBLICITÉ • UNIPRO MEDIA";
+  position: absolute;
+  left: 18px;
+  top: 9px;
+  z-index: 2;
+  color: rgba(255,255,255,.65);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .2em;
+}
+.welcome-ad__message {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  width: min(90%, 760px);
+  transform: translate(-50%,-50%);
+  text-align: center;
+  color: #fff;
+  font-size: clamp(19px, 3.2vw, 34px);
+  line-height: 1.15;
+  font-weight: 900;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+  text-shadow: 0 3px 12px rgba(0,0,0,.55);
+  animation: welcomeGlow 2.4s ease-in-out infinite alternate;
+}
+.welcome-ad__message span { color: #ffd3bd; }
+.welcome-runner {
+  position: absolute;
+  z-index: 3;
+  left: calc(100% + 170px);
+  bottom: 0;
+  width: 145px;
+  height: 108px;
+  animation: runnerCross 12s linear infinite;
+  pointer-events: none;
+}
+.welcome-runner svg { width: 100%; height: 100%; overflow: visible; }
+.runner-leg-a, .runner-leg-b, .runner-arm-a, .runner-arm-b {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: runnerLimbs .38s ease-in-out infinite alternate;
+}
+.runner-leg-b, .runner-arm-b { animation-delay: -.38s; }
+.runner-flag {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: flagWave .65s ease-in-out infinite alternate;
+}
+@keyframes runnerCross {
+  from { left: calc(100% + 170px); }
+  to { left: -175px; }
+}
+@keyframes runnerLimbs {
+  from { transform: rotate(-27deg); }
+  to { transform: rotate(30deg); }
+}
+@keyframes flagWave {
+  from { transform: skewY(-5deg) rotate(-2deg); }
+  to { transform: skewY(7deg) rotate(3deg); }
+}
+@keyframes welcomeGlow {
+  from { opacity: .88; }
+  to { opacity: 1; }
+}
+@media (max-width: 600px) {
+  .welcome-ad { height: 105px; margin: 13px auto 17px; }
+  .welcome-ad__message { width: 88%; font-size: clamp(16px, 5vw, 23px); }
+  .welcome-runner { width: 118px; height: 94px; }
+  .welcome-ad::before { left: 10px; top: 7px; font-size: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-runner, .welcome-runner *, .welcome-ad__message { animation: none !important; }
+  .welcome-runner { left: 12px; }
+}
+
 </style>
 </head>
 
@@ -1320,6 +1413,32 @@ footer a:hover { color:var(--orange); }
     </div>
   </div>
 </div>
+
+<!-- BANDEAU PUBLICITAIRE ANIME UNIPRO MEDIA -->
+<section class="welcome-ad" aria-label="Publicité et bienvenue sur UNIPRO MEDIA">
+  <div class="welcome-ad__message">Welcome to <span>UNIPRO MEDIA</span></div>
+  <div class="welcome-runner" aria-hidden="true">
+    <svg viewBox="0 0 150 112" xmlns="http://www.w3.org/2000/svg" role="img">
+      <!-- Drapeau porté par le coureur -->
+      <path d="M91 48 L91 5" stroke="#f8f8f8" stroke-width="4" stroke-linecap="round"/>
+      <g class="runner-flag">
+        <path d="M93 7 Q112 1 139 9 L134 32 Q112 24 93 31 Z" fill="#ec6627" stroke="#fff" stroke-width="1.5"/>
+        <path d="M96 13 Q113 8 136 14" fill="none" stroke="#ffd3bd" stroke-width="2" opacity=".9"/>
+        <text x="116" y="22" text-anchor="middle" font-size="6.2" font-weight="900" fill="#fff">WELCOME</text>
+      </g>
+      <!-- Tête et kò -->
+      <circle cx="64" cy="34" r="10" fill="#f4c49a" stroke="#171717" stroke-width="2"/>
+      <path d="M58 45 Q71 42 78 53 L82 72 L64 77 L53 59 Z" fill="#fff" stroke="#171717" stroke-width="2.5" stroke-linejoin="round"/>
+      <!-- Bra ki kenbe drapo -->
+      <path class="runner-arm-a" d="M74 51 L88 37 L94 18" fill="none" stroke="#f4c49a" stroke-width="7" stroke-linecap="round"/>
+      <path class="runner-arm-b" d="M56 52 L43 65 L31 58" fill="none" stroke="#f4c49a" stroke-width="7" stroke-linecap="round"/>
+      <!-- Janm k ap kouri -->
+      <path class="runner-leg-a" d="M67 73 L80 87 L99 91" fill="none" stroke="#171717" stroke-width="9" stroke-linecap="round"/>
+      <path class="runner-leg-b" d="M62 74 L48 88 L33 99" fill="none" stroke="#171717" stroke-width="9" stroke-linecap="round"/>
+      <path d="M96 91 L108 91 M30 99 L20 103" stroke="#ec6627" stroke-width="7" stroke-linecap="round"/>
+    </svg>
+  </div>
+</section>
 
 <main id="accueil">
 
