@@ -1239,6 +1239,105 @@ footer a:hover { color:var(--orange); }
   .unipro-flight__slogan { transition:none; }
 }
 
+
+/* ACCUEIL — priorité à l'information */
+.hero { padding:30px 0 20px; }
+.hero-grid { display:block; }
+.hero-main { min-height:clamp(390px,48vw,560px); }
+.founders-section { padding:46px 0 54px; background:linear-gradient(180deg,#fff 0%,#f7f5f3 100%); border-top:1px solid #eee8e3; }
+.founders-section-heading { text-align:center; max-width:720px; margin:0 auto 25px; }
+.founders-section-heading > span { color:var(--orange); font-size:11px; font-weight:900; letter-spacing:.18em; }
+.founders-section-heading h2 { margin:9px 0; color:var(--ink); font:700 clamp(27px,3vw,36px)/1.2 Georgia,serif; }
+.founders-section-heading h2 em { color:var(--orange); font-style:normal; }
+.founders-section-heading p { color:var(--muted); font-size:14px; }
+.founders-section .founders-panel { max-width:780px; min-height:0; margin:0 auto; }
+.founders-section .founder-slides { min-height:290px; }
+.founders-section .founder-slide img { width:150px; height:155px; }
+@media(max-width:600px) {
+  .hero { padding:18px 0 12px; }
+  .hero-main { min-height:390px; }
+  .founders-section { padding:34px 0 40px; }
+  .founders-section .founders-panel { width:100%; }
+}
+/* BANDE PUBLICITAIRE FIXE EN BAS DE L’ECRAN */
+body { padding-bottom: 78px; }
+
+.publicite-bar {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: #171717;
+  color: #fff;
+  border-top: 3px solid #ec6627;
+  z-index: 2000;
+}
+
+.publicite-label {
+  height: 100%;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  padding: 0 15px;
+  background: #ec6627;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .5px;
+  z-index: 2;
+}
+
+.publicite-window {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.publicite-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  animation: defilementPub 60s linear infinite;
+}
+
+.publicite-track:hover { animation-play-state: paused; }
+
+.publicite-item {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 32px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.publicite-item .pub-dot {
+  color: #ec6627;
+  font-size: 20px;
+  margin-right: 10px;
+}
+
+.publicite-item a { color: #fff; }
+.publicite-item img { width:42px;height:38px;object-fit:contain;margin-right:10px;border-radius:4px;background:#fff;padding:2px; }
+.publicite-item a:hover { color: #ec6627; }
+
+@keyframes defilementPub {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (max-width: 600px) {
+  .publicite-bar { height: 58px; }
+  body { padding-bottom: 68px; }
+  .publicite-label { padding: 0 9px; font-size: 9px; }
+  .publicite-item { padding: 0 20px; font-size: 12px; }
+}
+
+
 </style>
 </head>
 
@@ -1347,38 +1446,7 @@ footer a:hover { color:var(--orange); }
       </div>
     </article>
 
-    <aside class="hero-side founders-panel" aria-label="Présentation des fondateurs de UNIPRO MEDIA">
-      <div class="founders-heading">
-        <small>UNIPRO MEDIA</small>
-        <h2 data-fr="Nos fondateurs" data-ht="Fondatè nou yo">Nos fondateurs</h2>
-      </div>
-      <div class="founder-slides" id="founderSlides">
-        <article class="founder-slide active">
-          <img src="fondateur-alcina-wisler.webp" alt="Portrait d’Alcina T. Wisler" loading="eager">
-          <h3>Alcina T. Wisler</h3>
-          <p>Avocat au barreau de la Grande-Rivière-du-Nord, enseignant et étudiant en théologie au Séminaire théologique Concordia d’Haïti.</p>
-        </article>
-        <article class="founder-slide">
-          <img src="fondateur-williamson-charles.webp" alt="Portrait de Williamson Charles" loading="eager">
-          <h3>Williamson Charles</h3>
-          <p>Avocat au barreau de la Grande-Rivière-du-Nord, enseignant et titulaire d’un master en gouvernance locale.</p>
-        </article>
-        <article class="founder-slide">
-          <img src="fondateur-phaete-fenito.webp" alt="Portrait de Phaete Fenito" loading="eager">
-          <h3>Phaete Fenito</h3>
-          <p>Informaticien, enseignant et étudiant en théologie au Séminaire théologique Concordia d’Haïti.</p>
-        </article>
-      </div>
-      <div class="founder-controls">
-        <button type="button" id="founderPrev" aria-label="Fondateur précédent">‹</button>
-        <div class="founder-dots" id="founderDots" aria-label="Choisir un fondateur">
-          <button type="button" class="founder-dot active" aria-label="Alcina T. Wisler"></button>
-          <button type="button" class="founder-dot" aria-label="Williamson Charles"></button>
-          <button type="button" class="founder-dot" aria-label="Phaete Fenito"></button>
-        </div>
-        <button type="button" id="founderNext" aria-label="Fondateur suivant">›</button>
-      </div>
-    </aside>
+
 
   </div>
 </section>
@@ -1439,6 +1507,48 @@ footer a:hover { color:var(--orange); }
   </div>
 </section>
 
+<section class="founders-section" aria-label="L'équipe fondatrice de UNIPRO MEDIA">
+  <div class="container">
+    <div class="founders-section-heading">
+      <span>UNIPRO MEDIA</span>
+      <h2 data-fr="L'équipe <em>fondatrice</em>" data-ht="Ekip <em>fondatè</em>">L'équipe <em>fondatrice</em></h2>
+      <p data-fr="Des compétences et des convictions réunies autour d'une même vision." data-ht="Konpetans ak konviksyon reyini otou yon menm vizyon.">Des compétences et des convictions réunies autour d'une même vision.</p>
+    </div>
+    <div class="founders-panel" aria-label="Présentation des fondateurs de UNIPRO MEDIA">
+      <div class="founders-heading">
+        <small>UNIPRO MEDIA</small>
+        <h2 data-fr="Nos fondateurs" data-ht="Fondatè nou yo">Nos fondateurs</h2>
+      </div>
+      <div class="founder-slides" id="founderSlides">
+        <article class="founder-slide active">
+          <img src="fondateur-alcina-wisler.webp" alt="Portrait d’Alcina T. Wisler" loading="eager">
+          <h3>Alcina T. Wisler</h3>
+          <p>Avocat au barreau de la Grande-Rivière-du-Nord, enseignant et étudiant en théologie au Séminaire théologique Concordia d’Haïti.</p>
+        </article>
+        <article class="founder-slide">
+          <img src="fondateur-williamson-charles.webp" alt="Portrait de Williamson Charles" loading="eager">
+          <h3>Williamson Charles</h3>
+          <p>Avocat au barreau de la Grande-Rivière-du-Nord, enseignant et titulaire d’un master en gouvernance locale.</p>
+        </article>
+        <article class="founder-slide">
+          <img src="fondateur-phaete-fenito.webp" alt="Portrait de Phaete Fenito" loading="eager">
+          <h3>Phaete Fenito</h3>
+          <p>Informaticien, enseignant et étudiant en théologie au Séminaire théologique Concordia d’Haïti.</p>
+        </article>
+      </div>
+      <div class="founder-controls">
+        <button type="button" id="founderPrev" aria-label="Fondateur précédent">‹</button>
+        <div class="founder-dots" id="founderDots" aria-label="Choisir un fondateur">
+          <button type="button" class="founder-dot active" aria-label="Alcina T. Wisler"></button>
+          <button type="button" class="founder-dot" aria-label="Williamson Charles"></button>
+          <button type="button" class="founder-dot" aria-label="Phaete Fenito"></button>
+        </div>
+        <button type="button" id="founderNext" aria-label="Fondateur suivant">›</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="about" id="apropos">
   <div class="container about-grid">
 
@@ -1476,6 +1586,17 @@ footer a:hover { color:var(--orange); }
   </div>
 </footer>
 
+
+
+<!-- BANDE PUBLICITAIRE FIXE -->
+<div class="publicite-bar" aria-label="Espace publicitaire">
+  <div class="publicite-label">PUBLICITÉ</div>
+  <div class="publicite-window">
+    <div class="publicite-track" id="publiciteTrack">
+      <div class="publicite-item"><span class="pub-dot">●</span><span>Chargement des annonces…</span></div>
+    </div>
+  </div>
+</div>
 
 
 <!-- FENÊTRE ARTICLE ET COMMENTAIRES -->
@@ -2281,7 +2402,81 @@ document.getElementById('signupForm')
       if (data.session && data.user) {
 
         currentReader = data.user;
-        updateReaderInterface();
+        async function loadPublicAdvertisements() {
+  const track = document.getElementById('publiciteTrack');
+  if (!track) return;
+
+  try {
+    const { data, error } = await db
+      .from('advertisements')
+      .select('id,business_name,ad_text,image_url,target_url')
+      .eq('is_active', true)
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    track.innerHTML = '';
+
+    if (!data || data.length === 0) {
+      const item = document.createElement('div');
+      item.className = 'publicite-item';
+      item.innerHTML = '<span class="pub-dot">●</span><span>Votre entreprise ici — Contactez UNIPRO MEDIA pour annoncer.</span>';
+      track.appendChild(item);
+      return;
+    }
+
+    const makeItem = (ad) => {
+      const item = document.createElement('div');
+      item.className = 'publicite-item';
+      if (ad.image_url) {
+        const img = document.createElement('img');
+        img.src = ad.image_url;
+        img.alt = ad.business_name || 'Publicité';
+        img.loading = 'lazy';
+        item.appendChild(img);
+      }
+      const dot = document.createElement('span');
+      dot.className = 'pub-dot';
+      dot.textContent = '●';
+      item.appendChild(dot);
+
+      const label = document.createElement('span');
+      label.textContent = [ad.business_name, ad.ad_text].filter(Boolean).join(' — ');
+      if (ad.target_url) {
+        let url = ad.target_url.trim();
+        if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+        try {
+          const parsed = new URL(url);
+          if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+            const link = document.createElement('a');
+            link.href = parsed.href;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.appendChild(label);
+            item.appendChild(link);
+          } else {
+            item.appendChild(label);
+          }
+        } catch (_) {
+          item.appendChild(label);
+        }
+      } else {
+        item.appendChild(label);
+      }
+      return item;
+    };
+
+    data.forEach(ad => track.appendChild(makeItem(ad)));
+    data.forEach(ad => track.appendChild(makeItem(ad)));
+  } catch (error) {
+    console.error('Erreur chargement publicités:', error);
+    track.innerHTML = '<div class="publicite-item"><span class="pub-dot">●</span><span>Les annonces seront bientôt disponibles.</span></div>';
+  }
+}
+
+
+loadPublicAdvertisements();
+updateReaderInterface();
 
         showMessage(
           'authMessage',
