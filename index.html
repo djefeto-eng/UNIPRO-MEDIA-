@@ -2345,6 +2345,82 @@ function updateReaderInterface() {
   }
 }
 
+async function loadPublicAdvertisements() {
+  const track = document.getElementById('publiciteTrack');
+  if (!track) return;
+
+  try {
+    const { data, error } = await db
+      .from('advertisements')
+      .select('id,business_name,ad_text,image_url,target_url')
+      .eq('is_active', true)
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    track.innerHTML = '';
+
+    if (!data || data.length === 0) {
+      const item = document.createElement('div');
+      item.className = 'publicite-item';
+      item.innerHTML = '<span class="pub-dot">●</span><span>Votre entreprise ici — Contactez UNIPRO MEDIA pour annoncer.</span>';
+      track.appendChild(item);
+      return;
+    }
+
+    const makeItem = (ad) => {
+      const item = document.createElement('div');
+      item.className = 'publicite-item';
+      if (ad.image_url) {
+const img = document.createElement('img');
+img.src = ad.image_url;
+img.alt = ad.business_name || 'Publicité';
+img.loading = 'lazy';
+item.appendChild(img);
+      }
+      const dot = document.createElement('span');
+      dot.className = 'pub-dot';
+      dot.textContent = '●';
+      item.appendChild(dot);
+
+      const label = document.createElement('span');
+      label.textContent = [ad.business_name, ad.ad_text].filter(Boolean).join(' — ');
+      if (ad.target_url) {
+let url = ad.target_url.trim();
+if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+try {
+  const parsed = new URL(url);
+  if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+    const link = document.createElement('a');
+    link.href = parsed.href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.appendChild(label);
+    item.appendChild(link);
+  } else {
+    item.appendChild(label);
+  }
+} catch (_) {
+  item.appendChild(label);
+}
+      } else {
+item.appendChild(label);
+      }
+      return item;
+    };
+
+    data.forEach(ad => track.appendChild(makeItem(ad)));
+    data.forEach(ad => track.appendChild(makeItem(ad)));
+  } catch (error) {
+    console.error('Erreur chargement publicités:', error);
+    track.innerHTML = '<div class="publicite-item"><span class="pub-dot">●</span><span>Les annonces seront bientôt disponibles.</span></div>';
+  }
+}
+
+
+loadPublicAdvertisements();
+
+
 /* INSCRIPTION */
 
 document.getElementById('signupForm')
@@ -2402,80 +2478,7 @@ document.getElementById('signupForm')
       if (data.session && data.user) {
 
         currentReader = data.user;
-        async function loadPublicAdvertisements() {
-  const track = document.getElementById('publiciteTrack');
-  if (!track) return;
-
-  try {
-    const { data, error } = await db
-      .from('advertisements')
-      .select('id,business_name,ad_text,image_url,target_url')
-      .eq('is_active', true)
-      .order('created_at', { ascending: false });
-
-    if (error) throw error;
-
-    track.innerHTML = '';
-
-    if (!data || data.length === 0) {
-      const item = document.createElement('div');
-      item.className = 'publicite-item';
-      item.innerHTML = '<span class="pub-dot">●</span><span>Votre entreprise ici — Contactez UNIPRO MEDIA pour annoncer.</span>';
-      track.appendChild(item);
-      return;
-    }
-
-    const makeItem = (ad) => {
-      const item = document.createElement('div');
-      item.className = 'publicite-item';
-      if (ad.image_url) {
-        const img = document.createElement('img');
-        img.src = ad.image_url;
-        img.alt = ad.business_name || 'Publicité';
-        img.loading = 'lazy';
-        item.appendChild(img);
-      }
-      const dot = document.createElement('span');
-      dot.className = 'pub-dot';
-      dot.textContent = '●';
-      item.appendChild(dot);
-
-      const label = document.createElement('span');
-      label.textContent = [ad.business_name, ad.ad_text].filter(Boolean).join(' — ');
-      if (ad.target_url) {
-        let url = ad.target_url.trim();
-        if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
-        try {
-          const parsed = new URL(url);
-          if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-            const link = document.createElement('a');
-            link.href = parsed.href;
-            link.target = '_blank';
-            link.rel = 'noopener noreferrer';
-            link.appendChild(label);
-            item.appendChild(link);
-          } else {
-            item.appendChild(label);
-          }
-        } catch (_) {
-          item.appendChild(label);
-        }
-      } else {
-        item.appendChild(label);
-      }
-      return item;
-    };
-
-    data.forEach(ad => track.appendChild(makeItem(ad)));
-    data.forEach(ad => track.appendChild(makeItem(ad)));
-  } catch (error) {
-    console.error('Erreur chargement publicités:', error);
-    track.innerHTML = '<div class="publicite-item"><span class="pub-dot">●</span><span>Les annonces seront bientôt disponibles.</span></div>';
-  }
-}
-
-
-loadPublicAdvertisements();
+        updateReaderInterface();
 updateReaderInterface();
 
         showMessage(
@@ -2821,6 +2824,7 @@ async function loadApprovedComments() {
 updateReaderInterface();
 restoreReaderSession();
 loadPublicArticles();
+loadPublicAdvertisements();
 
 </script>
 
