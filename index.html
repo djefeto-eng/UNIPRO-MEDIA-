@@ -820,84 +820,6 @@ footer strong { color:white; }
 }
 
 
-/* BANDE PUBLICITAIRE FIXE EN BAS DE L’ECRAN */
-body { padding-bottom: 78px; }
-
-.publicite-bar {
-  position: fixed;
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  height: 68px;
-  display: flex;
-  align-items: center;
-  overflow: hidden;
-  background: #171717;
-  color: #fff;
-  border-top: 3px solid #ec6627;
-  z-index: 2000;
-}
-
-.publicite-label {
-  height: 100%;
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  padding: 0 15px;
-  background: #ec6627;
-  color: #fff;
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: .5px;
-  z-index: 2;
-}
-
-.publicite-window {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.publicite-track {
-  display: flex;
-  align-items: center;
-  width: max-content;
-  animation: defilementPub 60s linear infinite;
-}
-
-.publicite-track:hover { animation-play-state: paused; }
-
-.publicite-item {
-  display: inline-flex;
-  align-items: center;
-  padding: 0 32px;
-  white-space: nowrap;
-  font-size: 13px;
-  font-weight: bold;
-}
-
-.publicite-item .pub-dot {
-  color: #ec6627;
-  font-size: 20px;
-  margin-right: 10px;
-}
-
-.publicite-item a { color: #fff; }
-.publicite-item img { width:42px;height:38px;object-fit:contain;margin-right:10px;border-radius:4px;background:#fff;padding:2px; }
-.publicite-item a:hover { color: #ec6627; }
-
-@keyframes defilementPub {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-
-@media (max-width: 600px) {
-  .publicite-bar { height: 58px; }
-  body { padding-bottom: 68px; }
-  .publicite-label { padding: 0 9px; font-size: 9px; }
-  .publicite-item { padding: 0 20px; font-size: 12px; }
-}
-
 /* RESPONSIVE */
 
 @media(max-width:850px) {
@@ -1166,8 +1088,6 @@ footer a { transition:color .2s ease; }
 footer a:hover { color:var(--orange); }
 .message { border:1px dashed #e7d8cf; border-radius:12px; background:#fffaf7; }
 
-.publicite-bar { box-shadow:0 -8px 28px rgba(0,0,0,.15); }
-.publicite-label { letter-spacing:.08em; }
 
 @keyframes riseIn {
   from { opacity:0; transform:translateY(18px); }
@@ -1257,96 +1177,66 @@ footer a:hover { color:var(--orange); }
 }
 
 
-/* BANDEAU PUBLICITAIRE ANIME — LE COUREUR ET SON DRAPEAU */
-.welcome-ad {
-  position: relative;
-  height: 118px;
-  margin: 18px auto 22px;
-  overflow: hidden;
-  isolation: isolate;
-  display: flex;
-  align-items: center;
-  background: linear-gradient(110deg, #171717 0%, #29211e 48%, #ec6627 100%);
-  border-top: 3px solid #ec6627;
-  border-bottom: 3px solid #ec6627;
-  box-shadow: 0 8px 24px rgba(0,0,0,.16);
+/* ANIMATION UNIPRO — AVION ET SLOGANS */
+.unipro-flight {
+  position:relative;
+  height:116px;
+  margin:18px auto 24px;
+  overflow:hidden;
+  isolation:isolate;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(110deg,#171717 0%,#29211e 48%,#ec6627 100%);
+  border-top:3px solid #ec6627;
+  border-bottom:3px solid #ec6627;
+  box-shadow:0 8px 24px rgba(0,0,0,.13);
 }
-.welcome-ad::before {
-  content: "PUBLICITÉ • UNIPRO MEDIA";
-  position: absolute;
-  left: 18px;
-  top: 9px;
-  z-index: 2;
-  color: rgba(255,255,255,.65);
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: .2em;
+.unipro-flight::before {
+  content:"UNIPRO MEDIA";
+  position:absolute; left:18px; top:8px;
+  color:rgba(255,255,255,.45); font-size:9px;
+  font-weight:900; letter-spacing:.2em;
 }
-.welcome-ad__message {
-  position: absolute;
-  z-index: 1;
-  left: 50%;
-  top: 50%;
-  width: min(90%, 760px);
-  transform: translate(-50%,-50%);
-  text-align: center;
-  color: #fff;
-  font-size: clamp(19px, 3.2vw, 34px);
-  line-height: 1.15;
-  font-weight: 900;
-  letter-spacing: .045em;
-  text-transform: uppercase;
-  text-shadow: 0 3px 12px rgba(0,0,0,.55);
-  animation: welcomeGlow 2.4s ease-in-out infinite alternate;
+.unipro-flight__slogan {
+  position:relative; z-index:1;
+  width:min(88%,850px); padding:0 12px;
+  text-align:center; color:#fff;
+  font-size:clamp(17px,2.7vw,30px);
+  line-height:1.2; font-weight:900;
+  letter-spacing:.035em; text-transform:uppercase;
+  text-shadow:0 3px 12px rgba(0,0,0,.45);
+  transition:opacity .35s ease,transform .35s ease;
 }
-.welcome-ad__message span { color: #ffd3bd; }
-.welcome-runner {
-  position: absolute;
-  z-index: 3;
-  left: calc(100% + 170px);
-  bottom: 0;
-  width: 145px;
-  height: 108px;
-  animation: runnerCross 12s linear infinite;
-  pointer-events: none;
+.unipro-flight__slogan span { color:#ffd3bd; }
+.unipro-plane {
+  position:absolute; z-index:2;
+  left:-150px; top:50%;
+  width:112px; height:72px;
+  transform:translateY(-50%);
+  pointer-events:none;
+  filter:drop-shadow(0 5px 5px rgba(0,0,0,.25));
+  animation:uniproPlaneCross 9s linear infinite;
 }
-.welcome-runner svg { width: 100%; height: 100%; overflow: visible; }
-.runner-leg-a, .runner-leg-b, .runner-arm-a, .runner-arm-b {
-  transform-box: fill-box;
-  transform-origin: top center;
-  animation: runnerLimbs .38s ease-in-out infinite alternate;
+.unipro-plane svg { display:block; width:100%; height:100%; }
+.unipro-plane__trail {
+  position:absolute; left:-55px; top:48%;
+  width:55px; height:2px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.8));
 }
-.runner-leg-b, .runner-arm-b { animation-delay: -.38s; }
-.runner-flag {
-  transform-box: fill-box;
-  transform-origin: left center;
-  animation: flagWave .65s ease-in-out infinite alternate;
+@keyframes uniproPlaneCross {
+  from { left:-150px; }
+  to { left:calc(100% + 150px); }
 }
-@keyframes runnerCross {
-  from { left: calc(100% + 170px); }
-  to { left: -175px; }
+@media(max-width:600px) {
+  .unipro-flight { height:105px; margin:13px auto 18px; }
+  .unipro-flight::before { left:10px; top:7px; font-size:8px; }
+  .unipro-flight__slogan { width:92%; font-size:clamp(15px,4.5vw,21px); }
+  .unipro-plane { width:88px; height:58px; }
 }
-@keyframes runnerLimbs {
-  from { transform: rotate(-27deg); }
-  to { transform: rotate(30deg); }
-}
-@keyframes flagWave {
-  from { transform: skewY(-5deg) rotate(-2deg); }
-  to { transform: skewY(7deg) rotate(3deg); }
-}
-@keyframes welcomeGlow {
-  from { opacity: .88; }
-  to { opacity: 1; }
-}
-@media (max-width: 600px) {
-  .welcome-ad { height: 105px; margin: 13px auto 17px; }
-  .welcome-ad__message { width: 88%; font-size: clamp(16px, 5vw, 23px); }
-  .welcome-runner { width: 118px; height: 94px; }
-  .welcome-ad::before { left: 10px; top: 7px; font-size: 8px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .welcome-runner, .welcome-runner *, .welcome-ad__message { animation: none !important; }
-  .welcome-runner { left: 12px; }
+@media(prefers-reduced-motion:reduce) {
+  .unipro-plane { animation:none!important; left:calc(100% - 105px); }
+  .unipro-flight__slogan { transition:none; }
 }
 
 </style>
@@ -1414,28 +1304,19 @@ footer a:hover { color:var(--orange); }
   </div>
 </div>
 
-<!-- BANDEAU PUBLICITAIRE ANIME UNIPRO MEDIA -->
-<section class="welcome-ad" aria-label="Publicité et bienvenue sur UNIPRO MEDIA">
-  <div class="welcome-ad__message">Welcome to <span>UNIPRO MEDIA</span></div>
-  <div class="welcome-runner" aria-hidden="true">
-    <svg viewBox="0 0 150 112" xmlns="http://www.w3.org/2000/svg" role="img">
-      <!-- Drapeau porté par le coureur -->
-      <path d="M91 48 L91 5" stroke="#f8f8f8" stroke-width="4" stroke-linecap="round"/>
-      <g class="runner-flag">
-        <path d="M93 7 Q112 1 139 9 L134 32 Q112 24 93 31 Z" fill="#ec6627" stroke="#fff" stroke-width="1.5"/>
-        <path d="M96 13 Q113 8 136 14" fill="none" stroke="#ffd3bd" stroke-width="2" opacity=".9"/>
-        <text x="116" y="22" text-anchor="middle" font-size="6.2" font-weight="900" fill="#fff">WELCOME</text>
-      </g>
-      <!-- Tête et kò -->
-      <circle cx="64" cy="34" r="10" fill="#f4c49a" stroke="#171717" stroke-width="2"/>
-      <path d="M58 45 Q71 42 78 53 L82 72 L64 77 L53 59 Z" fill="#fff" stroke="#171717" stroke-width="2.5" stroke-linejoin="round"/>
-      <!-- Bra ki kenbe drapo -->
-      <path class="runner-arm-a" d="M74 51 L88 37 L94 18" fill="none" stroke="#f4c49a" stroke-width="7" stroke-linecap="round"/>
-      <path class="runner-arm-b" d="M56 52 L43 65 L31 58" fill="none" stroke="#f4c49a" stroke-width="7" stroke-linecap="round"/>
-      <!-- Janm k ap kouri -->
-      <path class="runner-leg-a" d="M67 73 L80 87 L99 91" fill="none" stroke="#171717" stroke-width="9" stroke-linecap="round"/>
-      <path class="runner-leg-b" d="M62 74 L48 88 L33 99" fill="none" stroke="#171717" stroke-width="9" stroke-linecap="round"/>
-      <path d="M96 91 L108 91 M30 99 L20 103" stroke="#ec6627" stroke-width="7" stroke-linecap="round"/>
+<!-- ANIMATION UNIPRO MEDIA : AVION ET SLOGANS -->
+<section class="unipro-flight" aria-label="Animation de marque UNIPRO MEDIA">
+  <div class="unipro-flight__slogan" id="uniproSlogan" aria-live="polite">
+    INFORMER, ANALYSER ET ÉCLAIRER
+  </div>
+  <div class="unipro-plane" id="uniproPlane" aria-hidden="true">
+    <span class="unipro-plane__trail"></span>
+    <svg viewBox="0 0 150 90" xmlns="http://www.w3.org/2000/svg">
+      <path d="M8 46 L61 38 L94 8 Q101 3 105 9 L91 37 L132 31 Q143 30 145 37 Q146 43 136 47 L88 57 L68 82 Q63 88 58 83 L65 58 L17 61 Q7 61 5 54 Q3 49 8 46Z" fill="#fff" stroke="#171717" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M65 58 L88 57 L68 82 Q63 88 58 83Z" fill="#ec6627"/>
+      <path d="M94 8 Q101 3 105 9 L91 37 L78 39Z" fill="#ec6627"/>
+      <path d="M18 49 L65 45 L127 38" fill="none" stroke="#ec6627" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="29" cy="54" r="3" fill="#171717"/>
     </svg>
   </div>
 </section>
@@ -1596,15 +1477,6 @@ footer a:hover { color:var(--orange); }
 </footer>
 
 
-<!-- BANDE PUBLICITAIRE FIXE -->
-<div class="publicite-bar" aria-label="Espace publicitaire">
-  <div class="publicite-label">PUBLICITÉ</div>
-  <div class="publicite-window">
-    <div class="publicite-track" id="publiciteTrack">
-      <div class="publicite-item"><span class="pub-dot">●</span><span>Chargement des annonces…</span></div>
-    </div>
-  </div>
-</div>
 
 <!-- FENÊTRE ARTICLE ET COMMENTAIRES -->
 
@@ -2748,86 +2620,9 @@ async function loadApprovedComments() {
 }
 
 /* =================================
-   PUBLICITÉS DYNAMIQUES
-================================= */
-
-async function loadPublicAdvertisements() {
-  const track = document.getElementById('publiciteTrack');
-  if (!track) return;
-
-  try {
-    const { data, error } = await db
-      .from('advertisements')
-      .select('id,business_name,ad_text,image_url,target_url')
-      .eq('is_active', true)
-      .order('created_at', { ascending: false });
-
-    if (error) throw error;
-
-    track.innerHTML = '';
-
-    if (!data || data.length === 0) {
-      const item = document.createElement('div');
-      item.className = 'publicite-item';
-      item.innerHTML = '<span class="pub-dot">●</span><span>Votre entreprise ici — Contactez UNIPRO MEDIA pour annoncer.</span>';
-      track.appendChild(item);
-      return;
-    }
-
-    const makeItem = (ad) => {
-      const item = document.createElement('div');
-      item.className = 'publicite-item';
-      if (ad.image_url) {
-        const img = document.createElement('img');
-        img.src = ad.image_url;
-        img.alt = ad.business_name || 'Publicité';
-        img.loading = 'lazy';
-        item.appendChild(img);
-      }
-      const dot = document.createElement('span');
-      dot.className = 'pub-dot';
-      dot.textContent = '●';
-      item.appendChild(dot);
-
-      const label = document.createElement('span');
-      label.textContent = [ad.business_name, ad.ad_text].filter(Boolean).join(' — ');
-      if (ad.target_url) {
-        let url = ad.target_url.trim();
-        if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
-        try {
-          const parsed = new URL(url);
-          if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-            const link = document.createElement('a');
-            link.href = parsed.href;
-            link.target = '_blank';
-            link.rel = 'noopener noreferrer';
-            link.appendChild(label);
-            item.appendChild(link);
-          } else {
-            item.appendChild(label);
-          }
-        } catch (_) {
-          item.appendChild(label);
-        }
-      } else {
-        item.appendChild(label);
-      }
-      return item;
-    };
-
-    data.forEach(ad => track.appendChild(makeItem(ad)));
-    data.forEach(ad => track.appendChild(makeItem(ad)));
-  } catch (error) {
-    console.error('Erreur chargement publicités:', error);
-    track.innerHTML = '<div class="publicite-item"><span class="pub-dot">●</span><span>Les annonces seront bientôt disponibles.</span></div>';
-  }
-}
-
-/* =================================
    DÉMARRAGE
 ================================= */
 
-loadPublicAdvertisements();
 updateReaderInterface();
 restoreReaderSession();
 loadPublicArticles();
@@ -2889,6 +2684,44 @@ loadPublicArticles();
   } else {
     initFounderSlideshow();
   }
+})();
+</script>
+
+
+<script>
+/* SLOGANS QUI CHANGENT À CHAQUE PASSAGE DE L’AVION */
+(function () {
+  const plane = document.getElementById('uniproPlane');
+  const slogan = document.getElementById('uniproSlogan');
+  if (!plane || !slogan) return;
+
+  const messages = [
+    { fr: 'INFORMER, ANALYSER ET ÉCLAIRER', ht: 'ENFÒME, ANALIZE EPI EKLERE' },
+    { fr: 'LA FORCE DES IDÉES, AU SERVICE DE LA SOCIÉTÉ', ht: 'FÒS LIDE YO NAN SÈVIS SOSYETE A' },
+    { fr: 'UNE INFORMATION QUI DONNE DU SENS', ht: 'ENFÒMASYON KI BAY LIDE YO PLIS SANS' },
+    { fr: 'COMPRENDRE LE MONDE, ÉCLAIRER DEMAIN', ht: 'KONPRANN MOND LAN, EKLERE DEMEN' },
+    { fr: 'LA VOIX DE L’INFORMATION ET DE LA RÉFLEXION', ht: 'VWA ENFÒMASYON AK REFLEKSYON' },
+    { fr: 'UNIPRO MEDIA — AU CŒUR DE L’ACTUALITÉ', ht: 'UNIPRO MEDIA — NAN KÈ AKTYALITE A' },
+    { fr: 'DES FAITS, DES ANALYSES, DES PERSPECTIVES', ht: 'ENFÒMASYON, ANALIZ AK NOUVO PÈSPÈKTIV' }
+  ];
+
+  let index = 0;
+  let currentLanguage = document.documentElement.lang === 'ht' ? 'ht' : 'fr';
+
+  function showNextSlogan() {
+    index = (index + 1) % messages.length;
+    currentLanguage = document.documentElement.lang === 'ht' ? 'ht' : 'fr';
+    slogan.style.opacity = '0';
+    slogan.style.transform = 'translateY(5px)';
+    window.setTimeout(() => {
+      slogan.textContent = messages[index][currentLanguage];
+      slogan.style.opacity = '1';
+      slogan.style.transform = 'translateY(0)';
+    }, 300);
+  }
+
+  plane.addEventListener('animationiteration', showNextSlogan);
+  slogan.textContent = messages[0][currentLanguage];
 })();
 </script>
 
