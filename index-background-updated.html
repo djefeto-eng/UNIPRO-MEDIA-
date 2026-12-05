@@ -1,0 +1,2985 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="UNIPRO MEDIA — Union des Intellectuels Progressistes. Informer, analyser et éclairer la société.">
+<title>UNIPRO MEDIA | Informer, analyser, éclairer</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
+<style>
+:root {
+  --orange:#ec6627;
+  --dark:#171717;
+  --muted:#777;
+  --light:#f5f5f5;
+  --white:#fff;
+  --border:#e9e9e9;
+}
+
+* { box-sizing:border-box; margin:0; padding:0; }
+
+html { scroll-behavior:smooth; }
+
+body {
+  font-family:Arial,Helvetica,sans-serif;
+  background:
+    linear-gradient(rgba(255,255,255,.84),rgba(255,255,255,.84)),
+    url('unipro-background.jpg') center center / cover fixed no-repeat;
+  color:var(--dark);
+  line-height:1.6;
+}
+
+a { text-decoration:none; color:inherit; }
+button,input,textarea { font:inherit; }
+
+.container { width:min(1200px,92%); margin:auto; }
+
+/* TOP BAR */
+
+.topbar {
+  background:var(--dark);
+  color:white;
+  font-size:12px;
+}
+
+.topbar .container {
+  display:flex;
+  justify-content:space-between;
+  padding:9px 0;
+  gap:15px;
+}
+
+/* HEADER */
+
+.header {
+  background:white;
+  border-bottom:1px solid var(--border);
+}
+
+.header-content {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:20px 0;
+  gap:20px;
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:13px;
+}
+
+.brand img {
+  width:75px;
+  height:75px;
+  object-fit:contain;
+}
+
+.brand h1 {
+  font-family:Georgia,serif;
+  font-size:30px;
+  line-height:1.1;
+  font-weight:900;
+}
+
+.brand h1 span { color:var(--orange); }
+
+.brand p {
+  font-size:10px;
+  letter-spacing:2px;
+  color:var(--muted);
+  margin-top:7px;
+  text-transform:uppercase;
+}
+
+.facebook {
+  background:#1877f2;
+  color:white;
+  padding:9px 15px;
+  border-radius:4px;
+  font-size:12px;
+  font-weight:bold;
+}
+
+/* NAVIGATION */
+
+.navbar {
+  background:white;
+  border-top:1px solid var(--border);
+  border-bottom:3px solid var(--orange);
+  position:sticky;
+  top:0;
+  z-index:100;
+}
+
+.nav-content {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+}
+
+.nav-links { display:flex; flex-wrap:wrap; }
+
+.nav-links a {
+  display:block;
+  padding:15px 13px;
+  font-size:13px;
+  font-weight:bold;
+}
+
+.nav-links a:hover { color:var(--orange); }
+
+.language-button {
+  background:var(--orange);
+  color:white;
+  border:0;
+  border-radius:4px;
+  padding:9px 13px;
+  font-size:12px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+/* BREAKING NEWS */
+
+.breaking {
+  background:#fff5ef;
+  border-bottom:1px solid #f3d7c9;
+}
+
+.breaking .container {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:11px 0;
+}
+
+.breaking-label {
+  background:var(--orange);
+  color:white;
+  padding:5px 10px;
+  font-size:10px;
+  font-weight:900;
+  white-space:nowrap;
+}
+
+.breaking-text { font-size:13px; font-weight:bold; }
+
+/* HERO */
+
+.hero { padding:35px 0; }
+
+.hero-grid {
+  display:grid;
+  grid-template-columns:1.7fr 1fr;
+  gap:22px;
+}
+
+.hero-main {
+  min-height:420px;
+  position:relative;
+  display:flex;
+  align-items:end;
+  overflow:hidden;
+  border-radius:6px;
+  background:linear-gradient(135deg,#292929,#9c4826);
+  color:white;
+}
+
+.hero-main img {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.hero-overlay {
+  position:absolute;
+  inset:0;
+  background:linear-gradient(0deg,rgba(0,0,0,.9),rgba(0,0,0,.05));
+}
+
+.hero-content {
+  position:relative;
+  z-index:2;
+  padding:32px;
+  width:100%;
+}
+
+.hero-tag {
+  display:inline-block;
+  background:var(--orange);
+  padding:5px 10px;
+  font-size:10px;
+  font-weight:bold;
+  text-transform:uppercase;
+}
+
+.hero-content h2 {
+  font:700 clamp(28px,4vw,43px)/1.15 Georgia,serif;
+  margin:14px 0;
+}
+
+.hero-content p {
+  color:#eee;
+  font-size:14px;
+  max-width:600px;
+}
+
+.hero-button {
+  display:inline-block;
+  background:var(--orange);
+  color:white;
+  padding:11px 18px;
+  margin-top:18px;
+  border-radius:3px;
+  font-size:12px;
+  font-weight:bold;
+}
+
+.hero-side { display:flex; flex-direction:column; gap:13px; }
+
+.side-item {
+  flex:1;
+  background:var(--light);
+  border-left:4px solid var(--orange);
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+
+.side-item small {
+  color:var(--orange);
+  font-weight:bold;
+  text-transform:uppercase;
+  font-size:10px;
+}
+
+.side-item h3 {
+  font:700 21px Georgia,serif;
+  margin-top:7px;
+}
+
+
+/* DIAPORAMA ANIME DES FONDATEURS */
+.founders-panel {
+  position:relative; isolation:isolate;
+  min-height:420px; overflow:hidden;
+  background:linear-gradient(135deg,#171717 0%,#24201e 48%,#171717 100%);
+  background-size:220% 220%;
+  color:#fff; border-radius:6px; border-top:4px solid var(--orange);
+  display:flex; flex-direction:column;
+  animation:founderBgShift 12s ease-in-out infinite;
+  box-shadow:0 12px 35px rgba(23,23,23,.18);
+}
+.founders-panel::before,.founders-panel::after {
+  content:""; position:absolute; z-index:-1; pointer-events:none;
+  width:230px; height:230px; border-radius:50%; filter:blur(42px); opacity:.55;
+}
+.founders-panel::before {
+  background:radial-gradient(circle,rgba(236,102,39,.95) 0%,rgba(236,102,39,.28) 42%,transparent 72%);
+  top:-105px; left:-85px; animation:orangeGlow 9s ease-in-out infinite alternate;
+}
+.founders-panel::after {
+  background:radial-gradient(circle,rgba(255,176,105,.7) 0%,rgba(236,102,39,.2) 45%,transparent 72%);
+  right:-105px; bottom:-115px; animation:goldGlow 11s ease-in-out infinite alternate;
+}
+.founders-heading { padding:16px 18px 8px; position:relative; }
+.founders-heading small { color:var(--orange); font-size:10px; font-weight:900; letter-spacing:1.5px; text-transform:uppercase; }
+.founders-heading h2 { font:700 22px Georgia,serif; margin-top:4px; text-shadow:0 2px 14px rgba(236,102,39,.25); }
+.founder-slides { position:relative; flex:1; min-height:300px; }
+.founder-slide { display:none; height:100%; padding:8px 18px 18px; text-align:center; }
+.founder-slide.active { display:flex; flex-direction:column; align-items:center; animation:founderEntrance 1.05s cubic-bezier(.2,.75,.25,1) both; }
+.founder-slide img {
+  width:150px; height:165px; object-fit:cover; object-position:center 25%;
+  border:3px solid var(--orange); border-radius:7px; background:#eee;
+  box-shadow:0 0 0 5px rgba(236,102,39,.12),0 8px 28px rgba(0,0,0,.35);
+  animation:portraitFloat 4s ease-in-out infinite;
+}
+.founder-slide h3 { color:#fff; font:700 20px Georgia,serif; margin:10px 0 5px; text-shadow:0 2px 12px rgba(0,0,0,.35); }
+.founder-slide p { color:#f0e8e3; font-size:12px; line-height:1.5; max-width:330px; }
+.founder-controls { display:flex; align-items:center; justify-content:center; gap:12px; padding:0 12px 15px; position:relative; }
+.founder-controls button { border:1px solid rgba(255,255,255,.3); background:rgba(20,20,20,.55); color:#fff; width:30px; height:30px; border-radius:50%; cursor:pointer; transition:all .25s ease; }
+.founder-controls button:hover { background:var(--orange); border-color:var(--orange); transform:scale(1.12); }
+.founder-dots { display:flex; gap:6px; }
+.founder-dot { width:7px; height:7px; border:0; border-radius:50%; background:#aaa; padding:0; cursor:pointer; }
+.founder-dot.active { background:var(--orange); transform:scale(1.4); box-shadow:0 0 10px rgba(236,102,39,.9); }
+@keyframes founderEntrance { 0% { opacity:0; transform:translateX(34px) scale(.96); filter:blur(4px); } 65% { opacity:1; filter:blur(0); } 100% { opacity:1; transform:translateX(0) scale(1); } }
+@keyframes portraitFloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-5px); } }
+@keyframes founderBgShift { 0%,100% { background-position:0% 50%; } 50% { background-position:100% 50%; } }
+@keyframes orangeGlow { from { transform:translate(0,0) scale(.85); opacity:.38; } to { transform:translate(95px,75px) scale(1.25); opacity:.78; } }
+@keyframes goldGlow { from { transform:translate(0,0) scale(1); opacity:.32; } to { transform:translate(-95px,-85px) scale(1.3); opacity:.72; } }
+@media(prefers-reduced-motion:reduce) { .founders-panel,.founders-panel::before,.founders-panel::after,.founder-slide.active,.founder-slide img { animation:none!important; } }
+@media(max-width:850px) { .founders-panel { min-height:390px; } }
+@media(max-width:600px) { .founders-panel { min-height:390px; } .founder-slide img { width:135px; height:145px; } }
+
+/* SEARCH */
+
+.search-section { padding:15px 0 25px; }
+
+.search-box { display:flex; gap:10px; }
+
+.search-box input {
+  width:100%;
+  padding:14px;
+  border:1px solid var(--border);
+  border-radius:4px;
+  outline:none;
+}
+
+.search-box input:focus { border-color:var(--orange); }
+
+.search-box button {
+  border:0;
+  background:var(--dark);
+  color:white;
+  padding:0 22px;
+  border-radius:4px;
+  cursor:pointer;
+}
+
+/* SECTIONS */
+
+.section { padding:30px 0 55px; }
+
+.section-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:end;
+  border-bottom:2px solid var(--dark);
+  padding-bottom:12px;
+  margin-bottom:22px;
+}
+
+.section-heading h2 { font:700 28px Georgia,serif; }
+.section-heading h2 span { color:var(--orange); }
+.section-heading p { color:var(--muted); font-size:12px; }
+
+/* FILTERS */
+
+.filters {
+  display:flex;
+  gap:9px;
+  flex-wrap:wrap;
+  margin-bottom:25px;
+}
+
+.filter-btn {
+  background:#f3f3f3;
+  border:1px solid var(--border);
+  padding:8px 14px;
+  font-size:12px;
+  cursor:pointer;
+  border-radius:3px;
+}
+
+.filter-btn.active,
+.filter-btn:hover {
+  background:var(--orange);
+  color:white;
+  border-color:var(--orange);
+}
+
+/* ARTICLES */
+
+.articles-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:23px;
+}
+
+.article-card {
+  border:1px solid var(--border);
+  border-radius:5px;
+  overflow:hidden;
+  background:white;
+  transition:.25s;
+}
+
+.article-card:hover {
+  transform:translateY(-4px);
+  box-shadow:0 8px 25px #00000012;
+}
+
+.article-image {
+  height:190px;
+  background:#eee;
+  overflow:hidden;
+}
+
+.article-image img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  transition:.3s;
+}
+
+.article-card:hover .article-image img { transform:scale(1.04); }
+
+.article-body { padding:18px; }
+
+.article-category {
+  color:var(--orange);
+  font-size:10px;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:1px;
+}
+
+.article-body h3 {
+  font:700 21px/1.25 Georgia,serif;
+  margin:9px 0;
+}
+
+.article-meta {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 13px;
+  color:var(--muted);
+  font-size:11px;
+  margin-bottom:12px;
+}
+
+.article-author { color:#333; font-weight:bold; }
+
+.article-excerpt {
+  font-size:13px;
+  color:#666;
+  margin-bottom:15px;
+}
+
+.read-more {
+  display:inline-block;
+  color:var(--orange);
+  font-size:12px;
+  font-weight:900;
+  cursor:pointer;
+  border:0;
+  background:none;
+}
+
+/* ARTICLE MODAL — FENÈT LA KA DEFILE JISKA NAN FEN */
+
+.modal {
+  display:none;
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100vh;
+  height:100dvh;
+  background:rgba(0,0,0,.8);
+  z-index:1000;
+  overflow-y:scroll;
+  overflow-x:hidden;
+  padding:25px 12px 50px;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+
+.modal-content {
+  background:white;
+  width:100%;
+  max-width:850px;
+  min-height:min-content;
+  margin:0 auto 30px;
+  border-radius:6px;
+  padding:30px;
+  position:relative;
+  overflow:visible;
+}
+
+.close-modal {
+  position:sticky;
+  float:right;
+  top:0;
+  right:0;
+  border:0;
+  background:var(--orange);
+  color:white;
+  width:35px;
+  height:35px;
+  border-radius:50%;
+  font-size:20px;
+  cursor:pointer;
+  z-index:5;
+}
+
+.modal-content h2 {
+  font:700 32px Georgia,serif;
+  margin:20px 0 10px;
+  overflow-wrap:anywhere;
+}
+
+.modal-content img {
+  display:block;
+  width:100%;
+  max-height:420px;
+  object-fit:cover;
+  margin:15px 0;
+}
+
+.modal-text {
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  font-size:16px;
+  line-height:1.9;
+  color:#333;
+}
+
+/* PARTAGE MODERNE DES ARTICLES */
+.article-share {
+  margin:30px 0;
+  padding:24px;
+  border:1px solid rgba(236,102,39,.18);
+  border-radius:18px;
+  background:linear-gradient(135deg,#fffaf7 0%,#fff 70%);
+  box-shadow:0 12px 30px rgba(23,23,23,.06);
+}
+.article-share h3 {
+  display:flex; align-items:center; gap:10px;
+  font:700 19px Georgia,serif; margin-bottom:5px;
+}
+.article-share h3::before {
+  content:""; width:4px; height:23px; border-radius:5px;
+  background:var(--orange);
+}
+.article-share .share-subtitle {
+  color:#777; font-size:12px; margin-bottom:17px;
+}
+.share-buttons { display:flex; flex-wrap:wrap; gap:10px; }
+.share-btn {
+  --share-color:#333;
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  min-height:44px; padding:8px 15px;
+  border:1px solid rgba(0,0,0,.07); border-radius:999px;
+  background:#fff; color:#292929; font-size:12px; font-weight:700;
+  cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,.06);
+  transition:transform .22s ease,box-shadow .22s ease,color .22s ease,border-color .22s ease;
+}
+.share-btn:hover {
+  transform:translateY(-3px); color:var(--share-color);
+  border-color:var(--share-color);
+  box-shadow:0 9px 20px rgba(0,0,0,.12);
+}
+.share-icon {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:27px; height:27px; flex:0 0 27px;
+  border-radius:50%; color:#fff; background:var(--share-color);
+  font-size:12px; font-weight:900; line-height:1;
+}
+.share-whatsapp { --share-color:#20b85a; }
+.share-facebook { --share-color:#1877f2; }
+.share-messenger { --share-color:#087cff; }
+.share-telegram { --share-color:#229ed9; }
+.share-x { --share-color:#171717; }
+.share-copy { --share-color:#ec6627; }
+.share-message { min-height:18px; margin-top:13px; font-size:12px; color:#176b2c; }
+@media(max-width:600px) {
+  .article-share { padding:18px 14px; border-radius:14px; }
+  .share-buttons { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  .share-btn { width:100%; min-width:0; padding:8px 9px; font-size:11px; }
+}
+@media(prefers-reduced-motion:reduce) { .share-btn { transition:none; } }
+
+/* ESPACE LECTEUR SUR LA PAGE D’ACCUEIL */
+.reader-account-section {
+  padding:65px 0;
+  background:#f7f6f4;
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+}
+.reader-account-heading { text-align:center; margin-bottom:25px; }
+.reader-account-heading > span {
+  color:var(--orange); font-size:11px; font-weight:800; letter-spacing:2px;
+}
+.reader-account-heading h2 {
+  font:700 32px Georgia,serif; margin:7px 0 8px;
+}
+.reader-account-heading h2 em { color:var(--orange); font-style:normal; }
+.reader-account-heading p { color:var(--muted); font-size:14px; }
+.reader-account-card {
+  max-width:900px; margin:0 auto; padding:24px;
+  background:#fff; border:1px solid var(--border); border-radius:10px;
+  box-shadow:0 10px 30px rgba(0,0,0,.05);
+}
+.reader-account-card .auth-area { margin-bottom:0; }
+.reader-login-hint {
+  margin:12px 0 20px; padding:12px 14px;
+  background:#fff5ef; border-left:4px solid var(--orange);
+  color:#555; font-size:13px;
+}
+@media(max-width:600px) {
+  .reader-account-section { padding:42px 0; }
+  .reader-account-heading h2 { font-size:27px; }
+  .reader-account-card { padding:15px; }
+}
+
+/* COMMENTS */
+
+.comments-area {
+  border-top:2px solid var(--border);
+  margin-top:35px;
+  padding-top:25px;
+}
+
+.comments-area h3 {
+  font:700 24px Georgia,serif;
+  margin-bottom:18px;
+}
+
+.comments-area h3 span { color:var(--orange); }
+
+.comment-box {
+  background:#fafafa;
+  border:1px solid var(--border);
+  padding:18px;
+  border-radius:5px;
+  margin-bottom:20px;
+}
+
+.comment-box h4 {
+  font-size:16px;
+  margin-bottom:12px;
+}
+
+.form-group { margin-bottom:12px; }
+
+.form-group label {
+  display:block;
+  font-size:12px;
+  font-weight:bold;
+  margin-bottom:5px;
+}
+
+.form-group input,
+.form-group textarea {
+  width:100%;
+  padding:11px;
+  border:1px solid #ddd;
+  border-radius:4px;
+  outline:none;
+  background:white;
+}
+
+.form-group input:focus,
+.form-group textarea:focus { border-color:var(--orange); }
+
+.form-group textarea {
+  min-height:100px;
+  resize:vertical;
+}
+
+.form-button {
+  border:0;
+  background:var(--orange);
+  color:white;
+  padding:10px 16px;
+  border-radius:4px;
+  cursor:pointer;
+  font-size:12px;
+  font-weight:bold;
+}
+
+.form-button:hover { opacity:.9; }
+
+.secondary-button {
+  background:var(--dark);
+  color:white;
+  border:0;
+  padding:9px 14px;
+  border-radius:4px;
+  cursor:pointer;
+  font-size:12px;
+  font-weight:bold;
+}
+
+.auth-area {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+  margin-bottom:20px;
+}
+
+.auth-status {
+  background:#fff5ef;
+  border-left:4px solid var(--orange);
+  padding:12px;
+  font-size:13px;
+  margin-bottom:15px;
+}
+
+.auth-logged {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+  padding:13px;
+  background:#f1f8f1;
+  border:1px solid #d6ead6;
+  margin-bottom:15px;
+  border-radius:4px;
+  font-size:13px;
+}
+
+.comment-message {
+  font-size:13px;
+  margin-top:10px;
+  padding:10px;
+  border-radius:4px;
+  display:none;
+}
+
+.comment-message.success {
+  display:block;
+  color:#176b2c;
+  background:#eaf7ed;
+}
+
+.comment-message.error {
+  display:block;
+  color:#a32323;
+  background:#fff0f0;
+}
+
+.comment-item {
+  border-bottom:1px solid var(--border);
+  padding:15px 0;
+}
+
+.comment-item:last-child { border-bottom:0; }
+
+.comment-item strong {
+  font-size:14px;
+  color:var(--dark);
+}
+
+.comment-item small {
+  color:var(--muted);
+  font-size:11px;
+  margin-left:8px;
+}
+
+.comment-item p {
+  margin-top:6px;
+  font-size:14px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+
+.comments-empty {
+  color:var(--muted);
+  font-size:13px;
+  padding:12px 0;
+}
+
+/* ABOUT */
+
+.about {
+  background:var(--dark);
+  color:white;
+  padding:55px 0;
+}
+
+.about-grid {
+  display:grid;
+  grid-template-columns:1.3fr 1fr;
+  gap:35px;
+  align-items:center;
+}
+
+.about h2 {
+  font:700 32px Georgia,serif;
+  margin-bottom:15px;
+}
+
+.about h2 span { color:var(--orange); }
+
+.about p { color:#ccc; font-size:14px; }
+
+.pillars {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+
+.pillar {
+  border:1px solid #444;
+  padding:20px 10px;
+  text-align:center;
+  font-size:12px;
+  font-weight:bold;
+}
+
+.pillar b {
+  display:block;
+  color:var(--orange);
+  font:700 27px Georgia,serif;
+  margin-bottom:8px;
+}
+
+/* FOOTER */
+
+footer {
+  background:#0b0b0b;
+  color:#aaa;
+  padding:30px 0;
+  font-size:12px;
+}
+
+.footer-content {
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:15px;
+}
+
+footer strong { color:white; }
+
+/* MESSAGES */
+
+.message {
+  padding:25px;
+  background:var(--light);
+  color:var(--muted);
+  text-align:center;
+  grid-column:1/-1;
+  border-radius:4px;
+}
+
+
+/* RESPONSIVE */
+
+@media(max-width:850px) {
+  .hero-grid { grid-template-columns:1fr; }
+  .hero-main { min-height:350px; }
+  .hero-side { display:grid; grid-template-columns:repeat(3,1fr); }
+  .articles-grid { grid-template-columns:repeat(2,1fr); }
+}
+
+@media(max-width:600px) {
+  .topbar .container { font-size:10px; }
+  .header-content { flex-direction:column; align-items:flex-start; }
+  .brand img { width:60px; height:60px; }
+  .brand h1 { font-size:25px; }
+  .nav-content { flex-direction:column; align-items:stretch; padding:8px 0; }
+  .nav-links a { padding:9px 8px; font-size:11px; }
+  .language-button { align-self:flex-start; }
+  .hero-main { min-height:330px; }
+  .hero-content { padding:22px; }
+  .hero-side { grid-template-columns:1fr; }
+  .articles-grid { grid-template-columns:1fr; }
+  .section-heading h2 { font-size:23px; }
+  .about-grid { grid-template-columns:1fr; }
+  .pillars { grid-template-columns:repeat(3,1fr); }
+  .search-box button { padding:0 13px; }
+  .modal { padding:12px 8px 30px; }
+  .modal-content { width:100%; padding:22px 17px; margin:0 auto 20px; }
+  .modal-content h2 { font-size:25px; }
+  .auth-area { grid-template-columns:1fr; }
+}
+
+
+/* ==========================================
+   NOUVELLE IDENTITÉ VISUELLE — UNIPRO MEDIA
+   Couche de modernisation : fonctions intactes
+========================================== */
+:root {
+  --orange:#ec6627;
+  --dark:#171717;
+  --muted:#737373;
+  --light:#f6f6f6;
+  --white:#fff;
+  --border:#e9e5e1;
+  --shadow-soft:0 12px 35px rgba(23,23,23,.07);
+  --shadow-card:0 18px 45px rgba(23,23,23,.11);
+}
+
+body {
+  background:#faf9f7;
+  color:#202020;
+  font-family:Inter,Arial,Helvetica,sans-serif;
+  letter-spacing:.005em;
+}
+::selection { background:rgba(236,102,39,.2); color:#171717; }
+.container { width:min(1240px,92%); }
+a,button { -webkit-tap-highlight-color:transparent; }
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible {
+  outline:3px solid rgba(236,102,39,.42);
+  outline-offset:3px;
+}
+
+.topbar {
+  background:linear-gradient(90deg,#111 0%,#29211d 55%,#171717 100%);
+  font-size:11px;
+  letter-spacing:.08em;
+}
+.topbar .container { min-height:36px; align-items:center; padding:7px 0; }
+.topbar span:last-child { color:#ffb18b; font-weight:800; }
+
+.header {
+  background:rgba(255,255,255,.96);
+  border-bottom:1px solid rgba(0,0,0,.06);
+  box-shadow:0 5px 24px rgba(0,0,0,.035);
+}
+.header-content { padding:17px 0; }
+.brand { gap:15px; }
+.brand img {
+  width:78px; height:78px; padding:5px;
+  border-radius:18px; background:#fff;
+  box-shadow:0 7px 22px rgba(0,0,0,.08);
+}
+.brand h1 { font-size:clamp(25px,3vw,34px); letter-spacing:-.045em; }
+.brand h1 span { color:var(--orange); }
+.brand p { font-size:9px; letter-spacing:2.2px; font-weight:700; }
+.facebook {
+  border-radius:999px; padding:11px 19px;
+  box-shadow:0 7px 17px rgba(24,119,242,.2);
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+.facebook:hover { transform:translateY(-2px); box-shadow:0 11px 23px rgba(24,119,242,.27); }
+
+.navbar {
+  background:rgba(255,255,255,.97);
+  border-top:0; border-bottom:3px solid var(--orange);
+  box-shadow:0 8px 25px rgba(0,0,0,.045);
+  backdrop-filter:blur(12px);
+}
+.nav-links a {
+  position:relative; padding:16px 14px;
+  font-size:12px; letter-spacing:.025em;
+  transition:color .2s ease;
+}
+.nav-links a::after {
+  content:""; position:absolute; left:14px; right:14px; bottom:8px;
+  height:2px; background:var(--orange); transform:scaleX(0);
+  transform-origin:left; transition:transform .22s ease;
+}
+.nav-links a:hover { color:var(--orange); }
+.nav-links a:hover::after { transform:scaleX(1); }
+.language-button {
+  border-radius:999px; padding:10px 16px;
+  box-shadow:0 6px 16px rgba(236,102,39,.2);
+  transition:transform .2s ease,background .2s ease;
+}
+.language-button:hover { background:#d95116; transform:translateY(-2px); }
+
+.breaking {
+  background:linear-gradient(90deg,#fff3ec,#fffaf7 60%,#fff);
+  border-bottom:1px solid #f2dfd5;
+}
+.breaking .container { padding:13px 0; }
+.breaking-label { border-radius:4px; letter-spacing:.08em; box-shadow:0 4px 12px rgba(236,102,39,.2); }
+.breaking-text { font-size:12px; color:#3a302b; }
+
+.hero { padding:36px 0 25px; }
+.hero-grid { grid-template-columns:minmax(0,1.65fr) minmax(310px,.9fr); gap:24px; }
+.hero-main {
+  min-height:470px; border-radius:18px;
+  background:linear-gradient(135deg,#171717,#71371f 65%,#ec6627);
+  box-shadow:var(--shadow-card);
+  isolation:isolate;
+}
+.hero-main::after {
+  content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+  border:1px solid rgba(255,255,255,.16); border-radius:inherit;
+}
+.hero-main img { transition:transform 8s ease; }
+.hero-main:hover img { transform:scale(1.045); }
+.hero-overlay { background:linear-gradient(0deg,rgba(8,8,8,.94) 0%,rgba(8,8,8,.48) 48%,rgba(8,8,8,.04) 100%); }
+.hero-content { padding:clamp(24px,4vw,43px); }
+.hero-tag { border-radius:4px; letter-spacing:.12em; box-shadow:0 5px 15px rgba(236,102,39,.25); }
+.hero-content h2 { max-width:760px; letter-spacing:-.025em; text-wrap:balance; }
+.hero-content p { max-width:580px; line-height:1.8; }
+.hero-button {
+  border-radius:999px; padding:13px 21px; letter-spacing:.04em;
+  box-shadow:0 8px 20px rgba(236,102,39,.25);
+  transition:transform .2s ease,background .2s ease,box-shadow .2s ease;
+}
+.hero-button:hover { background:#d95116; transform:translateY(-3px); box-shadow:0 12px 26px rgba(236,102,39,.32); }
+.hero-side { gap:15px; }
+.side-item {
+  border:1px solid #eee7e2; border-left:4px solid var(--orange);
+  border-radius:12px; padding:22px 23px;
+  background:linear-gradient(135deg,#fff,#faf5f1);
+  box-shadow:0 8px 24px rgba(0,0,0,.045);
+  transition:transform .22s ease,box-shadow .22s ease;
+}
+.side-item:hover { transform:translateX(-4px); box-shadow:var(--shadow-soft); }
+.side-item h3 { line-height:1.25; }
+
+.founders-panel {
+  border-radius:18px; border-top:4px solid var(--orange);
+  box-shadow:var(--shadow-card);
+}
+.founders-heading { padding:20px 21px 8px; }
+.founders-heading h2 { font-size:25px; }
+.founder-slides { min-height:315px; }
+.founder-slide { padding:9px 20px 20px; }
+.founder-slide img { width:158px; height:170px; border-radius:12px; }
+.founder-slide h3 { font-size:21px; }
+.founder-slide p { font-size:12px; line-height:1.65; }
+.founder-controls button { width:34px; height:34px; }
+
+.search-section { padding:20px 0 34px; }
+.search-box {
+  padding:8px; gap:8px; background:#fff; border:1px solid #eee8e3;
+  border-radius:14px; box-shadow:0 8px 28px rgba(0,0,0,.045);
+}
+.search-box input { border:0; background:transparent; padding:13px 15px; }
+.search-box input:focus { border:0; box-shadow:none; }
+.search-box button {
+  min-height:46px; padding:0 24px; border-radius:10px;
+  background:var(--dark); font-size:11px; font-weight:800; letter-spacing:.04em;
+  transition:background .2s ease,transform .2s ease;
+}
+.search-box button:hover { background:var(--orange); transform:translateY(-1px); }
+
+.section { padding:35px 0 70px; }
+.section-heading {
+  border-bottom:0; margin-bottom:24px; padding:0 0 15px;
+  position:relative;
+}
+.section-heading::after {
+  content:""; position:absolute; left:0; bottom:0; width:74px; height:4px;
+  border-radius:8px; background:var(--orange);
+}
+.section-heading h2 { font-size:clamp(25px,3vw,34px); letter-spacing:-.03em; }
+.section-heading p { margin-top:5px; font-size:13px; }
+.filters { gap:10px; margin-bottom:27px; }
+.filter-btn {
+  padding:9px 17px; border-radius:999px; background:#fff;
+  border-color:#e9e4df; font-weight:700; color:#555;
+  transition:all .2s ease;
+}
+.filter-btn.active,.filter-btn:hover {
+  background:var(--orange); border-color:var(--orange); color:#fff;
+  box-shadow:0 6px 15px rgba(236,102,39,.18);
+}
+.articles-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:25px; }
+.article-card {
+  border:1px solid #eee9e5; border-radius:15px; background:#fff;
+  box-shadow:0 5px 18px rgba(0,0,0,.035);
+  transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease;
+}
+.article-card:hover {
+  transform:translateY(-7px); border-color:rgba(236,102,39,.35);
+  box-shadow:var(--shadow-card);
+}
+.article-image { height:215px; background:linear-gradient(135deg,#f0ece8,#e6ddd6); }
+.article-image img { transition:transform .55s cubic-bezier(.2,.7,.2,1); }
+.article-card:hover .article-image img { transform:scale(1.07); }
+.article-body { padding:21px; }
+.article-category { letter-spacing:.12em; }
+.article-body h3 { font-size:22px; line-height:1.3; letter-spacing:-.015em; }
+.article-meta { font-size:10px; }
+.article-excerpt { font-size:13px; line-height:1.75; color:#666; }
+.read-more {
+  padding:7px 0; border-bottom:2px solid rgba(236,102,39,.35);
+  transition:color .2s ease,border-color .2s ease;
+}
+.read-more:hover { color:#c94b14; border-color:var(--orange); }
+
+.modal { background:rgba(10,10,10,.82); backdrop-filter:blur(5px); }
+.modal-content {
+  max-width:900px; padding:clamp(20px,4vw,42px);
+  border-radius:18px; box-shadow:0 25px 80px rgba(0,0,0,.3);
+}
+.close-modal { box-shadow:0 5px 14px rgba(236,102,39,.25); }
+.modal-content h2 { line-height:1.2; letter-spacing:-.025em; }
+.modal-text { line-height:2; }
+.article-share { border-radius:16px; }
+.comments-area { border-top-color:#eee5df; }
+.comment-box { border-radius:12px; border-color:#eee7e1; background:#fcfaf8; }
+.form-group input,.form-group textarea { border-radius:8px; padding:12px; }
+.form-button,.secondary-button { border-radius:8px; padding:11px 17px; transition:transform .2s ease,background .2s ease; }
+.form-button:hover,.secondary-button:hover { transform:translateY(-1px); }
+
+.about {
+  position:relative; overflow:hidden;
+  background:radial-gradient(circle at 85% 15%,rgba(236,102,39,.18),transparent 30%),linear-gradient(120deg,#111 0%,#211a17 55%,#171717 100%);
+  padding:70px 0;
+}
+.about::before {
+  content:""; position:absolute; width:300px; height:300px; border:1px solid rgba(236,102,39,.16);
+  border-radius:50%; right:-130px; bottom:-190px; box-shadow:0 0 0 35px rgba(236,102,39,.035),0 0 0 70px rgba(236,102,39,.025);
+}
+.about-grid { position:relative; }
+.about h2 { font-size:clamp(30px,4vw,40px); letter-spacing:-.03em; }
+.about p { max-width:650px; line-height:1.9; }
+.pillar { border-radius:12px; border-color:rgba(255,255,255,.17); background:rgba(255,255,255,.035); transition:transform .2s ease,border-color .2s ease; }
+.pillar:hover { transform:translateY(-5px); border-color:var(--orange); }
+
+footer { background:#090909; border-top:3px solid var(--orange); padding:34px 0; }
+footer strong { letter-spacing:.08em; }
+footer a { transition:color .2s ease; }
+footer a:hover { color:var(--orange); }
+.message { border:1px dashed #e7d8cf; border-radius:12px; background:#fffaf7; }
+
+
+@keyframes riseIn {
+  from { opacity:0; transform:translateY(18px); }
+  to { opacity:1; transform:translateY(0); }
+}
+.hero-main,.founders-panel,.section-heading,.article-card { animation:riseIn .65s ease both; }
+.article-card:nth-child(2) { animation-delay:.06s; }
+.article-card:nth-child(3) { animation-delay:.12s; }
+
+@media(max-width:950px) {
+  .hero-grid { grid-template-columns:1fr; }
+  .founders-panel { min-height:390px; }
+  .founder-slides { min-height:285px; }
+  .articles-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:650px) {
+  .container { width:min(100% - 30px,1240px); }
+  .topbar .container { min-height:32px; }
+  .header-content { flex-direction:row; align-items:center; padding:13px 0; }
+  .brand { gap:10px; }
+  .brand img { width:53px; height:53px; border-radius:12px; }
+  .brand h1 { font-size:22px; }
+  .brand p { font-size:7px; letter-spacing:1px; }
+  .facebook { padding:9px 12px; font-size:10px; }
+  .nav-content { flex-direction:column; align-items:stretch; gap:4px; padding:7px 0 10px; }
+  .nav-links { justify-content:center; }
+  .nav-links a { padding:9px 8px; font-size:10px; }
+  .nav-links a::after { left:8px; right:8px; bottom:3px; }
+  .language-button { align-self:center; padding:8px 14px; }
+  .breaking .container { gap:8px; }
+  .breaking-label { padding:5px 7px; font-size:9px; }
+  .breaking-text { font-size:10px; line-height:1.45; }
+  .hero { padding:22px 0 15px; }
+  .hero-main { min-height:370px; border-radius:14px; }
+  .hero-content { padding:23px 20px; }
+  .hero-content h2 { font-size:29px; }
+  .hero-content p { font-size:12px; }
+  .hero-side { display:flex; }
+  .founders-panel { min-height:390px; }
+  .founder-slides { min-height:285px; }
+  .search-section { padding:13px 0 25px; }
+  .search-box { padding:6px; border-radius:11px; }
+  .search-box input { min-width:0; font-size:12px; padding:10px; }
+  .search-box button { padding:0 12px; font-size:9px; }
+  .section { padding:25px 0 48px; }
+  .section-heading { align-items:flex-start; }
+  .section-heading h2 { font-size:25px; }
+  .articles-grid { grid-template-columns:1fr; gap:18px; }
+  .article-card { border-radius:13px; }
+  .article-image { height:210px; }
+  .article-body { padding:18px; }
+  .about { padding:48px 0; }
+  .about-grid { gap:25px; }
+  .pillars { gap:7px; }
+  .pillar { padding:16px 6px; font-size:10px; }
+  .pillar b { font-size:23px; }
+  .modal-content { border-radius:14px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
+}
+
+
+
+/* AGRANDISSEMENT DES PORTRAITS DES FONDATEURS */
+.founders-panel { min-height: 535px; }
+.founder-slides { min-height: 405px; }
+.founder-slide { padding: 12px 20px 22px; }
+.founder-slide img {
+  width: 220px; height: 235px;
+  object-fit: cover; object-position: center 25%;
+  border-width: 4px; border-radius: 12px;
+  box-shadow: 0 0 0 7px rgba(236,102,39,.15), 0 12px 32px rgba(0,0,0,.42);
+}
+.founder-slide h3 { font-size: 23px; margin-top: 13px; }
+.founder-slide p { font-size: 13px; max-width: 390px; line-height: 1.6; }
+@media (max-width: 850px) {
+  .founders-panel { min-height: 520px; }
+  .founder-slides { min-height: 390px; }
+}
+@media (max-width: 600px) {
+  .founders-panel { min-height: 485px; }
+  .founder-slides { min-height: 365px; }
+  .founder-slide img { width: 185px; height: 195px; }
+  .founder-slide h3 { font-size: 21px; }
+  .founder-slide p { font-size: 12px; }
+}
+
+
+/* ANIMATION UNIPRO — AVION ET SLOGANS */
+.unipro-flight {
+  position:relative;
+  height:116px;
+  margin:18px auto 24px;
+  overflow:hidden;
+  isolation:isolate;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:
+    linear-gradient(110deg,rgba(15,15,15,.72),rgba(35,25,20,.58),rgba(236,102,39,.48)),
+    url('unipro-background.jpg') center 48% / cover no-repeat;
+  border-top:3px solid #ec6627;
+  border-bottom:3px solid #ec6627;
+  box-shadow:0 8px 24px rgba(0,0,0,.13);
+}
+.unipro-flight::before {
+  content:"UNIPRO MEDIA";
+  position:absolute; left:18px; top:8px;
+  color:rgba(255,255,255,.45); font-size:9px;
+  font-weight:900; letter-spacing:.2em;
+}
+.unipro-flight__slogan {
+  position:relative; z-index:1;
+  width:min(88%,850px); padding:0 12px;
+  text-align:center; color:#fff;
+  font-size:clamp(17px,2.7vw,30px);
+  line-height:1.2; font-weight:900;
+  letter-spacing:.035em; text-transform:uppercase;
+  text-shadow:0 3px 12px rgba(0,0,0,.45);
+  transition:opacity .35s ease,transform .35s ease;
+}
+.unipro-flight__slogan span { color:#ffd3bd; }
+.unipro-plane {
+  position:absolute; z-index:2;
+  left:-150px; top:50%;
+  width:112px; height:72px;
+  transform:translateY(-50%);
+  pointer-events:none;
+  filter:drop-shadow(0 5px 5px rgba(0,0,0,.25));
+  animation:uniproPlaneCross 9s linear infinite;
+}
+.unipro-plane svg { display:block; width:100%; height:100%; }
+.unipro-plane__trail {
+  position:absolute; left:-55px; top:48%;
+  width:55px; height:2px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.8));
+}
+@keyframes uniproPlaneCross {
+  from { left:-150px; }
+  to { left:calc(100% + 150px); }
+}
+@media(max-width:600px) {
+  .unipro-flight { height:105px; margin:13px auto 18px; }
+  .unipro-flight::before { left:10px; top:7px; font-size:8px; }
+  .unipro-flight__slogan { width:92%; font-size:clamp(15px,4.5vw,21px); }
+  .unipro-plane { width:88px; height:58px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .unipro-plane { animation:none!important; left:calc(100% - 105px); }
+  .unipro-flight__slogan { transition:none; }
+}
+
+
+/* ACCUEIL — priorité à l'information */
+.hero { padding:30px 0 20px; }
+.hero-grid { display:block; }
+.hero-main { min-height:clamp(390px,48vw,560px); }
+.founders-section { padding:46px 0 54px; background:linear-gradient(180deg,#fff 0%,#f7f5f3 100%); border-top:1px solid #eee8e3; }
+.founders-section-heading { text-align:center; max-width:720px; margin:0 auto 25px; }
+.founders-section-heading > span { color:var(--orange); font-size:11px; font-weight:900; letter-spacing:.18em; }
+.founders-section-heading h2 { margin:9px 0; color:var(--ink); font:700 clamp(27px,3vw,36px)/1.2 Georgia,serif; }
+.founders-section-heading h2 em { color:var(--orange); font-style:normal; }
+.founders-section-heading p { color:var(--muted); font-size:14px; }
+.founders-section .founders-panel { max-width:780px; min-height:0; margin:0 auto; }
+.founders-section .founder-slides { min-height:290px; }
+.founders-section .founder-slide img { width:150px; height:155px; }
+@media(max-width:600px) {
+  .hero { padding:18px 0 12px; }
+  .hero-main { min-height:390px; }
+  .founders-section { padding:34px 0 40px; }
+  .founders-section .founders-panel { width:100%; }
+}
+/* BANDE PUBLICITAIRE FIXE EN BAS DE L’ECRAN */
+body { padding-bottom: 78px; }
+
+.publicite-bar {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: #171717;
+  color: #fff;
+  border-top: 3px solid #ec6627;
+  z-index: 2000;
+}
+
+.publicite-label {
+  height: 100%;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  padding: 0 15px;
+  background: #ec6627;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .5px;
+  z-index: 2;
+}
+
+.publicite-window {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.publicite-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  animation: defilementPub 70s linear infinite;
+}
+
+.publicite-track:hover { animation-play-state: paused; }
+
+.publicite-item {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 32px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.publicite-item .pub-dot {
+  color: #ec6627;
+  font-size: 20px;
+  margin-right: 10px;
+}
+
+.publicite-item a { color: #fff; }
+.publicite-item img { width:42px;height:38px;object-fit:contain;margin-right:10px;border-radius:4px;background:#fff;padding:2px; }
+.publicite-item a:hover { color: #ec6627; }
+
+@keyframes defilementPub {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (max-width: 600px) {
+  .publicite-bar { height: 58px; }
+  body { padding-bottom: 68px; }
+  .publicite-label { padding: 0 9px; font-size: 9px; }
+  .publicite-item { padding: 0 20px; font-size: 12px; }
+}
+
+
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+  <div class="container">
+    <span data-fr="Le média de l'information et de la réflexion"
+          data-ht="Medya enfòmasyon ak refleksyon">
+      Le média de l'information et de la réflexion
+    </span>
+    <span>UNIPRO • HAÏTI</span>
+  </div>
+</div>
+
+<header class="header">
+  <div class="container header-content">
+    <a href="#accueil" class="brand">
+      <img src="logo-unipro.png" alt="Logo UNIPRO MEDIA">
+      <div>
+        <h1>UNIPRO <span>MEDIA</span></h1>
+        <p data-fr="Union des Intellectuels Progressistes"
+           data-ht="Inyon Entèlektyèl Pwogresis">
+          Union des Intellectuels Progressistes
+        </p>
+      </div>
+    </a>
+
+    <a class="facebook"
+       href="https://www.facebook.com/unipro509/"
+       target="_blank" rel="noopener">
+      Facebook
+    </a>
+  </div>
+</header>
+
+<nav class="navbar">
+  <div class="container nav-content">
+    <div class="nav-links">
+      <a href="#accueil" data-fr="Accueil" data-ht="Akèy">Accueil</a>
+      <a href="#actualites" data-fr="Actualités" data-ht="Nouvèl">Actualités</a>
+      <a href="#politique" data-fr="Politique" data-ht="Politik">Politique</a>
+      <a href="#education" data-fr="Éducation" data-ht="Edikasyon">Éducation</a>
+      <a href="#societe" data-fr="Société" data-ht="Sosyete">Société</a>
+      <a href="#apropos" data-fr="À propos" data-ht="Sou nou">À propos</a>
+      <a href="#espace-lecteur" data-fr="Espace lecteur" data-ht="Espas lektè">Espace lecteur</a>
+    </div>
+
+    <button class="language-button" id="langBtn">FR / KREYÒL</button>
+  </div>
+</nav>
+
+<div class="breaking">
+  <div class="container">
+    <span class="breaking-label"
+          data-fr="À LA UNE"
+          data-ht="AN TÈT NOUVÈL">À LA UNE</span>
+
+    <div class="breaking-text"
+         data-fr="Bienvenue sur UNIPRO MEDIA — Informer, analyser et éclairer."
+         data-ht="Byenveni sou UNIPRO MEDIA — Enfòme, analize epi eklere.">
+      Bienvenue sur UNIPRO MEDIA — Informer, analyser et éclairer.
+    </div>
+  </div>
+</div>
+
+<!-- ANIMATION UNIPRO MEDIA : AVION ET SLOGANS -->
+<section class="unipro-flight" aria-label="Animation de marque UNIPRO MEDIA">
+  <div class="unipro-flight__slogan" id="uniproSlogan" aria-live="polite">
+    INFORMER, ANALYSER ET ÉCLAIRER
+  </div>
+  <div class="unipro-plane" id="uniproPlane" aria-hidden="true">
+    <span class="unipro-plane__trail"></span>
+    <svg viewBox="0 0 150 90" xmlns="http://www.w3.org/2000/svg">
+      <path d="M8 46 L61 38 L94 8 Q101 3 105 9 L91 37 L132 31 Q143 30 145 37 Q146 43 136 47 L88 57 L68 82 Q63 88 58 83 L65 58 L17 61 Q7 61 5 54 Q3 49 8 46Z" fill="#fff" stroke="#171717" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M65 58 L88 57 L68 82 Q63 88 58 83Z" fill="#ec6627"/>
+      <path d="M94 8 Q101 3 105 9 L91 37 L78 39Z" fill="#ec6627"/>
+      <path d="M18 49 L65 45 L127 38" fill="none" stroke="#ec6627" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="29" cy="54" r="3" fill="#171717"/>
+    </svg>
+  </div>
+</section>
+
+<main id="accueil">
+
+<section class="hero">
+  <div class="container hero-grid">
+
+    <article class="hero-main" id="heroMain">
+      <div class="hero-overlay"></div>
+
+      <div class="hero-content">
+        <span class="hero-tag" id="heroCategory">UNIPRO MEDIA</span>
+
+        <h2 id="heroTitle">Comprendre le monde. Éclairer les idées.</h2>
+
+        <p id="heroExcerpt">
+          Un média engagé dans la diffusion de l'information,
+          le débat d'idées et la compréhension de notre société.
+        </p>
+
+        <a href="#actualites" class="hero-button"
+           data-fr="DÉCOUVRIR LES ACTUALITÉS"
+           data-ht="DEKOUVRI NOUVÈL YO">
+          DÉCOUVRIR LES ACTUALITÉS
+        </a>
+      </div>
+    </article>
+
+
+
+  </div>
+</section>
+
+<section class="search-section">
+  <div class="container">
+    <div class="search-box">
+      <input type="search" id="searchInput"
+             placeholder="Rechercher un article..."
+             data-fr-placeholder="Rechercher un article..."
+             data-ht-placeholder="Chèche yon atik...">
+
+      <button id="searchBtn"
+              data-fr="RECHERCHER"
+              data-ht="CHÈCHE">RECHERCHER</button>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="actualites">
+  <div class="container">
+
+    <div class="section-heading">
+      <div>
+        <h2 data-fr="Dernières <span>publications</span>"
+            data-ht="Dènye <span>piblikasyon yo</span>">
+          Dernières <span>publications</span>
+        </h2>
+
+        <p data-fr="L'information au cœur de l'actualité."
+           data-ht="Enfòmasyon nan kè aktyalite a.">
+          L'information au cœur de l'actualité.
+        </p>
+      </div>
+    </div>
+
+    <div class="filters" id="categoryFilters">
+      <button class="filter-btn active" data-category="all"
+              data-fr="Tout" data-ht="Tout">Tout</button>
+
+      <button class="filter-btn" data-category="Politique"
+              data-fr="Politique" data-ht="Politik">Politique</button>
+
+      <button class="filter-btn" data-category="Éducation"
+              data-fr="Éducation" data-ht="Edikasyon">Éducation</button>
+
+      <button class="filter-btn" data-category="Société"
+              data-fr="Société" data-ht="Sosyete">Société</button>
+
+      <button class="filter-btn" data-category="Économie"
+              data-fr="Économie" data-ht="Ekonomi">Économie</button>
+    </div>
+
+    <div class="articles-grid" id="articlesContainer">
+      <div class="message">Chargement des articles...</div>
+    </div>
+
+  </div>
+</section>
+
+<section class="founders-section" aria-label="L'équipe fondatrice de UNIPRO MEDIA">
+  <div class="container">
+    <div class="founders-section-heading">
+      <span>UNIPRO MEDIA</span>
+      <h2 data-fr="L'équipe <em>fondatrice</em>" data-ht="Ekip <em>fondatè</em>">L'équipe <em>fondatrice</em></h2>
+      <p data-fr="Des compétences et des convictions réunies autour d'une même vision." data-ht="Konpetans ak konviksyon reyini otou yon menm vizyon.">Des compétences et des convictions réunies autour d'une même vision.</p>
+    </div>
+    <div class="founders-panel" aria-label="Présentation des fondateurs de UNIPRO MEDIA">
+      <div class="founders-heading">
+        <small>UNIPRO MEDIA</small>
+        <h2 data-fr="Nos fondateurs" data-ht="Fondatè nou yo">Nos fondateurs</h2>
+      </div>
+      <div class="founder-slides" id="founderSlides">
+        <article class="founder-slide active">
+          <img src="fondateur-alcina-wisler.webp" alt="Portrait d’Alcina T. Wisler" loading="eager">
+          <h3>Alcina T. Wisler</h3>
+          <p>Avocat au barreau de la Grande-Rivière-du-Nord, enseignant et étudiant en théologie au Séminaire théologique Concordia d’Haïti.</p>
+        </article>
+        <article class="founder-slide">
+          <img src="fondateur-williamson-charles.webp" alt="Portrait de Williamson Charles" loading="eager">
+          <h3>Williamson Charles</h3>
+          <p>Avocat au barreau de la Grande-Rivière-du-Nord, enseignant et titulaire d’un master en gouvernance locale.</p>
+        </article>
+        <article class="founder-slide">
+          <img src="fondateur-phaete-fenito.webp" alt="Portrait de Phaete Fenito" loading="eager">
+          <h3>Phaete Fenito</h3>
+          <p>Informaticien, enseignant et étudiant en théologie au Séminaire théologique Concordia d’Haïti.</p>
+        </article>
+      </div>
+      <div class="founder-controls">
+        <button type="button" id="founderPrev" aria-label="Fondateur précédent">‹</button>
+        <div class="founder-dots" id="founderDots" aria-label="Choisir un fondateur">
+          <button type="button" class="founder-dot active" aria-label="Alcina T. Wisler"></button>
+          <button type="button" class="founder-dot" aria-label="Williamson Charles"></button>
+          <button type="button" class="founder-dot" aria-label="Phaete Fenito"></button>
+        </div>
+        <button type="button" id="founderNext" aria-label="Fondateur suivant">›</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="reader-account-section" id="espace-lecteur">
+  <div class="container">
+    <div class="reader-account-heading">
+      <span>UNIPRO MEDIA</span>
+      <h2 data-fr="Espace <em>lecteur</em>" data-ht="Espas <em>lektè</em>">Espace <em>lecteur</em></h2>
+      <p data-fr="Créez votre compte ou connectez-vous pour participer à la communauté des lecteurs d’UNIPRO MEDIA." data-ht="Kreye kont ou oswa konekte pou patisipe nan kominote lektè UNIPRO MEDIA.">Créez votre compte ou connectez-vous pour participer à la communauté des lecteurs d’UNIPRO MEDIA.</p>
+    </div>
+    <div class="reader-account-card">
+      <div id="authStatus" class="auth-status">
+        Vous pouvez commenter avec un compte ou comme invité.
+      </div>
+
+      <div id="loggedUserBox" class="auth-logged" style="display:none">
+        <span id="loggedUserName"></span>
+        <button class="secondary-button" id="logoutBtn">
+          Déconnexion
+        </button>
+      </div>
+
+      <div class="auth-area" id="authForms">
+
+        <!-- INSCRIPTION -->
+
+        <div class="comment-box">
+          <h4 data-fr="Créer un compte lecteur"
+              data-ht="Kreye yon kont lektè">
+            Créer un compte lecteur
+          </h4>
+
+          <form id="signupForm">
+            <div class="form-group">
+              <label for="signupName"
+                     data-fr="Nom complet"
+                     data-ht="Non konplè">Nom complet</label>
+              <input type="text" id="signupName" required maxlength="80">
+            </div>
+
+            <div class="form-group">
+              <label for="signupEmail">Email</label>
+              <input type="email" id="signupEmail" required>
+            </div>
+
+            <div class="form-group">
+              <label for="signupPassword"
+                     data-fr="Mot de passe (6 caractères minimum)"
+                     data-ht="Modpas (6 karaktè minimòm)">
+                Mot de passe (6 caractères minimum)
+              </label>
+              <input type="password" id="signupPassword"
+                     minlength="6" required>
+            </div>
+
+            <div class="cf-turnstile" data-sitekey="0x4AAAAAAGgSFIe3uUyGjRqO"
+                 data-callback="onTurnstileSuccess"></div>
+
+            <button class="form-button" type="submit"
+                    data-fr="CRÉER MON COMPTE"
+                    data-ht="KREYE KONT MWEN">
+              CRÉER MON COMPTE
+            </button>
+          </form>
+        </div>
+
+        <!-- CONNEXION -->
+
+        <div class="comment-box">
+          <h4 data-fr="Déjà membre ? Connectez-vous"
+              data-ht="Ou deja manm ? Konekte">
+            Déjà membre ? Connectez-vous
+          </h4>
+
+          <form id="loginForm">
+            <div class="form-group">
+              <label for="loginEmail">Email</label>
+              <input type="email" id="loginEmail" required>
+            </div>
+
+            <div class="form-group">
+              <label for="loginPassword"
+                     data-fr="Mot de passe"
+                     data-ht="Modpas">Mot de passe</label>
+              <input type="password" id="loginPassword" required>
+            </div>
+
+            <div class="cf-turnstile" data-sitekey="0x4AAAAAAGgSFIe3uUyGjRqO"
+                 data-callback="onTurnstileSuccess"></div>
+
+            <button class="form-button" type="submit"
+                    data-fr="SE CONNECTER"
+                    data-ht="KONEKTE">
+              SE CONNECTER
+            </button>
+          </form>
+        </div>
+
+      </div>
+
+      <div id="authMessage" class="comment-message"></div>
+
+    </div>
+  </div>
+</section>
+
+<section class="about" id="apropos">
+  <div class="container about-grid">
+
+    <div>
+      <h2>UNIPRO <span>MEDIA</span></h2>
+
+      <p data-fr="UNIPRO MEDIA est la vitrine numérique de l'Union des Intellectuels Progressistes. Sa vocation : informer, analyser et contribuer à une meilleure compréhension des réalités sociales."
+         data-ht="UNIPRO MEDIA se vitrin nimerik Inyon Entèlektyèl Pwogresis yo. Misyon li se enfòme, analize epi kontribye nan yon pi bon konpreyansyon reyalite sosyal yo.">
+        UNIPRO MEDIA est la vitrine numérique de l'Union des Intellectuels Progressistes. Sa vocation : informer, analyser et contribuer à une meilleure compréhension des réalités sociales.
+      </p>
+    </div>
+
+    <div class="pillars">
+      <div class="pillar"><b>01</b><span data-fr="Informer" data-ht="Enfòme">Informer</span></div>
+      <div class="pillar"><b>02</b><span data-fr="Analyser" data-ht="Analize">Analyser</span></div>
+      <div class="pillar"><b>03</b><span data-fr="Éclairer" data-ht="Eklere">Éclairer</span></div>
+    </div>
+
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="container footer-content">
+    <strong>UNIPRO MEDIA</strong>
+
+    <span>
+      © <span id="year"></span>
+      UNIPRO MEDIA — Tous droits réservés.
+    </span>
+
+    <a href="https://www.facebook.com/unipro509/"
+       target="_blank" rel="noopener">Facebook</a>
+  </div>
+</footer>
+
+
+
+<!-- BANDE PUBLICITAIRE FIXE -->
+<div class="publicite-bar" aria-label="Espace publicitaire">
+  <div class="publicite-label">PUBLICITÉ</div>
+  <div class="publicite-window">
+    <div class="publicite-track" id="publiciteTrack">
+      <div class="publicite-item"><span class="pub-dot">●</span><span>Chargement des annonces…</span></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- FENÊTRE ARTICLE ET COMMENTAIRES -->
+
+<div class="modal" id="articleModal">
+  <div class="modal-content">
+
+    <button class="close-modal" id="closeModal">&times;</button>
+
+    <div class="article-category" id="modalCategory"></div>
+    <h2 id="modalTitle"></h2>
+
+    <div class="article-meta">
+      <span id="modalDate"></span>
+      <span class="article-author" id="modalAuthor"></span>
+    </div>
+
+    <img id="modalImage" alt="Image de l'article" style="display:none">
+
+    <div class="modal-text" id="modalText"></div>
+
+    <!-- PARTAGE DE L'ARTICLE -->
+    <section class="article-share" aria-label="Partager cet article">
+      <h3 data-fr="Partager cet article" data-ht="Pataje atik sa a">Partager cet article</h3>
+      <p class="share-subtitle" data-fr="Faites découvrir cette publication autour de vous." data-ht="Fè lòt moun dekouvri piblikasyon sa a.">Faites découvrir cette publication autour de vous.</p>
+      <div class="share-buttons">
+        <button type="button" class="share-btn share-whatsapp" data-share="whatsapp"><span class="share-icon" aria-hidden="true">W</span>WhatsApp</button>
+        <button type="button" class="share-btn share-facebook" data-share="facebook"><span class="share-icon" aria-hidden="true">f</span>Facebook</button>
+        <button type="button" class="share-btn share-messenger" data-share="messenger"><span class="share-icon" aria-hidden="true">M</span>Messenger</button>
+        <button type="button" class="share-btn share-telegram" data-share="telegram"><span class="share-icon" aria-hidden="true">➤</span>Telegram</button>
+        <button type="button" class="share-btn share-x" data-share="x"><span class="share-icon" aria-hidden="true">X</span>X</button>
+        <button type="button" class="share-btn share-copy" data-share="copy" data-fr="Copier le lien" data-ht="Kopye lyen an"><span class="share-icon" aria-hidden="true">↗</span><span data-fr="Copier le lien" data-ht="Kopye lyen an">Copier le lien</span></button>
+      </div>
+      <p class="share-message" id="shareMessage" aria-live="polite"></p>
+    </section>
+
+    <!-- ESPACE COMMENTAIRES -->
+
+    <section class="comments-area" id="commentsArea">
+
+      <h3>
+        <span data-fr="Commentaires" data-ht="Kòmantè">Commentaires</span>
+      </h3>
+
+      <p class="reader-login-hint" data-fr="Pour créer un compte ou vous connecter, utilisez l’Espace lecteur sur la page d’accueil." data-ht="Pou kreye kont oswa konekte, itilize Espas lektè ki sou paj dakèy la.">Pour créer un compte ou vous connecter, utilisez l’Espace lecteur sur la page d’accueil.</p>
+
+      <!-- FORMULAIRE COMMENTAIRE -->
+
+      <div class="comment-box">
+        <h4 data-fr="Laisser un commentaire"
+            data-ht="Kite yon kòmantè">
+          Laisser un commentaire
+        </h4>
+
+        <form id="commentForm">
+
+          <div class="form-group" id="guestNameGroup">
+            <label for="guestName"
+                   data-fr="Votre nom"
+                   data-ht="Non ou">Votre nom</label>
+            <input type="text" id="guestName" maxlength="80">
+          </div>
+
+          <div class="form-group">
+            <label for="commentContent"
+                   data-fr="Votre commentaire"
+                   data-ht="Kòmantè ou">
+              Votre commentaire
+            </label>
+            <textarea id="commentContent" required maxlength="3000"></textarea>
+          </div>
+
+          <button class="form-button" type="submit"
+                  id="submitCommentBtn"
+                  data-fr="ENVOYER LE COMMENTAIRE"
+                  data-ht="VOYE KÒMANTÈ A">
+            ENVOYER LE COMMENTAIRE
+          </button>
+
+        </form>
+
+        <div id="commentMessage" class="comment-message"></div>
+      </div>
+
+      <!-- COMMENTAIRES APPROUVÉS -->
+
+      <div>
+        <h4 data-fr="Commentaires publiés"
+            data-ht="Kòmantè ki pibliye">
+          Commentaires publiés
+        </h4>
+
+        <div id="commentsList">
+          <p class="comments-empty">Chargement des commentaires...</p>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* =================================
+   CONFIGURATION SUPABASE
+================================= */
+
+const SUPABASE_URL =
+  'https://wjxtkcvnubtewhxrwtsh.supabase.co';
+
+const SUPABASE_KEY =
+  'sb_publishable_aDP4tIbP9s4yVrvselssDA_EsBpDnzE';
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+// Cloudflare Turnstile: collect and reset CAPTCHA widgets.
+window.turnstileWidgetIds = window.turnstileWidgetIds || [];
+window.onTurnstileSuccess = function(token, widgetId) {
+  if (widgetId && !window.turnstileWidgetIds.includes(widgetId)) {
+    window.turnstileWidgetIds.push(widgetId);
+  }
+};
+
+function resetTurnstileWidgets() {
+  if (!window.turnstile || typeof window.turnstile.reset !== 'function') return;
+  window.turnstileWidgetIds.forEach(function(widgetId) {
+    window.turnstile.reset(widgetId);
+  });
+}
+
+/* =================================
+   VARIABLES
+================================= */
+
+let lang = 'fr';
+let publicArticles = [];
+let currentCategory = 'all';
+let currentSearch = '';
+
+let activeArticleId = null;
+let currentReader = null;
+
+document.getElementById('year').textContent =
+  new Date().getFullYear();
+
+/* =================================
+   TRADUCTION
+================================= */
+
+function translatePage() {
+
+  document.documentElement.lang = lang;
+
+  document.querySelectorAll('[data-fr]').forEach(element => {
+    const value = element.getAttribute('data-' + lang);
+
+    if (value !== null) {
+      element.innerHTML = value;
+    }
+  });
+
+  document.querySelectorAll('[data-' + lang + '-placeholder]').forEach(element => {
+    element.placeholder =
+      element.getAttribute('data-' + lang + '-placeholder');
+  });
+
+  document.getElementById('langBtn').textContent =
+    lang === 'fr' ? 'FR / KREYÒL' : 'KREYÒL / FR';
+
+  displayArticles();
+  updateHero();
+}
+
+document.getElementById('langBtn').addEventListener('click', () => {
+  lang = lang === 'fr' ? 'ht' : 'fr';
+  translatePage();
+});
+
+/* =================================
+   MESSAGES
+================================= */
+
+function showMessage(elementId, message, type) {
+  const element = document.getElementById(elementId);
+  element.textContent = message;
+  element.className = 'comment-message ' + type;
+}
+
+function clearMessage(elementId) {
+  const element = document.getElementById(elementId);
+  element.textContent = '';
+  element.className = 'comment-message';
+}
+
+function text(fr, ht) {
+  return lang === 'ht' ? ht : fr;
+}
+
+/* =================================
+   FORMAT DATE
+================================= */
+
+function formatDate(value) {
+  if (!value) return '';
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return '';
+
+  return date.toLocaleDateString('fr-FR', {
+    day:'numeric',
+    month:'long',
+    year:'numeric'
+  });
+}
+
+/* =================================
+   CONTENU DES ARTICLES
+================================= */
+
+function getTitle(article) {
+  return lang === 'ht'
+    ? (article.title_ht || article.title_fr || '')
+    : (article.title_fr || article.title_ht || '');
+}
+
+function getContent(article) {
+  return lang === 'ht'
+    ? (article.content_ht || article.content_fr || '')
+    : (article.content_fr || article.content_ht || '');
+}
+
+function getAuthor(article) {
+  return article.author_name || 'Rédaction UNIPRO';
+}
+
+/* =================================
+   CHARGER LES ARTICLES
+================================= */
+
+async function loadPublicArticles() {
+
+  const container = document.getElementById('articlesContainer');
+
+  container.innerHTML =
+    '<div class="message">Chargement des articles...</div>';
+
+  try {
+
+    const { data, error } = await db
+      .from('articles')
+      .select('*')
+      .eq('status', 'published')
+      .order('created_at', { ascending:false });
+
+    if (error) throw error;
+
+    publicArticles = data || [];
+
+    updateHero();
+    displayArticles();
+
+    // Ouvrir automatiquement l'article demandé par un lien partagé.
+    const requestedArticleId = new URLSearchParams(window.location.search).get('article');
+    if (requestedArticleId) {
+      const requestedArticle = publicArticles.find(item =>
+        String(item.id) === String(requestedArticleId)
+      );
+      if (requestedArticle) openArticle(requestedArticle);
+    }
+
+  } catch(error) {
+
+    console.error('Erreur Supabase:', error);
+
+    container.innerHTML =
+      '<div class="message">Impossible de charger les articles. Veuillez réessayer.</div>';
+  }
+}
+
+/* =================================
+   ARTICLE À LA UNE
+================================= */
+
+function updateHero() {
+
+  if (!publicArticles.length) return;
+
+  const article =
+    publicArticles.find(item => item.featured === true)
+    || publicArticles[0];
+
+  const title = getTitle(article);
+
+  document.getElementById('heroTitle').textContent =
+    title || 'UNIPRO MEDIA';
+
+  document.getElementById('heroExcerpt').textContent =
+    article.excerpt || '';
+
+  document.getElementById('heroCategory').textContent =
+    article.category || 'Actualités';
+
+  const hero = document.getElementById('heroMain');
+  const oldImage = hero.querySelector('.hero-background');
+
+  if (oldImage) oldImage.remove();
+
+  if (article.image_url) {
+    const image = document.createElement('img');
+    image.className = 'hero-background';
+    image.src = article.image_url;
+    image.alt = title;
+    image.loading = 'lazy';
+    hero.insertBefore(image, hero.firstChild);
+  }
+}
+
+/* =================================
+   AFFICHER LES ARTICLES
+================================= */
+
+function displayArticles() {
+
+  const container = document.getElementById('articlesContainer');
+  container.innerHTML = '';
+
+  let articles = [...publicArticles];
+
+  if (currentCategory !== 'all') {
+    articles = articles.filter(article =>
+      (article.category || '').toLowerCase()
+        === currentCategory.toLowerCase()
+    );
+  }
+
+  if (currentSearch.trim()) {
+
+    const search = currentSearch.toLowerCase();
+
+    articles = articles.filter(article => {
+
+      const searchable = [
+        article.title_fr,
+        article.title_ht,
+        article.excerpt,
+        article.content_fr,
+        article.content_ht,
+        article.category,
+        article.author_name
+      ].join(' ').toLowerCase();
+
+      return searchable.includes(search);
+    });
+  }
+
+  if (!articles.length) {
+    container.innerHTML =
+      '<div class="message">Aucun article trouvé.</div>';
+    return;
+  }
+
+  articles.forEach(article => {
+
+    const card = document.createElement('article');
+    card.className = 'article-card';
+
+    const imageBox = document.createElement('div');
+    imageBox.className = 'article-image';
+
+    if (article.image_url) {
+      const image = document.createElement('img');
+      image.src = article.image_url;
+      image.alt = getTitle(article);
+      image.loading = 'lazy';
+      imageBox.appendChild(image);
+    }
+
+    const body = document.createElement('div');
+    body.className = 'article-body';
+
+    const category = document.createElement('div');
+    category.className = 'article-category';
+    category.textContent = article.category || 'Actualités';
+
+    const title = document.createElement('h3');
+    title.textContent = getTitle(article);
+
+    const meta = document.createElement('div');
+    meta.className = 'article-meta';
+
+    const date = document.createElement('span');
+    date.textContent = formatDate(
+      article.published_at || article.created_at
+    );
+
+    const author = document.createElement('span');
+    author.className = 'article-author';
+    author.textContent =
+      (lang === 'ht' ? 'Otè : ' : 'Par : ') + getAuthor(article);
+
+    meta.appendChild(date);
+    meta.appendChild(author);
+
+    const excerpt = document.createElement('p');
+    excerpt.className = 'article-excerpt';
+    excerpt.textContent = article.excerpt || '';
+
+    const button = document.createElement('button');
+    button.className = 'read-more';
+    button.textContent =
+      lang === 'ht' ? 'LI ATIK LA →' : 'LIRE L’ARTICLE →';
+
+    button.addEventListener('click', () => openArticle(article));
+
+    body.appendChild(category);
+    body.appendChild(title);
+    body.appendChild(meta);
+    body.appendChild(excerpt);
+    body.appendChild(button);
+
+    card.appendChild(imageBox);
+    card.appendChild(body);
+
+    container.appendChild(card);
+  });
+}
+
+/* =================================
+   PARTAGE ET LIEN DIRECT DES ARTICLES
+================================= */
+
+function getArticleShareUrl(article) {
+  const url = new URL(window.location.href);
+  url.search = '';
+  url.hash = '';
+  url.searchParams.set('article', article.id);
+  return url.toString();
+}
+
+async function copyArticleLink(url) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(url);
+    } else {
+      const field = document.createElement('textarea');
+      field.value = url;
+      field.style.position = 'fixed';
+      field.style.opacity = '0';
+      document.body.appendChild(field);
+      field.select();
+      const copied = document.execCommand('copy');
+      field.remove();
+      if (!copied) throw new Error('Copie impossible');
+    }
+    return true;
+  } catch (error) {
+    console.error('Erreur copie du lien:', error);
+    return false;
+  }
+}
+
+document.querySelectorAll('[data-share]').forEach(button => {
+  button.addEventListener('click', async () => {
+    const article = publicArticles.find(item => String(item.id) === String(activeArticleId));
+    if (!article) return;
+
+    const url = getArticleShareUrl(article);
+    const title = getTitle(article);
+    const textToShare = title + ' — UNIPRO MEDIA';
+
+    if (button.dataset.share === 'copy') {
+      const copied = await copyArticleLink(url);
+      document.getElementById('shareMessage').textContent = copied
+        ? text('Lien copié. Vous pouvez le partager.', 'Lyen an kopye. Ou kapab pataje li.')
+        : text('Impossible de copier le lien. Copiez-le depuis la barre d’adresse.', 'Nou pa kapab kopye lyen an. Kopye li nan ba adrès la.');
+      return;
+    }
+
+    const encodedUrl = encodeURIComponent(url);
+    const encodedText = encodeURIComponent(textToShare);
+    let shareUrl = '';
+
+    switch (button.dataset.share) {
+      case 'whatsapp':
+        shareUrl = 'https://wa.me/?text=' + encodedText + '%20' + encodedUrl;
+        break;
+      case 'facebook':
+        shareUrl = 'https://www.facebook.com/sharer/sharer.php?u=' + encodedUrl;
+        break;
+      case 'messenger':
+        await copyArticleLink(url);
+        shareUrl = 'https://www.messenger.com/';
+        break;
+      case 'telegram':
+        shareUrl = 'https://t.me/share/url?url=' + encodedUrl + '&text=' + encodedText;
+        break;
+      case 'x':
+        shareUrl = 'https://twitter.com/intent/tweet?url=' + encodedUrl + '&text=' + encodedText;
+        break;
+    }
+
+    if (shareUrl) {
+      window.open(shareUrl, '_blank', 'noopener,noreferrer');
+      if (button.dataset.share === 'messenger') {
+        document.getElementById('shareMessage').textContent =
+          text('Lien copié : collez-le dans votre conversation Messenger.', 'Lyen an kopye: kole li nan konvèsasyon Messenger ou.');
+      }
+    }
+  });
+});
+
+/* =================================
+   OUVRIR UN ARTICLE
+================================= */
+
+function openArticle(article) {
+
+  activeArticleId = article.id;
+  const shareUrl = getArticleShareUrl(article);
+  window.history.replaceState({ articleId: article.id }, '', shareUrl);
+  document.getElementById('shareMessage').textContent = '';
+
+  document.getElementById('modalCategory').textContent =
+    article.category || 'Actualités';
+
+  document.getElementById('modalTitle').textContent =
+    getTitle(article);
+
+  document.getElementById('modalDate').textContent =
+    formatDate(article.published_at || article.created_at);
+
+  document.getElementById('modalAuthor').textContent =
+    (lang === 'ht' ? 'Otè : ' : 'Par : ') + getAuthor(article);
+
+  document.getElementById('modalText').textContent =
+    getContent(article);
+
+  const image = document.getElementById('modalImage');
+
+  if (article.image_url) {
+    image.src = article.image_url;
+    image.style.display = 'block';
+  } else {
+    image.style.display = 'none';
+  }
+
+  clearMessage('commentMessage');
+  clearMessage('authMessage');
+
+  const modal = document.getElementById('articleModal');
+  modal.style.display = 'block';
+  modal.scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+
+  loadApprovedComments();
+}
+
+function closeArticle() {
+  document.getElementById('articleModal').style.display = 'none';
+  document.body.style.overflow = '';
+  activeArticleId = null;
+  const cleanUrl = new URL(window.location.href);
+  cleanUrl.searchParams.delete('article');
+  window.history.replaceState({}, '', cleanUrl.toString());
+}
+
+document.getElementById('closeModal')
+  .addEventListener('click', closeArticle);
+
+document.getElementById('articleModal')
+  .addEventListener('click', event => {
+    if (event.target.id === 'articleModal') closeArticle();
+  });
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') closeArticle();
+});
+
+/* =================================
+   RECHERCHE
+================================= */
+
+function performSearch() {
+  currentSearch = document.getElementById('searchInput').value;
+  displayArticles();
+}
+
+document.getElementById('searchBtn')
+  .addEventListener('click', performSearch);
+
+document.getElementById('searchInput')
+  .addEventListener('input', performSearch);
+
+/* =================================
+   FILTRES DE CATÉGORIES
+================================= */
+
+document.querySelectorAll('.filter-btn').forEach(button => {
+
+  button.addEventListener('click', () => {
+
+    document.querySelectorAll('.filter-btn')
+      .forEach(item => item.classList.remove('active'));
+
+    button.classList.add('active');
+
+    currentCategory = button.getAttribute('data-category');
+
+    displayArticles();
+  });
+});
+
+/* =================================
+   CONNEXION ET INSCRIPTION DES LECTEURS
+================================= */
+
+function updateReaderInterface() {
+
+  const forms = document.getElementById('authForms');
+  const loggedBox = document.getElementById('loggedUserBox');
+  const guestGroup = document.getElementById('guestNameGroup');
+  const status = document.getElementById('authStatus');
+
+  if (currentReader) {
+
+    forms.style.display = 'none';
+    loggedBox.style.display = 'flex';
+    guestGroup.style.display = 'none';
+
+    const readerName =
+      currentReader.user_metadata?.full_name
+      || currentReader.email
+      || 'Lecteur';
+
+    document.getElementById('loggedUserName').textContent =
+      text('Connecté en tant que : ', 'Ou konekte kòm : ') + readerName;
+
+    status.textContent =
+      text('Vous êtes connecté. Vous pouvez laisser un commentaire.',
+           'Ou konekte. Ou kapab kite yon kòmantè.');
+
+  } else {
+
+    forms.style.display = 'grid';
+    loggedBox.style.display = 'none';
+    guestGroup.style.display = 'block';
+
+    status.textContent =
+      text('Vous pouvez vous connecter ou commenter comme invité.',
+           'Ou kapab konekte oswa kòmante kòm envite.');
+  }
+}
+
+        async function loadPublicAdvertisements() {
+  const track = document.getElementById('publiciteTrack');
+  if (!track) return;
+
+  try {
+    const { data, error } = await db
+      .from('advertisements')
+      .select('id,business_name,ad_text,image_url,target_url')
+      .eq('is_active', true)
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    track.innerHTML = '';
+
+    if (!data || data.length === 0) {
+      const item = document.createElement('div');
+      item.className = 'publicite-item';
+      item.innerHTML = '<span class="pub-dot">●</span><span>Votre entreprise ici — Contactez UNIPRO MEDIA pour annoncer.</span>';
+      track.appendChild(item);
+      return;
+    }
+
+    const makeItem = (ad) => {
+      const item = document.createElement('div');
+      item.className = 'publicite-item';
+      if (ad.image_url) {
+        const img = document.createElement('img');
+        img.src = ad.image_url;
+        img.alt = ad.business_name || 'Publicité';
+        img.loading = 'lazy';
+        item.appendChild(img);
+      }
+      const dot = document.createElement('span');
+      dot.className = 'pub-dot';
+      dot.textContent = '●';
+      item.appendChild(dot);
+
+      const label = document.createElement('span');
+      label.textContent = [ad.business_name, ad.ad_text].filter(Boolean).join(' — ');
+      if (ad.target_url) {
+        let url = ad.target_url.trim();
+        if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+        try {
+          const parsed = new URL(url);
+          if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+            const link = document.createElement('a');
+            link.href = parsed.href;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.appendChild(label);
+            item.appendChild(link);
+          } else {
+            item.appendChild(label);
+          }
+        } catch (_) {
+          item.appendChild(label);
+        }
+      } else {
+        item.appendChild(label);
+      }
+      return item;
+    };
+
+    data.forEach(ad => track.appendChild(makeItem(ad)));
+    data.forEach(ad => track.appendChild(makeItem(ad)));
+
+    // Chaque publicité bénéficie d'environ 70 secondes de défilement.
+    track.style.animationDuration = `${Math.max(1, data.length) * 70}s`;
+  } catch (error) {
+    console.error('Erreur chargement publicités:', error);
+    track.innerHTML = '<div class="publicite-item"><span class="pub-dot">●</span><span>Les annonces seront bientôt disponibles.</span></div>';
+  }
+}
+
+
+/* INSCRIPTION */
+
+document.getElementById('signupForm')
+  .addEventListener('submit', async event => {
+
+    event.preventDefault();
+    clearMessage('authMessage');
+
+    const name = document.getElementById('signupName').value.trim();
+    const email = document.getElementById('signupEmail').value.trim();
+    const password = document.getElementById('signupPassword').value;
+    const captchaToken = event.target.querySelector('[name="cf-turnstile-response"]')?.value;
+
+    if (!captchaToken) {
+      showMessage(
+        'authMessage',
+        text('Veuillez terminer la vérification de sécurité.',
+             'Tanpri fini verifikasyon sekirite a.'),
+        'error'
+      );
+      return;
+    }
+
+    if (!name || !email || password.length < 6) {
+      showMessage(
+        'authMessage',
+        text('Veuillez remplir tous les champs correctement.',
+             'Tanpri ranpli tout chan yo kòrèkteman.'),
+        'error'
+      );
+      return;
+    }
+
+    const button = event.target.querySelector('button');
+    button.disabled = true;
+    button.textContent = text('Création en cours...', 'Kont lan ap kreye...');
+
+    try {
+
+      const { data, error } = await db.auth.signUp({
+        email:email,
+        password:password,
+        options:{
+          data:{
+            full_name:name
+          },
+          // Après confirmation, revenir sur la page d’accueil GitHub Pages.
+          emailRedirectTo: 'https://djefeto-eng.github.io/UNIPRO-MEDIA-/',
+          captchaToken: captchaToken
+        }
+      });
+
+      if (error) throw error;
+
+      if (data.session && data.user) {
+
+        currentReader = data.user;
+        updateReaderInterface();
+updateReaderInterface();
+
+        showMessage(
+          'authMessage',
+          text('Votre compte est créé. Vous êtes connecté.',
+               'Kont ou kreye. Ou konekte.'),
+          'success'
+        );
+
+      } else {
+
+        showMessage(
+          'authMessage',
+          text('Votre inscription est enregistrée. Consultez votre email pour confirmer votre compte avant de vous connecter.',
+               'Enskripsyon ou anrejistre. Tcheke imel ou pou konfime kont lan anvan ou konekte.'),
+          'success'
+        );
+      }
+
+      event.target.reset();
+
+    } catch(error) {
+
+      console.error('Erreur inscription:', error);
+
+      showMessage(
+        'authMessage',
+        error.message || text('Impossible de créer le compte.',
+                              'Nou pa kapab kreye kont lan.'),
+        'error'
+      );
+
+    } finally {
+
+      button.disabled = false;
+      button.textContent =
+        text('CRÉER MON COMPTE', 'KREYE KONT MWEN');
+      resetTurnstileWidgets();
+    }
+});
+
+/* CONNEXION */
+
+document.getElementById('loginForm')
+  .addEventListener('submit', async event => {
+
+    event.preventDefault();
+    clearMessage('authMessage');
+
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const captchaToken = event.target.querySelector('[name="cf-turnstile-response"]')?.value;
+
+    if (!captchaToken) {
+      showMessage(
+        'authMessage',
+        text('Veuillez terminer la vérification de sécurité.',
+             'Tanpri fini verifikasyon sekirite a.'),
+        'error'
+      );
+      return;
+    }
+
+    const button = event.target.querySelector('button');
+    button.disabled = true;
+    button.textContent = text('Connexion...', 'Koneksyon...');
+
+    try {
+
+      const { data, error } = await db.auth.signInWithPassword({
+        email:email,
+        password:password,
+        options: {
+          captchaToken: captchaToken
+        }
+      });
+
+      if (error) throw error;
+
+      currentReader = data.user;
+      updateReaderInterface();
+
+      showMessage(
+        'authMessage',
+        text('Connexion réussie.', 'Ou konekte avèk siksè.'),
+        'success'
+      );
+
+      event.target.reset();
+
+    } catch(error) {
+
+      console.error('Erreur connexion:', error);
+
+      showMessage(
+        'authMessage',
+        error.message || text('Connexion impossible.',
+                              'Koneksyon an pa reyisi.'),
+        'error'
+      );
+
+    } finally {
+
+      button.disabled = false;
+      button.textContent = text('SE CONNECTER', 'KONEKTE');
+      resetTurnstileWidgets();
+    }
+});
+
+/* DÉCONNEXION */
+
+document.getElementById('logoutBtn')
+  .addEventListener('click', async () => {
+
+    const { error } = await db.auth.signOut();
+
+    if (error) {
+      showMessage('authMessage', error.message, 'error');
+      return;
+    }
+
+    currentReader = null;
+    updateReaderInterface();
+
+    showMessage(
+      'authMessage',
+      text('Vous êtes déconnecté.', 'Ou dekonekte.'),
+      'success'
+    );
+});
+
+/* RESTAURER LA SESSION DU LECTEUR */
+
+async function restoreReaderSession() {
+
+  const { data, error } = await db.auth.getSession();
+
+  if (error) {
+    console.error('Erreur session:', error);
+    return;
+  }
+
+  currentReader = data.session?.user || null;
+  updateReaderInterface();
+}
+
+/* SURVEILLER LES CHANGEMENTS DE SESSION */
+
+db.auth.onAuthStateChange((_event, session) => {
+
+  currentReader = session?.user || null;
+  updateReaderInterface();
+
+});
+
+/* =================================
+   ENVOYER UN COMMENTAIRE
+================================= */
+
+document.getElementById('commentForm')
+  .addEventListener('submit', async event => {
+
+    event.preventDefault();
+    clearMessage('commentMessage');
+
+    if (!activeArticleId) {
+      showMessage(
+        'commentMessage',
+        text('Aucun article sélectionné.',
+             'Pa gen atik ki chwazi.'),
+        'error'
+      );
+      return;
+    }
+
+    const content =
+      document.getElementById('commentContent').value.trim();
+
+    const guestName =
+      document.getElementById('guestName').value.trim();
+
+    if (!content) {
+      showMessage(
+        'commentMessage',
+        text('Veuillez écrire un commentaire.',
+             'Tanpri ekri yon kòmantè.'),
+        'error'
+      );
+      return;
+    }
+
+    if (!currentReader && !guestName) {
+      showMessage(
+        'commentMessage',
+        text('Veuillez indiquer votre nom.',
+             'Tanpri mete non ou.'),
+        'error'
+      );
+      return;
+    }
+
+    const authorName = currentReader
+      ? (
+          currentReader.user_metadata?.full_name
+          || currentReader.email
+          || 'Lecteur'
+        )
+      : guestName;
+
+    const payload = {
+      article_id:activeArticleId,
+      user_id:currentReader ? currentReader.id : null,
+      author_name:authorName,
+      content:content,
+      // Les lecteurs connectés sont publiés automatiquement.
+      // Les visiteurs non connectés restent soumis à modération.
+      status: currentReader ? 'approved' : 'pending'
+    };
+
+    const button = document.getElementById('submitCommentBtn');
+    button.disabled = true;
+    button.textContent = text('Envoi en cours...', 'Ap voye...');
+
+    try {
+
+      const { error } = await db
+        .from('comments')
+        .insert([payload]);
+
+      if (error) throw error;
+
+      event.target.reset();
+
+      showMessage(
+        'commentMessage',
+        currentReader
+          ? text('Merci ! Votre commentaire est publié automatiquement.',
+                 'Mèsi ! Kòmantè ou a pibliye otomatikman.')
+          : text('Merci ! Votre commentaire a été envoyé et sera publié après modération.',
+                 'Mèsi ! Nou resevwa kòmantè ou. Li pral parèt apre moderasyon.'),
+        'success'
+      );
+
+      await loadApprovedComments();
+
+    } catch(error) {
+
+      console.error('Erreur commentaire:', error);
+
+      showMessage(
+        'commentMessage',
+        error.message || text('Impossible d’envoyer le commentaire.',
+                              'Nou pa kapab voye kòmantè a.'),
+        'error'
+      );
+
+    } finally {
+
+      button.disabled = false;
+      button.textContent =
+        text('ENVOYER LE COMMENTAIRE', 'VOYE KÒMANTÈ A');
+    }
+});
+
+/* =================================
+   CHARGER LES COMMENTAIRES APPROUVÉS
+================================= */
+
+async function loadApprovedComments() {
+
+  const container = document.getElementById('commentsList');
+
+  if (!activeArticleId) return;
+
+  container.innerHTML =
+    '<p class="comments-empty">Chargement des commentaires...</p>';
+
+  try {
+
+    const { data, error } = await db
+      .from('comments')
+      .select('author_name, content, created_at')
+      .eq('article_id', activeArticleId)
+      .eq('status', 'approved')
+      .order('created_at', { ascending:false });
+
+    if (error) throw error;
+
+    container.innerHTML = '';
+
+    if (!data || data.length === 0) {
+
+      const empty = document.createElement('p');
+      empty.className = 'comments-empty';
+      empty.textContent =
+        text('Aucun commentaire publié pour le moment.',
+             'Pa gen kòmantè ki pibliye pou kounye a.');
+
+      container.appendChild(empty);
+      return;
+    }
+
+    data.forEach(comment => {
+
+      const item = document.createElement('div');
+      item.className = 'comment-item';
+
+      const heading = document.createElement('div');
+
+      const author = document.createElement('strong');
+      author.textContent = comment.author_name || 'Lecteur';
+
+      const date = document.createElement('small');
+      date.textContent = formatDate(comment.created_at);
+
+      heading.appendChild(author);
+      heading.appendChild(date);
+
+      const content = document.createElement('p');
+      content.textContent = comment.content;
+
+      item.appendChild(heading);
+      item.appendChild(content);
+
+      container.appendChild(item);
+    });
+
+  } catch(error) {
+
+    console.error('Erreur chargement commentaires:', error);
+
+    container.innerHTML = '';
+
+    const message = document.createElement('p');
+    message.className = 'comments-empty';
+    message.textContent =
+      text('Impossible de charger les commentaires.',
+           'Nou pa kapab chaje kòmantè yo.');
+
+    container.appendChild(message);
+  }
+}
+
+/* =================================
+   DÉMARRAGE
+================================= */
+
+updateReaderInterface();
+restoreReaderSession();
+loadPublicArticles();
+loadPublicAdvertisements();
+
+</script>
+
+
+<script>
+/* DIAPORAMA AUTOMATIQUE DES FONDATEURS */
+(function () {
+  function initFounderSlideshow() {
+    const slides = Array.from(document.querySelectorAll('#founderSlides .founder-slide'));
+    const dots = Array.from(document.querySelectorAll('#founderDots .founder-dot'));
+    const prev = document.getElementById('founderPrev');
+    const next = document.getElementById('founderNext');
+    if (slides.length < 2) return;
+
+    let current = Math.max(0, slides.findIndex(slide => slide.classList.contains('active')));
+    let timer = null;
+
+    function showSlide(index) {
+      current = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => {
+        slide.classList.toggle('active', i === current);
+        slide.setAttribute('aria-hidden', i === current ? 'false' : 'true');
+      });
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('active', i === current);
+        dot.setAttribute('aria-current', i === current ? 'true' : 'false');
+      });
+    }
+
+    function stopTimer() {
+      if (timer) window.clearInterval(timer);
+      timer = null;
+    }
+    function startTimer() {
+      stopTimer();
+      timer = window.setInterval(() => showSlide(current + 1), 5000);
+    }
+
+    if (prev) prev.addEventListener('click', () => { showSlide(current - 1); startTimer(); });
+    if (next) next.addEventListener('click', () => { showSlide(current + 1); startTimer(); });
+    dots.forEach((dot, i) => dot.addEventListener('click', () => { showSlide(i); startTimer(); }));
+
+    const panel = document.querySelector('.founders-panel');
+    if (panel) {
+      panel.addEventListener('mouseenter', stopTimer);
+      panel.addEventListener('mouseleave', startTimer);
+      panel.addEventListener('focusin', stopTimer);
+      panel.addEventListener('focusout', startTimer);
+    }
+    showSlide(current);
+    startTimer();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initFounderSlideshow);
+  } else {
+    initFounderSlideshow();
+  }
+})();
+</script>
+
+
+<script>
+/* SLOGANS QUI CHANGENT À CHAQUE PASSAGE DE L’AVION */
+(function () {
+  const plane = document.getElementById('uniproPlane');
+  const slogan = document.getElementById('uniproSlogan');
+  if (!plane || !slogan) return;
+
+  const messages = [
+    { fr: 'INFORMER, ANALYSER ET ÉCLAIRER', ht: 'ENFÒME, ANALIZE EPI EKLERE' },
+    { fr: 'LA FORCE DES IDÉES, AU SERVICE DE LA SOCIÉTÉ', ht: 'FÒS LIDE YO NAN SÈVIS SOSYETE A' },
+    { fr: 'UNE INFORMATION QUI DONNE DU SENS', ht: 'ENFÒMASYON KI BAY LIDE YO PLIS SANS' },
+    { fr: 'COMPRENDRE LE MONDE, ÉCLAIRER DEMAIN', ht: 'KONPRANN MOND LAN, EKLERE DEMEN' },
+    { fr: 'LA VOIX DE L’INFORMATION ET DE LA RÉFLEXION', ht: 'VWA ENFÒMASYON AK REFLEKSYON' },
+    { fr: 'UNIPRO MEDIA — AU CŒUR DE L’ACTUALITÉ', ht: 'UNIPRO MEDIA — NAN KÈ AKTYALITE A' },
+    { fr: 'DES FAITS, DES ANALYSES, DES PERSPECTIVES', ht: 'ENFÒMASYON, ANALIZ AK NOUVO PÈSPÈKTIV' }
+  ];
+
+  let index = 0;
+  let currentLanguage = document.documentElement.lang === 'ht' ? 'ht' : 'fr';
+
+  function showNextSlogan() {
+    index = (index + 1) % messages.length;
+    currentLanguage = document.documentElement.lang === 'ht' ? 'ht' : 'fr';
+    slogan.style.opacity = '0';
+    slogan.style.transform = 'translateY(5px)';
+    window.setTimeout(() => {
+      slogan.textContent = messages[index][currentLanguage];
+      slogan.style.opacity = '1';
+      slogan.style.transform = 'translateY(0)';
+    }, 300);
+  }
+
+  plane.addEventListener('animationiteration', showNextSlogan);
+  slogan.textContent = messages[0][currentLanguage];
+})();
+</script>
+
+</body>
+</html>
