@@ -1,368 +1,147 @@
-```html
 <!doctype html>
 <html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Administration | UNIPRO MEDIA</title>
-
   <link rel="stylesheet" href="admin.css">
-
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <script defer src="admin.js"></script>
-
 <style>
-.ad-preview {
-  margin:12px 0;
-  padding:12px;
-  border:1px dashed #ccc;
-  border-radius:8px;
-  min-height:55px;
-}
-
-.ad-preview img {
-  max-width:180px;
-  max-height:90px;
-  object-fit:contain;
-  display:block;
-  margin-top:8px;
-}
-
-.ad-row {
-  display:flex;
-  gap:14px;
-  align-items:center;
-  justify-content:space-between;
-  padding:12px 0;
-  border-bottom:1px solid #eee;
-  flex-wrap:wrap;
-}
-
-.ad-row img {
-  width:76px;
-  height:58px;
-  object-fit:contain;
-  background:#f5f5f5;
-  border-radius:5px;
-}
-
-.ad-row-info {
-  display:flex;
-  align-items:center;
-  gap:12px;
-  flex:1;
-  min-width:220px;
-}
-
-.ad-row small {
-  display:block;
-  color:#777;
-  margin-top:4px;
-}
+.ad-preview{margin:12px 0;padding:12px;border:1px dashed #ccc;border-radius:8px;min-height:55px}
+.ad-preview img{max-width:180px;max-height:90px;object-fit:contain;display:block;margin-top:8px}
+.ad-row{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #eee;flex-wrap:wrap}
+.ad-row img{width:76px;height:58px;object-fit:contain;background:#f5f5f5;border-radius:5px}
+.ad-row-info{display:flex;align-items:center;gap:12px;flex:1;min-width:220px}
+.ad-row small{display:block;color:#777;margin-top:4px}
+.video-preview{margin:12px 0;padding:12px;border:1px dashed #ccc;border-radius:8px;color:#777}
+.video-preview video{display:block;width:min(100%,520px);max-height:280px;margin-top:8px;background:#111}
+.video-row{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid #eee;flex-wrap:wrap}
+.video-row small{display:block;color:#777;margin-top:4px}
 </style>
 </head>
-
 <body>
-
   <header class="topbar">
-    <div class="brand">
-      <span class="mark">U</span>
-      <div>
-        <strong>UNIPRO MEDIA</strong>
-        <small>Administration</small>
-      </div>
-    </div>
-
-    <button id="logoutBtn" class="button ghost hidden" type="button">
-      Déconnexion
-    </button>
+    <div class="brand"><span class="mark">U</span><div><strong>UNIPRO MEDIA</strong><small>Administration</small></div></div>
+    <button id="logoutBtn" class="button ghost hidden" type="button">Déconnexion</button>
   </header>
 
   <main class="wrap">
-
     <section id="loginPanel" class="panel login-panel">
-
       <p class="eyebrow">ESPACE RÉSERVÉ</p>
-
       <h1>Connexion administrateur</h1>
-
-      <p class="muted">
-        Connectez-vous avec l’adresse e-mail et le mot de passe de votre compte Supabase.
-      </p>
-
+      <p class="muted">Connectez-vous avec l’adresse e-mail et le mot de passe de votre compte Supabase.</p>
       <form id="loginForm">
-
-        <label>
-          Adresse e-mail
+        <label>Adresse e-mail
           <input id="email" type="email" autocomplete="username" required>
         </label>
-
-        <label>
-          Mot de passe
+        <label>Mot de passe
           <input id="password" type="password" autocomplete="current-password" required>
         </label>
-
-        <!-- Vérification Cloudflare CAPTCHA -->
-        <div class="cf-turnstile"
-             data-sitekey="0x4AAAAAAGgSFIe3uUyGjRqO"></div>
-
-        <button id="loginBtn" class="button" type="submit">
-          Se connecter
-        </button>
-
+        <button id="loginBtn" class="button" type="submit">Se connecter</button>
       </form>
-
       <p id="loginMessage" class="message" role="status" aria-live="polite"></p>
-
     </section>
-
 
     <section id="dashboard" class="hidden">
-
       <div class="heading">
-        <div>
-          <p class="eyebrow">TABLEAU DE BORD</p>
-          <h1>Gestion des articles</h1>
-          <p class="muted">
-            Créez, modifiez et gérez les publications du journal.
-          </p>
-        </div>
-
-        <button id="newArticleBtn" class="button" type="button">
-          + Nouvel article
-        </button>
+        <div><p class="eyebrow">TABLEAU DE BORD</p><h1>Gestion des articles</h1><p class="muted">Créez, modifiez et gérez les publications du journal.</p></div>
+        <button id="newArticleBtn" class="button" type="button">+ Nouvel article</button>
       </div>
 
-
       <section class="panel">
-
         <h2 id="formTitle">Nouvel article</h2>
-
         <form id="articleForm">
-
           <input id="articleId" type="hidden">
-
           <div class="grid">
-
-            <label>
-              Titre (français)
-              <input id="title_fr" required maxlength="220">
-            </label>
-
-            <label>
-              Titre (kreyòl)
-              <input id="title_ht" maxlength="220">
-            </label>
-
-            <label>
-              Catégorie
-              <input id="category" placeholder="Politique, Éducation, Société…">
-            </label>
-
-            <label>
-              Nom de l’auteur
-              <input id="author_name" maxlength="120" placeholder="Nom du journaliste" required>
-            </label>
-
-            <label>
-              Date de publication
-              <input id="published_at" type="datetime-local">
-            </label>
-
-            <label>
-              Adresse de l’image (URL)
-              <input id="image_url" type="url" placeholder="https://…">
-            </label>
-
+            <label>Titre (français)<input id="title_fr" required maxlength="220"></label>
+            <label>Titre (kreyòl)<input id="title_ht" maxlength="220"></label>
+            <label>Catégorie<input id="category" placeholder="Politique, Éducation, Société…"></label>
+            <label>Nom de l’auteur<input id="author_name" maxlength="120" placeholder="Nom du journaliste" required></label>
+            <label>Date de publication<input id="published_at" type="datetime-local"></label>
+            <label>Adresse de l’image (URL)<input id="image_url" type="url" placeholder="https://…"></label>
           </div>
-
-          <label>
-            Résumé
-            <input id="excerpt" maxlength="350" placeholder="Un court résumé de l’article">
-          </label>
-
+          <label>Résumé<input id="excerpt" maxlength="350" placeholder="Un court résumé de l’article"></label>
           <div class="grid">
-
-            <label>
-              Contenu (français)
-              <textarea id="content_fr" rows="8"></textarea>
-            </label>
-
-            <label>
-              Kontni (kreyòl)
-              <textarea id="content_ht" rows="8"></textarea>
-            </label>
-
+            <label>Contenu (français)<textarea id="content_fr" rows="8"></textarea></label>
+            <label>Kontni (kreyòl)<textarea id="content_ht" rows="8"></textarea></label>
           </div>
-
           <div class="controls">
-
-            <label class="inline">
-              Statut
-              <select id="status">
-                <option value="draft">Brouillon</option>
-                <option value="published">Publié</option>
-              </select>
+            <label class="inline">Statut
+              <select id="status"><option value="draft">Brouillon</option><option value="published">Publié</option></select>
             </label>
-
-            <label class="inline check">
-              <input id="featured" type="checkbox">
-              Mettre à la une
-            </label>
-
+            <label class="inline check"><input id="featured" type="checkbox"> Mettre à la une</label>
           </div>
-
           <div class="actions">
-
-            <button class="button" type="submit">
-              Enregistrer l’article
-            </button>
-
-            <button id="cancelEditBtn" class="button ghost" type="button">
-              Annuler
-            </button>
-
+            <button class="button" type="submit">Enregistrer l’article</button>
+            <button id="cancelEditBtn" class="button ghost" type="button">Annuler</button>
           </div>
-
           <p id="formMessage" class="message" role="status" aria-live="polite"></p>
-
         </form>
-
       </section>
 
 
-      <!-- GESTION DES PUBLICITÉS -->
+      <section class="panel" id="videosPanel">
+        <div class="list-head">
+          <div><h2>UNIPRO TV — Gestion des vidéos</h2><p class="muted">Téléversez une vidéo (50 Mo maximum) ou ajoutez un lien YouTube.</p></div>
+          <button id="refreshVideosBtn" class="button ghost" type="button">Actualiser</button>
+        </div>
+        <form id="videoForm">
+          <input id="videoId" type="hidden">
+          <input id="videoStoragePath" type="hidden">
+          <div class="grid">
+            <label>Titre de la vidéo<input id="videoTitle" maxlength="220" required></label>
+            <label>Nom du journaliste / auteur<input id="videoAuthor" maxlength="120" placeholder="Nom du journaliste"></label>
+            <label>Type de vidéo
+              <select id="videoType"><option value="upload">Vidéo depuis ordinateur / téléphone</option><option value="youtube">Lien YouTube</option></select>
+            </label>
+            <label>Statut
+              <select id="videoStatus"><option value="draft">Brouillon</option><option value="published">Publier</option></select>
+            </label>
+          </div>
+          <label>Description<textarea id="videoDescription" rows="3" maxlength="1500" placeholder="Présentez cette vidéo..."></textarea></label>
+          <div id="videoUploadGroup">
+            <label>Choisir une vidéo (MP4, WEBM ou MOV)<input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime,video/*"></label>
+            <p class="muted">Taille maximale : 50 Mo. Si vous modifiez une vidéo déjà téléversée, laissez ce champ vide pour conserver le fichier actuel.</p>
+          </div>
+          <div id="videoYoutubeGroup" hidden>
+            <label>Adresse de la vidéo YouTube<input id="videoYoutubeUrl" type="url" placeholder="https://www.youtube.com/watch?v=..."></label>
+          </div>
+          <label>Image de couverture (URL facultative)<input id="videoThumbnail" type="url" placeholder="https://..."></label>
+          <div id="videoPreview" class="video-preview">Aucun fichier sélectionné.</div>
+          <div class="actions">
+            <button id="saveVideoBtn" class="button" type="submit">Enregistrer la vidéo</button>
+            <button id="cancelVideoBtn" class="button ghost" type="button">Annuler</button>
+          </div>
+          <p id="videoMessage" class="message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+      <section class="panel"><h2>Vidéos enregistrées</h2><div id="videosList" class="articles-list"><p class="muted">Chargement...</p></div></section>
 
       <section class="panel" id="adsPanel">
-
-        <div class="list-head">
-
-          <div>
-            <h2>Gestion des publicités</h2>
-            <p class="muted">
-              Ajoutez des annonces qui défileront en bas du site.
-            </p>
-          </div>
-
-          <button id="refreshAdsBtn" class="button ghost" type="button">
-            Actualiser
-          </button>
-
-        </div>
-
-
+        <div class="list-head"><div><h2>Gestion des publicités</h2><p class="muted">Ajoutez des annonces qui défileront en bas du site.</p></div><button id="refreshAdsBtn" class="button ghost" type="button">Actualiser</button></div>
         <form id="adForm">
-
           <input id="adId" type="hidden">
-
           <div class="grid">
-
-            <label>
-              Nom de l’entreprise / organisation
-              <input id="adBusiness" maxlength="140" required>
-            </label>
-
-            <label>
-              Lien de destination (URL)
-              <input id="adUrl" type="url" placeholder="https://…">
-            </label>
-
+            <label>Nom de l’entreprise / organisation<input id="adBusiness" maxlength="140" required></label>
+            <label>Lien de destination (URL)<input id="adUrl" type="url" placeholder="https://…"></label>
           </div>
-
-
-          <label>
-            Texte de la publicité
-            <textarea id="adText" rows="3" maxlength="400"
-              placeholder="Présentez vos produits ou services…"></textarea>
-          </label>
-
-
-          <label>
-            Image, logo ou bannière (depuis votre ordinateur)
-            <input id="adImage" type="file"
-              accept="image/png,image/jpeg,image/webp,image/gif">
-          </label>
-
-
-          <p class="muted" id="adImageHelp">
-            Formats acceptés : JPG, PNG, WEBP ou GIF — 5 Mo maximum.
-          </p>
-
-
-          <label class="inline check">
-            <input id="adActive" type="checkbox" checked>
-            Publicité active
-          </label>
-
-
-          <div id="adPreview" class="ad-preview muted">
-            Aucune nouvelle image sélectionnée.
-          </div>
-
-
-          <div class="actions">
-
-            <button class="button" type="submit" id="saveAdBtn">
-              Enregistrer la publicité
-            </button>
-
-            <button class="button ghost" id="cancelAdBtn" type="button">
-              Annuler
-            </button>
-
-          </div>
-
-
+          <label>Texte de la publicité<textarea id="adText" rows="3" maxlength="400" placeholder="Présentez vos produits ou services…"></textarea></label>
+          <label>Image, logo ou bannière (depuis votre ordinateur)<input id="adImage" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+          <p class="muted" id="adImageHelp">Formats acceptés : JPG, PNG, WEBP ou GIF — 5 Mo maximum.</p>
+          <label class="inline check"><input id="adActive" type="checkbox" checked> Publicité active</label>
+          <div id="adPreview" class="ad-preview muted">Aucune nouvelle image sélectionnée.</div>
+          <div class="actions"><button class="button" type="submit" id="saveAdBtn">Enregistrer la publicité</button><button class="button ghost" id="cancelAdBtn" type="button">Annuler</button></div>
           <p id="adMessage" class="message" role="status" aria-live="polite"></p>
-
         </form>
-
       </section>
-
-
-      <!-- PUBLICITÉS ENREGISTRÉES -->
-
+      <section class="panel"><h2>Publicités enregistrées</h2><div id="adsList" class="articles-list"><p class="muted">Chargement…</p></div></section>
       <section class="panel">
-
-        <h2>Publicités enregistrées</h2>
-
-        <div id="adsList" class="articles-list">
-          <p class="muted">Chargement…</p>
-        </div>
-
+        <div class="list-head"><h2>Mes articles</h2><button id="refreshBtn" class="button ghost" type="button">Actualiser</button></div>
+        <div id="articlesList" class="articles-list"><p class="muted">Chargement…</p></div>
       </section>
-
-
-      <!-- LISTE DES ARTICLES -->
-
-      <section class="panel">
-
-        <div class="list-head">
-
-          <h2>Mes articles</h2>
-
-          <button id="refreshBtn" class="button ghost" type="button">
-            Actualiser
-          </button>
-
-        </div>
-
-        <div id="articlesList" class="articles-list">
-          <p class="muted">Chargement…</p>
-        </div>
-
-      </section>
-
     </section>
-
   </main>
-
-
-  <footer>
-    UNIPRO MEDIA · Informer, analyser et éclairer la société.
-  </footer>
-
+  <footer>UNIPRO MEDIA · Informer, analyser et éclairer la société.</footer>
 </body>
 </html>
-```
