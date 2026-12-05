@@ -1230,6 +1230,32 @@ footer a:hover { color:var(--orange); }
   *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
 }
 
+
+
+/* AGRANDISSEMENT DES PORTRAITS DES FONDATEURS */
+.founders-panel { min-height: 535px; }
+.founder-slides { min-height: 405px; }
+.founder-slide { padding: 12px 20px 22px; }
+.founder-slide img {
+  width: 220px; height: 235px;
+  object-fit: cover; object-position: center 25%;
+  border-width: 4px; border-radius: 12px;
+  box-shadow: 0 0 0 7px rgba(236,102,39,.15), 0 12px 32px rgba(0,0,0,.42);
+}
+.founder-slide h3 { font-size: 23px; margin-top: 13px; }
+.founder-slide p { font-size: 13px; max-width: 390px; line-height: 1.6; }
+@media (max-width: 850px) {
+  .founders-panel { min-height: 520px; }
+  .founder-slides { min-height: 390px; }
+}
+@media (max-width: 600px) {
+  .founders-panel { min-height: 485px; }
+  .founder-slides { min-height: 365px; }
+  .founder-slide img { width: 185px; height: 195px; }
+  .founder-slide h3 { font-size: 21px; }
+  .founder-slide p { font-size: 12px; }
+}
+
 </style>
 </head>
 
