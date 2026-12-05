@@ -1,12 +1,11 @@
 // UNIPRO MEDIA — Administration Supabase
-// Utilise uniquement la clé publishable dans le navigateur.
-// Ne jamais mettre une clé service_role ici.
+// La clé publishable est destinée au navigateur.
+// Ne jamais y mettre une clé secrète/service_role.
 
 const SUPABASE_URL = "https://wjxtkcvnubtewhxrwtsh.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_aDP4tIbP9s4yVrvselssDA_EsBpDnzE";
 
 const $ = (id) => document.getElementById(id);
-
 let db;
 let currentUser = null;
 
@@ -17,7 +16,6 @@ function showMessage(id, text, success = false) {
   el.classList.toggle("success", success);
 }
 
-// Vérification obligatoire du statut administrateur
 async function setLoggedIn(user) {
   currentUser = null;
   setLoggedOut();
@@ -44,7 +42,6 @@ async function setLoggedIn(user) {
     }
 
     currentUser = user;
-
     $("loginPanel").classList.add("hidden");
     $("dashboard").classList.remove("hidden");
     $("logoutBtn").classList.remove("hidden");
@@ -73,23 +70,19 @@ async function setLoggedIn(user) {
 
 function setLoggedOut() {
   currentUser = null;
-
   $("dashboard").classList.add("hidden");
   $("logoutBtn").classList.add("hidden");
   $("loginPanel").classList.remove("hidden");
 }
 
 function slugify(value) {
-  return value
-    .toLowerCase()
+  return value.toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "") +
     "-" + Date.now().toString().slice(-6);
 }
-
-// FORMULAIRE DES ARTICLES
 
 function resetForm() {
   $("articleForm").reset();
@@ -98,6 +91,9 @@ function resetForm() {
   $("status").value = "draft";
   showMessage("formMessage", "");
 }
+
+
+// CONNEXION ADMINISTRATEUR AVEC CAPTCHA
 
 async function login(event) {
   event.preventDefault();
@@ -111,13 +107,30 @@ async function login(event) {
     const email = $("email").value.trim();
     const password = $("password").value;
 
+    const captchaToken = $("loginForm")
+      .querySelector('[name="cf-turnstile-response"]')?.value;
+
+    if (!captchaToken) {
+      showMessage(
+        "loginMessage",
+        "Veuillez compléter la vérification Cloudflare avant de vous connecter."
+      );
+      return;
+    }
+
     const { data, error } = await db.auth.signInWithPassword({
       email,
-      password
+      password,
+      options: {
+        captchaToken
+      }
     });
 
     if (error) {
-      showMessage("loginMessage", "Connexion impossible : " + error.message);
+      showMessage(
+        "loginMessage",
+        "Connexion impossible : " + error.message
+      );
       return;
     }
 
@@ -142,8 +155,16 @@ async function login(event) {
 
   } finally {
     button.disabled = false;
+
+    // Les jetons Turnstile sont à usage unique.
+    if (window.turnstile) {
+      window.turnstile.reset();
+    }
   }
 }
+
+
+// DÉCONNEXION
 
 async function logout() {
   try {
@@ -154,12 +175,19 @@ async function logout() {
     setLoggedOut();
     $("loginForm").reset();
 
-    showMessage("loginMessage", "Vous êtes déconnecté.", true);
+    showMessage(
+      "loginMessage",
+      "Vous êtes déconnecté.",
+      true
+    );
 
   } catch (error) {
     alert("Déconnexion impossible : " + error.message);
   }
 }
+
+
+// ENREGISTREMENT DES ARTICLES
 
 async function saveArticle(event) {
   event.preventDefault();
@@ -238,10 +266,17 @@ async function saveArticle(event) {
     await loadArticles();
 
   } catch (error) {
-    showMessage("formMessage", "Erreur technique : " + error.message);
+    showMessage(
+      "formMessage",
+      "Erreur technique : " + error.message
+    );
+
     console.error(error);
   }
 }
+
+
+// CHARGEMENT DES ARTICLES
 
 async function loadArticles() {
   if (!currentUser) return;
@@ -317,6 +352,9 @@ async function loadArticles() {
   }
 }
 
+
+// MODIFICATION D'UN ARTICLE
+
 function editArticle(article) {
   $("articleId").value = article.id;
 
@@ -338,9 +376,9 @@ function editArticle(article) {
     const d = new Date(article.published_at);
 
     $("published_at").value =
-      new Date(
-        d.getTime() - d.getTimezoneOffset() * 60000
-      ).toISOString().slice(0, 16);
+      new Date(d.getTime() - d.getTimezoneOffset() * 60000)
+      .toISOString()
+      .slice(0, 16);
 
   } else {
     $("published_at").value = "";
@@ -354,12 +392,16 @@ function editArticle(article) {
     "Modifiez les champs puis enregistrez."
   );
 
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
 }
 
-async function deleteArticle(article) {
-  if (!currentUser) return;
 
+// SUPPRESSION D'UN ARTICLE
+
+async function deleteArticle(article) {
   if (!confirm(
     `Supprimer « ${article.title_fr} » ? Cette action est définitive.`
   )) return;
@@ -376,6 +418,7 @@ async function deleteArticle(article) {
     await loadArticles();
   }
 }
+
 
 // GESTION DES PUBLICITÉS
 
@@ -397,6 +440,9 @@ function resetAdForm() {
   showMessage("adMessage", "");
 }
 
+
+// APERÇU DE L'IMAGE PUBLICITAIRE
+
 $("adImage").addEventListener("change", () => {
   const file = $("adImage").files[0];
   const preview = $("adPreview");
@@ -404,12 +450,15 @@ $("adImage").addEventListener("change", () => {
   preview.innerHTML = "";
 
   if (!file) {
-    preview.textContent = "Aucune nouvelle image sélectionnée.";
+    preview.textContent =
+      "Aucune nouvelle image sélectionnée.";
     return;
   }
 
   if (!file.type.startsWith("image/")) {
-    preview.textContent = "Veuillez choisir un fichier image.";
+    preview.textContent =
+      "Veuillez choisir un fichier image.";
+
     $("adImage").value = "";
     return;
   }
@@ -429,6 +478,9 @@ $("adImage").addEventListener("change", () => {
   preview.append("Aperçu : ", img);
 });
 
+
+// TÉLÉVERSEMENT DE L'IMAGE PUBLICITAIRE
+
 async function uploadAdImage(file) {
   const safeName = file.name
     .normalize("NFD")
@@ -438,8 +490,7 @@ async function uploadAdImage(file) {
   const path =
     `${Date.now()}-${crypto.randomUUID()}-${safeName}`;
 
-  const { data, error } = await db
-    .storage
+  const { data, error } = await db.storage
     .from("advertisements")
     .upload(path, file, {
       cacheControl: "3600",
@@ -449,11 +500,14 @@ async function uploadAdImage(file) {
 
   if (error) throw error;
 
-  return db
-    .storage
+  return db.storage
     .from("advertisements")
-    .getPublicUrl(data.path).data.publicUrl;
+    .getPublicUrl(data.path)
+    .data.publicUrl;
 }
+
+
+// ENREGISTREMENT D'UNE PUBLICITÉ
 
 async function saveAdvertisement(event) {
   event.preventDefault();
@@ -469,8 +523,10 @@ async function saveAdvertisement(event) {
 
   if (
     file &&
-    (file.size > 5 * 1024 * 1024 ||
-    !file.type.startsWith("image/"))
+    (
+      file.size > 5 * 1024 * 1024 ||
+      !file.type.startsWith("image/")
+    )
   ) {
     return showMessage(
       "adMessage",
@@ -481,7 +537,10 @@ async function saveAdvertisement(event) {
   const button = $("saveAdBtn");
   button.disabled = true;
 
-  showMessage("adMessage", "Enregistrement de la publicité…");
+  showMessage(
+    "adMessage",
+    "Enregistrement de la publicité…"
+  );
 
   try {
     let imageUrl = editingAdImageUrl;
@@ -533,6 +592,9 @@ async function saveAdvertisement(event) {
     button.disabled = false;
   }
 }
+
+
+// CHARGEMENT DES PUBLICITÉS
 
 async function loadAdvertisements() {
   const list = $("adsList");
@@ -587,6 +649,8 @@ async function loadAdvertisements() {
       const actions = document.createElement("div");
       actions.className = "article-actions";
 
+      // MODIFIER
+
       const edit = document.createElement("button");
       edit.type = "button";
       edit.className = "button ghost";
@@ -599,6 +663,7 @@ async function loadAdvertisements() {
         $("adUrl").value = ad.target_url || "";
 
         $("adActive").checked = Boolean(ad.is_active);
+
         editingAdImageUrl = ad.image_url || null;
 
         $("adImage").value = "";
@@ -610,6 +675,7 @@ async function loadAdvertisements() {
           img.alt = "Image actuelle";
 
           $("adPreview").append("Image actuelle : ", img);
+
         } else {
           $("adPreview").textContent =
             "Aucune image associée.";
@@ -628,16 +694,21 @@ async function loadAdvertisements() {
         });
       });
 
+      // ACTIVER OU DÉSACTIVER
+
       const toggle = document.createElement("button");
       toggle.type = "button";
       toggle.className = "button ghost";
+
       toggle.textContent =
         ad.is_active ? "Désactiver" : "Activer";
 
       toggle.addEventListener("click", async () => {
         const { error } = await db
           .from("advertisements")
-          .update({ is_active: !ad.is_active })
+          .update({
+            is_active: !ad.is_active
+          })
           .eq("id", ad.id);
 
         if (error) {
@@ -646,6 +717,8 @@ async function loadAdvertisements() {
           loadAdvertisements();
         }
       });
+
+      // SUPPRIMER
 
       const del = document.createElement("button");
       del.type = "button";
@@ -682,6 +755,7 @@ async function loadAdvertisements() {
   }
 }
 
+
 // INITIALISATION
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -706,7 +780,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   $("newArticleBtn").addEventListener("click", () => {
     resetForm();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
   });
 
   $("cancelEditBtn").addEventListener("click", resetForm);
