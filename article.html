@@ -594,7 +594,27 @@ function renderArticle(a){
   }
 
   document.title = title + ' | UNIPRO MEDIA';
+// SEO : URL canonique de l'article
+let canonical = document.querySelector('link[rel="canonical"]');
 
+if (!canonical) {
+  canonical = document.createElement('link');
+  canonical.rel = 'canonical';
+  document.head.appendChild(canonical);
+}
+
+canonical.href = location.origin + location.pathname + '?id=' + encodeURIComponent(a.id);
+
+// SEO : Twitter
+let twitterTitle = document.querySelector('meta[name="twitter:title"]');
+
+if (!twitterTitle) {
+  twitterTitle = document.createElement('meta');
+  twitterTitle.name = 'twitter:title';
+  document.head.appendChild(twitterTitle);
+}
+
+twitterTitle.content = title + ' | UNIPRO MEDIA';
   const description = content
     .replace(/\s+/g,' ')
     .slice(0,160) ||
@@ -625,7 +645,27 @@ function renderArticle(a){
   }
 
   if(a.image_url){
+let twitterDescription = document.querySelector('meta[name="twitter:description"]');
 
+if (!twitterDescription) {
+  twitterDescription = document.createElement('meta');
+  twitterDescription.name = 'twitter:description';
+  document.head.appendChild(twitterDescription);
+}
+
+twitterDescription.content = description;
+
+if (a.image_url) {
+  let twitterImage = document.querySelector('meta[name="twitter:image"]');
+
+  if (!twitterImage) {
+    twitterImage = document.createElement('meta');
+    twitterImage.name = 'twitter:image';
+    document.head.appendChild(twitterImage);
+  }
+
+  twitterImage.content = a.image_url;
+}
     let ogImage = document.querySelector(
       'meta[property="og:image"]'
     );
@@ -646,7 +686,42 @@ function renderArticle(a){
   $('notFound').hidden = true;
   $('article').hidden = false;
 }
+// Données structurées pour Google
+let schema = {
+  "@context": "https://schema.org",
+  "@type": "NewsArticle",
+  "headline": title,
+  "description": description,
+  "datePublished": a.published_at || a.created_at,
+  "author": {
+    "@type": "Person",
+    "name": a.author_name || "Rédaction UNIPRO MEDIA"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "UNIPRO MEDIA",
+    "url": "https://djefeto-eng.github.io/UNIPRO-MEDIA-/"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": canonical.href
+  }
+};
 
+if (a.image_url) {
+  schema.image = [a.image_url];
+}
+
+let schemaElement = document.getElementById('articleSchema');
+
+if (!schemaElement) {
+  schemaElement = document.createElement('script');
+  schemaElement.id = 'articleSchema';
+  schemaElement.type = 'application/ld+json';
+  document.head.appendChild(schemaElement);
+}
+
+schemaElement.textContent = JSON.stringify(schema);
 
 /* =================================
    COMPTE LECTEUR
