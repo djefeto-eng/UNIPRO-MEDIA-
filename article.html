@@ -9,6 +9,7 @@
 <meta property="og:description" content="Actualités, analyses et réflexions sur UNIPRO MEDIA.">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary_large_image">
+
 <title>Article | UNIPRO MEDIA</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -92,7 +93,6 @@ main{
   font-size:12px;
   font-weight:800;
   text-transform:uppercase;
-  letter-spacing:.5px;
 }
 
 h1{
@@ -400,10 +400,6 @@ footer{
 <script>
 'use strict';
 
-/* =================================
-   CONNEXION SUPABASE
-================================= */
-
 const SUPABASE_URL =
 'https://wjxtkcvnubtewhxrwtsh.supabase.co';
 
@@ -423,10 +419,6 @@ let currentReader = null;
 $('year').textContent = new Date().getFullYear();
 
 
-/* =================================
-   FONCTIONS GENERALES
-================================= */
-
 function formatDate(value){
 
   if(!value) return '';
@@ -442,6 +434,7 @@ function formatDate(value){
       });
 }
 
+
 function showMessage(message,type='success'){
 
   const el = $('commentMessage');
@@ -450,6 +443,7 @@ function showMessage(message,type='success'){
   el.className = 'message show ' + type;
 }
 
+
 function getCurrentTitle(article){
 
   return article.title_fr ||
@@ -457,12 +451,14 @@ function getCurrentTitle(article){
          'Publication UNIPRO MEDIA';
 }
 
+
 function getCurrentContent(article){
 
   return article.content_fr ||
          article.content_ht ||
          '';
 }
+
 
 function showNotFound(message){
 
@@ -476,9 +472,7 @@ function showNotFound(message){
 }
 
 
-/* =================================
-   CHARGER UN ARTICLE
-================================= */
+/* CHARGER UN ARTICLE */
 
 async function loadArticle(){
 
@@ -490,13 +484,6 @@ async function loadArticle(){
   }
 
   try{
-
-    /*
-      IMPORTANT :
-      On recherche l'article par son ID seulement.
-      On ne filtre pas directement sur "published",
-      car les articles peuvent avoir le statut "publie".
-    */
 
     const {data,error} = await db
       .from('articles')
@@ -510,11 +497,6 @@ async function loadArticle(){
       showNotFound('Aucun article ne correspond à cet identifiant.');
       return;
     }
-
-    /*
-      Accepter les différentes écritures du statut publié.
-      Les brouillons ne sont pas affichés.
-    */
 
     const status = String(data.status || '')
       .trim()
@@ -534,11 +516,6 @@ async function loadArticle(){
     }
 
     activeArticle = data;
-
-    /*
-      Afficher l'article immédiatement.
-      Les commentaires et le compte sont chargés séparément.
-    */
 
     renderArticle(data);
 
@@ -561,9 +538,7 @@ async function loadArticle(){
 }
 
 
-/* =================================
-   AFFICHER L'ARTICLE
-================================= */
+/* AFFICHER L'ARTICLE */
 
 function renderArticle(a){
 
@@ -594,138 +569,14 @@ function renderArticle(a){
   }
 
   document.title = title + ' | UNIPRO MEDIA';
-// SEO : URL canonique de l'article
-let canonical = document.querySelector('link[rel="canonical"]');
-
-if (!canonical) {
-  canonical = document.createElement('link');
-  canonical.rel = 'canonical';
-  document.head.appendChild(canonical);
-}
-
-canonical.href = location.origin + location.pathname + '?id=' + encodeURIComponent(a.id);
-
-// SEO : Twitter
-let twitterTitle = document.querySelector('meta[name="twitter:title"]');
-
-if (!twitterTitle) {
-  twitterTitle = document.createElement('meta');
-  twitterTitle.name = 'twitter:title';
-  document.head.appendChild(twitterTitle);
-}
-
-twitterTitle.content = title + ' | UNIPRO MEDIA';
-  const description = content
-    .replace(/\s+/g,' ')
-    .slice(0,160) ||
-    'Lisez cet article sur UNIPRO MEDIA.';
-
-  const meta = document.querySelector(
-    'meta[name="description"]'
-  );
-
-  if(meta){
-    meta.content = description;
-  }
-
-  const ogTitle = document.querySelector(
-    'meta[property="og:title"]'
-  );
-
-  if(ogTitle){
-    ogTitle.content = title + ' | UNIPRO MEDIA';
-  }
-
-  const ogDescription = document.querySelector(
-    'meta[property="og:description"]'
-  );
-
-  if(ogDescription){
-    ogDescription.content = description;
-  }
-
-  if(a.image_url){
-let twitterDescription = document.querySelector('meta[name="twitter:description"]');
-
-if (!twitterDescription) {
-  twitterDescription = document.createElement('meta');
-  twitterDescription.name = 'twitter:description';
-  document.head.appendChild(twitterDescription);
-}
-
-twitterDescription.content = description;
-
-if (a.image_url) {
-  let twitterImage = document.querySelector('meta[name="twitter:image"]');
-
-  if (!twitterImage) {
-    twitterImage = document.createElement('meta');
-    twitterImage.name = 'twitter:image';
-    document.head.appendChild(twitterImage);
-  }
-
-  twitterImage.content = a.image_url;
-}
-    let ogImage = document.querySelector(
-      'meta[property="og:image"]'
-    );
-
-    if(!ogImage){
-
-      ogImage = document.createElement('meta');
-
-      ogImage.setAttribute('property','og:image');
-
-      document.head.appendChild(ogImage);
-    }
-
-    ogImage.content = a.image_url;
-  }
 
   $('loading').hidden = true;
   $('notFound').hidden = true;
   $('article').hidden = false;
 }
-// Données structurées pour Google
-let schema = {
-  "@context": "https://schema.org",
-  "@type": "NewsArticle",
-  "headline": title,
-  "description": description,
-  "datePublished": a.published_at || a.created_at,
-  "author": {
-    "@type": "Person",
-    "name": a.author_name || "Rédaction UNIPRO MEDIA"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "UNIPRO MEDIA",
-    "url": "https://djefeto-eng.github.io/UNIPRO-MEDIA-/"
-  },
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": canonical.href
-  }
-};
 
-if (a.image_url) {
-  schema.image = [a.image_url];
-}
 
-let schemaElement = document.getElementById('articleSchema');
-
-if (!schemaElement) {
-  schemaElement = document.createElement('script');
-  schemaElement.id = 'articleSchema';
-  schemaElement.type = 'application/ld+json';
-  document.head.appendChild(schemaElement);
-}
-
-schemaElement.textContent = JSON.stringify(schema);
-
-/* =================================
-   COMPTE LECTEUR
-================================= */
+/* COMPTE LECTEUR */
 
 async function loadReader(){
 
@@ -746,9 +597,7 @@ async function loadReader(){
 }
 
 
-/* =================================
-   CHARGER LES COMMENTAIRES
-================================= */
+/* CHARGER LES COMMENTAIRES */
 
 async function loadComments(){
 
@@ -813,9 +662,7 @@ async function loadComments(){
 }
 
 
-/* =================================
-   ENVOYER UN COMMENTAIRE
-================================= */
+/* ENVOYER UN COMMENTAIRE */
 
 $('commentForm').addEventListener('submit',async event => {
 
@@ -824,7 +671,6 @@ $('commentForm').addEventListener('submit',async event => {
   if(!activeArticle) return;
 
   const content = $('commentContent').value.trim();
-
   const guestName = $('guestName').value.trim();
 
   if(!content){
@@ -895,26 +741,21 @@ $('commentForm').addEventListener('submit',async event => {
   }finally{
 
     btn.disabled = false;
-
     btn.textContent = 'ENVOYER LE COMMENTAIRE';
   }
 });
 
 
-/* =================================
-   PARTAGER L'ARTICLE
-================================= */
+/* PARTAGER L'ARTICLE */
 
 document.querySelectorAll('[data-share]').forEach(btn => {
 
   btn.addEventListener('click',async()=>{
 
     const url = location.href;
-
     const title = $('title').textContent;
 
     const encodedUrl = encodeURIComponent(url);
-
     const encodedTitle = encodeURIComponent(title);
 
     let target = '';
@@ -922,35 +763,27 @@ document.querySelectorAll('[data-share]').forEach(btn => {
     switch(btn.dataset.share){
 
       case 'whatsapp':
-
         target =
           'https://wa.me/?text=' +
           encodedTitle + '%20' + encodedUrl;
-
         break;
 
       case 'facebook':
-
         target =
           'https://www.facebook.com/sharer/sharer.php?u=' +
           encodedUrl;
-
         break;
 
       case 'telegram':
-
         target =
           'https://t.me/share/url?url=' +
           encodedUrl + '&text=' + encodedTitle;
-
         break;
 
       case 'x':
-
         target =
           'https://twitter.com/intent/tweet?url=' +
           encodedUrl + '&text=' + encodedTitle;
-
         break;
 
       case 'copy':
@@ -984,9 +817,7 @@ document.querySelectorAll('[data-share]').forEach(btn => {
 });
 
 
-/* =================================
-   SURVEILLER LA CONNEXION
-================================= */
+/* SURVEILLER LA CONNEXION */
 
 db.auth.onAuthStateChange((_event,session)=>{
 
@@ -1004,9 +835,7 @@ db.auth.onAuthStateChange((_event,session)=>{
 });
 
 
-/* =================================
-   LANCER LE CHARGEMENT
-================================= */
+/* LANCER LE CHARGEMENT */
 
 loadArticle();
 
