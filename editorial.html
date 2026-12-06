@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Éditorial | UNIPRO MEDIA</title>
+<meta name="description" content="Les éditoriaux de la rédaction en chef de UNIPRO MEDIA.">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --orange: #ec6627;
+  --ink: #171717;
+  --muted: #707070;
+  --paper: #ffffff;
+  --soft: #f6f5f3;
+  --line: #e9e6e2;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--soft);
+  color: var(--ink);
+  font-family: Arial, sans-serif;
+  line-height: 1.7;
+}
+
+header {
+  background: #171717;
+  color: white;
+  padding: 22px 6%;
+}
+
+.header-inner {
+  max-width: 1100px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.logo span {
+  color: var(--orange);
+}
+
+header a {
+  color: white;
+  text-decoration: none;
+}
+
+.language-button {
+  border: 1px solid var(--orange);
+  background: var(--orange);
+  color: white;
+  padding: 9px 16px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.container {
+  max-width: 1000px;
+  margin: 45px auto;
+  padding: 0 20px;
+}
+
+.page-heading {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.page-heading h1 {
+  font-size: 38px;
+  margin: 0;
+}
+
+.page-heading p {
+  color: var(--muted);
+  margin-top: 5px;
+}
+
+.editorial-card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 35px;
+  box-shadow: 0 5px 20px rgba(0,0,0,.04);
+}
+
+.author {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-bottom: 25px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 25px;
+}
+
+.author img,
+.author-placeholder {
+  width: 105px;
+  height: 105px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #eee;
+  flex-shrink: 0;
+}
+
+.author-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--orange);
+  font-size: 35px;
+  font-weight: bold;
+}
+
+.author h3 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.author p {
+  margin: 3px 0;
+  color: var(--muted);
+}
+
+.editorial-date {
+  color: var(--orange);
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.editorial-title {
+  font-size: 32px;
+  line-height: 1.25;
+  margin: 0 0 25px;
+}
+
+.editorial-content {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 17px;
+  color: #333;
+}
+
+.archive {
+  margin-top: 55px;
+}
+
+.archive h2 {
+  border-left: 5px solid var(--orange);
+  padding-left: 14px;
+  font-size: 25px;
+}
+
+.archive-item {
+  background: white;
+  border: 1px solid var(--line);
+  padding: 18px 20px;
+  border-radius: 8px;
+  margin: 12px 0;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.archive-item:hover {
+  border-color: var(--orange);
+  transform: translateY(-2px);
+}
+
+.archive-item h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.archive-item p {
+  color: var(--muted);
+  margin: 5px 0 0;
+  font-size: 14px;
+}
+
+.archive-item.active {
+  border-color: var(--orange);
+}
+
+.message {
+  background: white;
+  padding: 25px;
+  text-align: center;
+  border-radius: 8px;
+  color: var(--muted);
+}
+
+footer {
+  margin-top: 60px;
+  background: #171717;
+  color: #ccc;
+  text-align: center;
+  padding: 25px 15px;
+  font-size: 14px;
+}
+
+@media(max-width:600px) {
+  .page-heading h1 {
+    font-size: 29px;
+  }
+
+  .editorial-card {
+    padding: 22px;
+  }
+
+  .editorial-title {
+    font-size: 25px;
+  }
+
+  .author img,
+  .author-placeholder {
+    width: 80px;
+    height: 80px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-inner">
+    <a href="index.html" class="logo">UNIPRO <span>MEDIA</span></a>
+    <button class="language-button" id="languageButton">
+      Kreyòl
+    </button>
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="page-heading">
+    <h1 id="pageTitle">L'ÉDITORIAL</h1>
+    <p id="pageSubtitle">La réflexion de la rédaction en chef</p>
+  </section>
+
+  <div id="editorialContainer" class="message">
+    Chargement des éditoriaux...
+  </div>
+
+  <section class="archive">
+    <h2 id="archiveTitle">Archives des éditoriaux</h2>
+    <div id="archiveList"></div>
+  </section>
+
+</main>
+
+<footer>
+  © <span id="year"></span> UNIPRO MEDIA — Tous droits réservés.
+</footer>
+
+<script>
+const SUPABASE_URL = "https://wjxtkcvnubtewhxrwtsh.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_aDP4tIbP9s4yVrvselssDA_EsBpDnzE";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let editorials = [];
+let currentLanguage = "fr";
+let selectedEditorialId = null;
+
+const editorialContainer = document.getElementById("editorialContainer");
+const archiveList = document.getElementById("archiveList");
+
+document.getElementById("year").textContent =
+  new Date().getFullYear();
+
+function getText(fr, ht) {
+  return currentLanguage === "fr" ? fr : ht;
+}
+
+function formatDate(date) {
+  if (!date) return "";
+
+  return new Date(date).toLocaleDateString(
+    currentLanguage === "fr" ? "fr-FR" : "fr-HT",
+    {
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    }
+  );
+}
+
+function updateLanguage() {
+  document.documentElement.lang = currentLanguage;
+
+  document.getElementById("pageTitle").textContent =
+    currentLanguage === "fr" ? "L'ÉDITORIAL" : "EDITORYAL LA";
+
+  document.getElementById("pageSubtitle").textContent =
+    currentLanguage === "fr"
+      ? "La réflexion de la rédaction en chef"
+      : "Refleksyon direksyon redaksyon an";
+
+  document.getElementById("archiveTitle").textContent =
+    currentLanguage === "fr"
+      ? "Archives des éditoriaux"
+      : "Achiv editoryal yo";
+
+  document.getElementById("languageButton").textContent =
+    currentLanguage === "fr" ? "Kreyòl" : "Français";
+
+  renderEditorial();
+  renderArchive();
+}
+
+function renderEditorial() {
+  const editorial = editorials.find(
+    item => item.id === selectedEditorialId
+  );
+
+  if (!editorial) {
+    editorialContainer.className = "message";
+    editorialContainer.textContent =
+      currentLanguage === "fr"
+        ? "Aucun éditorial publié pour le moment."
+        : "Pa gen okenn editoryal ki pibliye pou kounye a.";
+    return;
+  }
+
+  editorialContainer.className = "editorial-card";
+  editorialContainer.replaceChildren();
+
+  const author = document.createElement("div");
+  author.className = "author";
+
+  if (editorial.author_photo_url) {
+    const photo = document.createElement("img");
+    photo.src = editorial.author_photo_url;
+    photo.alt = getText("Photo du rédacteur en chef", "Foto direktè redaksyon an");
+    photo.onerror = function() {
+      this.style.display = "none";
+    };
+    author.appendChild(photo);
+  } else {
+    const placeholder = document.createElement("div");
+    placeholder.className = "author-placeholder";
+    placeholder.textContent = "UM";
+    author.appendChild(placeholder);
+  }
+
+  const authorInfo = document.createElement("div");
+
+  const authorName = document.createElement("h3");
+  authorName.textContent = editorial.author_name || "";
+
+  const authorFunction = document.createElement("p");
+  authorFunction.textContent =
+    editorial.author_function ||
+    getText("Rédacteur en chef", "Direktè redaksyon");
+
+  authorInfo.append(authorName, authorFunction);
+  author.appendChild(authorInfo);
+
+  const date = document.createElement("div");
+  date.className = "editorial-date";
+  date.textContent = formatDate(editorial.published_at);
+
+  const title = document.createElement("h2");
+  title.className = "editorial-title";
+  title.textContent = getText(
+    editorial.title_fr,
+    editorial.title_ht
+  );
+
+  const content = document.createElement("div");
+  content.className = "editorial-content";
+  content.textContent = getText(
+    editorial.content_fr,
+    editorial.content_ht
+  );
+
+  editorialContainer.append(
+    author,
+    date,
+    title,
+    content
+  );
+}
+
+function renderArchive() {
+  archiveList.replaceChildren();
+
+  if (editorials.length === 0) {
+    const message = document.createElement("div");
+    message.className = "message";
+    message.textContent =
+      currentLanguage === "fr"
+        ? "Aucune archive disponible."
+        : "Pa gen achiv disponib.";
+    archiveList.appendChild(message);
+    return;
+  }
+
+  editorials.forEach(editorial => {
+    const item = document.createElement("div");
+    item.className = "archive-item";
+
+    if (editorial.id === selectedEditorialId) {
+      item.classList.add("active");
+    }
+
+    const title = document.createElement("h3");
+    title.textContent = getText(
+      editorial.title_fr,
+      editorial.title_ht
+    );
+
+    const date = document.createElement("p");
+    date.textContent = formatDate(editorial.published_at);
+
+    item.append(title, date);
+
+    item.addEventListener("click", () => {
+      selectedEditorialId = editorial.id;
+      renderEditorial();
+      renderArchive();
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+    });
+
+    archiveList.appendChild(item);
+  });
+}
+
+async function loadEditorials() {
+  editorialContainer.textContent =
+    currentLanguage === "fr"
+      ? "Chargement des éditoriaux..."
+      : "N ap chaje editoryal yo...";
+
+  const { data, error } = await db
+    .from("editorials")
+    .select("*")
+    .eq("status", "published")
+    .order("published_at", { ascending: false });
+
+  if (error) {
+    console.error("Erreur éditoriaux:", error);
+
+    editorialContainer.className = "message";
+    editorialContainer.textContent =
+      currentLanguage === "fr"
+        ? "Impossible de charger les éditoriaux. Veuillez réessayer."
+        : "Nou pa kapab chaje editoryal yo. Tanpri eseye ankò.";
+    return;
+  }
+
+  editorials = data || [];
+
+  selectedEditorialId =
+    editorials.length > 0 ? editorials[0].id : null;
+
+  renderEditorial();
+  renderArchive();
+}
+
+document.getElementById("languageButton").addEventListener(
+  "click",
+  () => {
+    currentLanguage =
+      currentLanguage === "fr" ? "ht" : "fr";
+
+    updateLanguage();
+  }
+);
+
+loadEditorials();
+</script>
+
+</body>
+</html>
