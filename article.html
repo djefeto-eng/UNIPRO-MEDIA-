@@ -1,406 +1,857 @@
-function renderArticle(a){
+?variant="document" title="Code complet — article.html" id="63821"
+```html
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
-  const title = getCurrentTitle(a);
-  const content = getCurrentContent(a);
+<meta name="description" content="Lisez les publications et participez aux discussions sur UNIPRO MEDIA.">
+<meta name="robots" content="index,follow,max-image-preview:large">
 
-  const cleanContent = content
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+<link id="canonicalUrl" rel="canonical" href="https://djefeto-eng.github.io/UNIPRO-MEDIA-/article.html">
 
-  const description = cleanContent
-    ? cleanContent.slice(0, 160)
-    : 'Lisez cet article sur UNIPRO MEDIA.';
+<meta property="og:site_name" content="UNIPRO MEDIA">
+<meta property="og:title" content="Article | UNIPRO MEDIA">
+<meta property="og:description" content="Actualités, analyses et réflexions sur UNIPRO MEDIA.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://djefeto-eng.github.io/UNIPRO-MEDIA-/article.html">
 
-  const articleUrl = new URL(location.href);
-  articleUrl.hash = '';
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Article | UNIPRO MEDIA">
+<meta name="twitter:description" content="Actualités, analyses et réflexions sur UNIPRO MEDIA.">
 
-  const imageUrl = a.image_url
-    ? new URL(a.image_url, location.href).href
-    : '';
+<title>Article | UNIPRO MEDIA</title>
 
-  const authorName = a.author_name || 'Rédaction UNIPRO';
+<script type="application/ld+json" id="articleSchema">{}</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  const publishedDate = a.published_at || a.created_at || '';
-
-  // Affichage de l'article
-  $('title').textContent = title;
-  $('category').textContent = a.category || 'Actualités';
-  $('date').textContent = formatDate(publishedDate);
-  $('author').textContent = 'Par : ' + authorName;
-  $('content').textContent = content;
-
-  if(imageUrl){
-    $('cover').src = imageUrl;
-    $('cover').alt = title;
-    $('cover').style.display = 'block';
-  } else {
-    $('cover').style.display = 'none';
-    $('cover').removeAttribute('src');
-  }
-
-  document.title = title + ' | UNIPRO MEDIA';
-
-  $('loading').hidden = true;
-  $('article').hidden = false;
-
-  // Fonction pour mettre à jour les balises META
-  function setMeta(selector, attribute, value){
-    const element = document.querySelector(selector);
-    if(element && value){
-      element.setAttribute(attribute, value);
-    }
-  }
-
-  // SEO classique
-  setMeta('meta[name="description"]', 'content', description);
-
-  // URL canonique
-  setMeta('#canonicalUrl', 'href', articleUrl.href);
-
-  // Open Graph : Facebook et autres réseaux
-  setMeta('meta[property="og:title"]', 'content', title + ' | UNIPRO MEDIA');
-  setMeta('meta[property="og:description"]', 'content', description);
-  setMeta('meta[property="og:url"]', 'content', articleUrl.href);
-  setMeta('meta[property="og:type"]', 'content', 'article');
-
-  if(imageUrl){
-    setMeta('meta[property="og:image"]', 'content', imageUrl);
-  }
-
-  // Twitter / X
-  setMeta('meta[name="twitter:title"]', 'content', title + ' | UNIPRO MEDIA');
-  setMeta('meta[name="twitter:description"]', 'content', description);
-
-  if(imageUrl){
-    setMeta('meta[name="twitter:image"]', 'content', imageUrl);
-  }
-
-  // Données structurées pour Google
-  const schema = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": title,
-    "description": description,
-    "articleSection": a.category || "Actualités",
-    "author": {
-      "@type": "Person",
-      "name": authorName
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "UNIPRO MEDIA",
-      "url": "https://djefeto-eng.github.io/UNIPRO-MEDIA-/"
-    },
-    "mainEntityOfPage": {
-      "@type": "WebPage",
-      "@id": articleUrl.href
-    }
-  };
-
-  if(publishedDate){
-    schema.datePublished = new Date(publishedDate).toISOString();
-  }
-
-  if(imageUrl){
-    schema.image = [imageUrl];
-  }
-
-  $('articleSchema').textContent = JSON.stringify(schema);
-}
 <style>
 :root{--orange:#ec6627;--ink:#171717;--muted:#707070;--line:#e9e6e2;--soft:#f6f5f3}
-*{box-sizing:border-box}body{margin:0;background:var(--soft);color:var(--ink);font-family:Arial,Helvetica,sans-serif;line-height:1.7}
-a{color:inherit;text-decoration:none}.top{background:var(--ink);color:#fff;padding:9px 4%;font-size:13px;display:flex;justify-content:space-between;gap:10px}
-header{background:#fff;border-bottom:1px solid var(--line)}.head{max-width:1100px;margin:auto;padding:17px 4%;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.brand{font:900 26px Georgia,serif}.brand span{color:var(--orange)}.back{color:var(--orange);font-weight:700}
-main{width:min(850px,92%);margin:35px auto 60px}.article{background:#fff;border:1px solid var(--line);border-radius:14px;padding:clamp(20px,5vw,46px);box-shadow:0 8px 28px #1717170a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--soft);color:var(--ink);font-family:Arial,Helvetica,sans-serif;line-height:1.7}
+a{color:inherit;text-decoration:none}
+.top{background:var(--ink);color:#fff;padding:9px 4%;font-size:13px;display:flex;justify-content:space-between;gap:10px}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.head{max-width:1100px;margin:auto;padding:17px 4%;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font:900 26px Georgia,serif}
+.brand span{color:var(--orange)}
+.back{color:var(--orange);font-weight:700}
+main{width:min(850px,92%);margin:35px auto 60px}
+.article{background:#fff;border:1px solid var(--line);border-radius:14px;padding:clamp(20px,5vw,46px);box-shadow:0 8px 28px #1717170a}
 .category{display:inline-block;background:#fff0e9;color:#b84917;border-radius:20px;padding:4px 12px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
-h1{font:900 clamp(28px,5vw,42px)/1.2 Georgia,serif;margin:15px 0}.meta{color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:14px;margin-bottom:22px}
+h1{font:900 clamp(28px,5vw,42px)/1.2 Georgia,serif;margin:15px 0}
+.meta{color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:14px;margin-bottom:22px}
 .cover{display:none;width:100%;max-height:480px;object-fit:cover;border-radius:10px;margin:12px 0 25px}
-.article-body{font-size:17px;white-space:pre-wrap;overflow-wrap:anywhere}.share{border-top:1px solid var(--line);margin-top:32px;padding-top:22px}.share h2,.comments h2{font:800 22px Georgia,serif;margin:0 0 12px}
-.share-buttons{display:flex;flex-wrap:wrap;gap:9px}.share-btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:9px 13px;font-weight:700;cursor:pointer}.share-btn:hover{border-color:var(--orange);color:var(--orange)}
+.article-body{font-size:17px;white-space:pre-wrap;overflow-wrap:anywhere}
+.share{border-top:1px solid var(--line);margin-top:32px;padding-top:22px}
+.share h2,.comments h2{font:800 22px Georgia,serif;margin:0 0 12px}
+.share-buttons{display:flex;flex-wrap:wrap;gap:9px}
+.share-btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:9px 13px;font-weight:700;cursor:pointer}
+.share-btn:hover{border-color:var(--orange);color:var(--orange)}
 .share-note{font-size:13px;color:var(--muted);min-height:20px}
-.comments{border-top:1px solid var(--line);margin-top:28px;padding-top:25px}.hint{font-size:13px;color:var(--muted);margin:0 0 18px}.comment-form{background:var(--soft);padding:18px;border-radius:10px;margin-bottom:24px}
-label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px}input,textarea{width:100%;padding:12px;border:1px solid #d8d8d8;border-radius:7px;font:inherit;background:#fff}textarea{min-height:120px;resize:vertical}
-.btn{background:var(--orange);color:#fff;border:0;border-radius:7px;padding:12px 18px;font-weight:800;cursor:pointer;margin-top:12px}.btn:disabled{opacity:.6;cursor:wait}
-.message{display:none;padding:12px 14px;border-radius:7px;font-size:14px;margin:15px 0}.message.show{display:block}.success{background:#e8f7ed;color:#176534}.error{background:#fff0ed;color:#a52b17}
-.comment-item{padding:15px 0;border-bottom:1px solid var(--line)}.comment-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.comment-head small{color:var(--muted);font-size:12px}.comment-item p{margin:7px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.empty{color:var(--muted);font-size:14px}
+.comments{border-top:1px solid var(--line);margin-top:28px;padding-top:25px}
+.hint{font-size:13px;color:var(--muted);margin:0 0 18px}
+.comment-form{background:var(--soft);padding:18px;border-radius:10px;margin-bottom:24px}
+label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px}
+input,textarea{width:100%;padding:12px;border:1px solid #d8d8d8;border-radius:7px;font:inherit;background:#fff}
+textarea{min-height:120px;resize:vertical}
+.btn{background:var(--orange);color:#fff;border:0;border-radius:7px;padding:12px 18px;font-weight:800;cursor:pointer;margin-top:12px}
+.btn:disabled{opacity:.6;cursor:wait}
+.message{display:none;padding:12px 14px;border-radius:7px;font-size:14px;margin:15px 0}
+.message.show{display:block}
+.success{background:#e8f7ed;color:#176534}
+.error{background:#fff0ed;color:#a52b17}
+.comment-item{padding:15px 0;border-bottom:1px solid var(--line)}
+.comment-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.comment-head small{color:var(--muted);font-size:12px}
+.comment-item p{margin:7px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.empty{color:var(--muted);font-size:14px}
 .loading,.not-found{text-align:center;background:#fff;padding:35px;border-radius:12px;border:1px solid var(--line)}
 footer{text-align:center;padding:24px 12px;background:var(--ink);color:#ddd;font-size:13px}
-@media(max-width:600px){.head{align-items:flex-start;flex-direction:column}.article-body{font-size:16px}.comment-form{padding:13px}}
+@media(max-width:600px){
+.head{align-items:flex-start;flex-direction:column}
+.article-body{font-size:16px}
+.comment-form{padding:13px}
+}
 </style>
 </head>
+
 <body>
-<div class="top"><span>Le média de l'information et de la réflexion</span><span>UNIPRO • HAÏTI</span></div>
-<header><div class="head"><a class="brand" href="./">UNIPRO <span>MEDIA</span></a><a class="back" href="./">← Retour aux publications</a></div></header>
+
+<div class="top">
+<span>Le média de l'information et de la réflexion</span>
+<span>UNIPRO • HAÏTI</span>
+</div>
+
+<header>
+<div class="head">
+<a class="brand" href="./">UNIPRO <span>MEDIA</span></a>
+<a class="back" href="./">← Retour aux publications</a>
+</div>
+</header>
+
 <main>
-  <div id="loading" class="loading">Chargement de l’article…</div>
-  <article id="article" class="article" hidden>
-    <div class="category" id="category"></div>
-    <h1 id="title"></h1>
-    <div class="meta"><span id="date"></span><span id="author"></span></div>
-    <img id="cover" class="cover" alt="Image de l’article">
-    <div id="content" class="article-body"></div>
-    <section class="share">
-      <h2>Partager cet article</h2>
-      <div class="share-buttons">
-        <button class="share-btn" type="button" data-share="whatsapp">WhatsApp</button>
-        <button class="share-btn" type="button" data-share="facebook">Facebook</button>
-        <button class="share-btn" type="button" data-share="telegram">Telegram</button>
-        <button class="share-btn" type="button" data-share="x">X</button>
-        <button class="share-btn" type="button" data-share="copy">Copier le lien</button>
-      </div>
-      <p id="shareNote" class="share-note" aria-live="polite"></p>
-    </section>
-    <section class="comments">
-      <h2>Commentaires</h2>
-      <p class="hint">Les commentaires sont vérifiés avant leur publication. Vous pouvez commenter avec votre compte ou indiquer votre nom.</p>
-      <form id="commentForm" class="comment-form">
-        <div id="guestNameWrap"><label for="guestName">Votre nom</label><input id="guestName" maxlength="80" autocomplete="name" placeholder="Votre nom"></div>
-        <label for="commentContent">Votre commentaire</label>
-        <textarea id="commentContent" maxlength="3000" required placeholder="Écrivez votre commentaire…"></textarea>
-        <button id="submitComment" class="btn" type="submit">ENVOYER LE COMMENTAIRE</button>
-        <p class="hint" style="margin:10px 0 0">Vous avez déjà un compte ? <a class="back" href="compte.html">Connectez-vous ici.</a></p>
-      </form>
-      <div id="commentMessage" class="message" role="status" aria-live="polite"></div>
-      <h3>Commentaires publiés</h3>
-      <div id="commentsList"><p class="empty">Chargement des commentaires…</p></div>
-    </section>
-  </article>
-  <div id="notFound" class="not-found" hidden>
-    <h1>Article introuvable</h1>
-    <p id="notFoundText">Le lien est peut-être incorrect ou l’article n’est plus disponible.</p>
-    <a class="back" href="./">Retour à l’accueil</a>
-  </div>
+
+<div id="loading" class="loading">Chargement de l’article…</div>
+
+<article id="article" class="article" hidden>
+
+<div class="category" id="category"></div>
+
+<h1 id="title"></h1>
+
+<div class="meta">
+<span id="date"></span>
+<span id="author"></span>
+</div>
+
+<img id="cover" class="cover" alt="Image de l’article">
+
+<div id="content" class="article-body"></div>
+
+<section class="share">
+<h2>Partager cet article</h2>
+
+<div class="share-buttons">
+<button class="share-btn" type="button" data-share="whatsapp">WhatsApp</button>
+<button class="share-btn" type="button" data-share="facebook">Facebook</button>
+<button class="share-btn" type="button" data-share="telegram">Telegram</button>
+<button class="share-btn" type="button" data-share="x">X</button>
+<button class="share-btn" type="button" data-share="copy">Copier le lien</button>
+</div>
+
+<p id="shareNote" class="share-note" aria-live="polite"></p>
+</section>
+
+<section class="comments">
+
+<h2>Commentaires</h2>
+
+<p class="hint">
+Les commentaires sont vérifiés avant leur publication.
+Vous pouvez commenter avec votre compte ou indiquer votre nom.
+</p>
+
+<form id="commentForm" class="comment-form">
+
+<div id="guestNameWrap">
+<label for="guestName">Votre nom</label>
+<input id="guestName" maxlength="80" autocomplete="name" placeholder="Votre nom">
+</div>
+
+<label for="commentContent">Votre commentaire</label>
+
+<textarea id="commentContent" maxlength="3000" required placeholder="Écrivez votre commentaire…"></textarea>
+
+<button id="submitComment" class="btn" type="submit">
+ENVOYER LE COMMENTAIRE
+</button>
+
+<p class="hint" style="margin:10px 0 0">
+Vous avez déjà un compte ?
+<a class="back" href="compte.html">Connectez-vous ici.</a>
+</p>
+
+</form>
+
+<div id="commentMessage" class="message" role="status" aria-live="polite"></div>
+
+<h3>Commentaires publiés</h3>
+
+<div id="commentsList">
+<p class="empty">Chargement des commentaires…</p>
+</div>
+
+</section>
+</article>
+
+<div id="notFound" class="not-found" hidden>
+
+<h1>Article introuvable</h1>
+
+<p id="notFoundText">
+Le lien est peut-être incorrect ou l’article n’est plus disponible.
+</p>
+
+<a class="back" href="./">Retour à l’accueil</a>
+
+</div>
+
 </main>
-<footer>© <span id="year"></span> UNIPRO MEDIA — Tous droits réservés.</footer>
+
+<footer>
+© <span id="year"></span> UNIPRO MEDIA — Tous droits réservés.
+</footer>
+
 <script>
 'use strict';
-const SUPABASE_URL='https://wjxtkcvnubtewhxrwtsh.supabase.co';
-const SUPABASE_KEY='sb_publishable_aDP4tIbP9s4yVrvselssDA_EsBpDnzE';
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const $=id=>document.getElementById(id);
-let activeArticle=null,currentReader=null;
-$('year').textContent=new Date().getFullYear();
+
+const SUPABASE_URL = 'https://wjxtkcvnubtewhxrwtsh.supabase.co';
+
+const SUPABASE_KEY = 'sb_publishable_aDP4tIbP9s4yVrvselssDA_EsBpDnzE';
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = id => document.getElementById(id);
+
+let activeArticle = null;
+let currentReader = null;
+
+$('year').textContent = new Date().getFullYear();
+
 
 function formatDate(value){
-  if(!value)return '';
-  const d=new Date(value);
-  return Number.isNaN(d.getTime())?'':d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
-}
-function showMessage(message,type='success'){
-  const el=$('commentMessage');el.textContent=message;el.className='message show '+type;
-}
-function getCurrentTitle(article){return article.title_fr||article.title_ht||'Publication UNIPRO MEDIA';}
-function getCurrentContent(article){return article.content_fr||article.content_ht||'';}
 
-async function loadArticle(){
-  const id=new URLSearchParams(location.search).get('id');
-  if(!id){showNotFound('Aucun identifiant d’article n’a été fourni dans le lien.');return;}
-  try{
-    const {data,error}=await db.from('articles').select('*').eq('id',id).eq('status','published').maybeSingle();
-    if(error)throw error;
-    if(!data){showNotFound();return;}
-    activeArticle=data;
-    renderArticle(data);
-    await Promise.all([loadComments(),loadReader()]);
-  }catch(err){
-    console.error('Chargement article:',err);
-    showNotFound('Impossible de charger cet article. Vérifiez votre connexion puis réessayez.');
+  if(!value) return '';
+
+  const d = new Date(value);
+
+  return Number.isNaN(d.getTime())
+    ? ''
+    : d.toLocaleDateString('fr-FR',{
+        day:'numeric',
+        month:'long',
+        year:'numeric'
+      });
+}
+
+
+function showMessage(message,type='success'){
+
+  const el = $('commentMessage');
+
+  el.textContent = message;
+
+  el.className = 'message show ' + type;
+}
+
+
+function getCurrentTitle(article){
+
+  return article.title_fr ||
+         article.title_ht ||
+         'Publication UNIPRO MEDIA';
+}
+
+
+function getCurrentContent(article){
+
+  return article.content_fr ||
+         article.content_ht ||
+         '';
+}
+
+
+function showNotFound(message){
+
+  $('loading').hidden = true;
+
+  $('article').hidden = true;
+
+  $('notFound').hidden = false;
+
+  if(message){
+    $('notFoundText').textContent = message;
   }
 }
-function showNotFound(message){
-  $('loading').hidden=true;$('article').hidden=true;$('notFound').hidden=false;
-  if(message)$('notFoundText').textContent=message;
-}
+
+
+/* AFFICHAGE ET SEO DE L'ARTICLE */
+
 function renderArticle(a){
 
   const title = getCurrentTitle(a);
+
   const content = getCurrentContent(a);
 
   const cleanContent = content
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/\s+/g, ' ')
+    .replace(/<[^>]*>/g,' ')
+    .replace(/\s+/g,' ')
     .trim();
 
   const description = cleanContent
-    ? cleanContent.slice(0, 160)
+    ? cleanContent.slice(0,160)
     : 'Lisez cet article sur UNIPRO MEDIA.';
 
   const articleUrl = new URL(location.href);
+
   articleUrl.hash = '';
 
   const imageUrl = a.image_url
-    ? new URL(a.image_url, location.href).href
+    ? new URL(a.image_url,location.href).href
     : '';
 
   const authorName = a.author_name || 'Rédaction UNIPRO';
 
   const publishedDate = a.published_at || a.created_at || '';
 
-  // Affichage de l'article
+
+  /* AFFICHAGE DE L'ARTICLE */
+
   $('title').textContent = title;
+
   $('category').textContent = a.category || 'Actualités';
+
   $('date').textContent = formatDate(publishedDate);
+
   $('author').textContent = 'Par : ' + authorName;
+
   $('content').textContent = content;
 
+
   if(imageUrl){
+
     $('cover').src = imageUrl;
+
     $('cover').alt = title;
+
     $('cover').style.display = 'block';
-  } else {
+
+  }else{
+
     $('cover').style.display = 'none';
+
     $('cover').removeAttribute('src');
+
   }
+
 
   document.title = title + ' | UNIPRO MEDIA';
 
   $('loading').hidden = true;
+
   $('article').hidden = false;
 
-  // Fonction pour mettre à jour les balises META
-  function setMeta(selector, attribute, value){
+
+  /* FONCTION DE MISE À JOUR DES META */
+
+  function setMeta(selector,attribute,value){
+
     const element = document.querySelector(selector);
+
     if(element && value){
-      element.setAttribute(attribute, value);
+
+      element.setAttribute(attribute,value);
+
     }
   }
 
-  // SEO classique
-  setMeta('meta[name="description"]', 'content', description);
 
-  // URL canonique
-  setMeta('#canonicalUrl', 'href', articleUrl.href);
+  /* SEO CLASSIQUE */
 
-  // Open Graph : Facebook et autres réseaux
-  setMeta('meta[property="og:title"]', 'content', title + ' | UNIPRO MEDIA');
-  setMeta('meta[property="og:description"]', 'content', description);
-  setMeta('meta[property="og:url"]', 'content', articleUrl.href);
-  setMeta('meta[property="og:type"]', 'content', 'article');
+  setMeta(
+    'meta[name="description"]',
+    'content',
+    description
+  );
+
+
+  /* URL CANONIQUE */
+
+  setMeta(
+    '#canonicalUrl',
+    'href',
+    articleUrl.href
+  );
+
+
+  /* OPEN GRAPH */
+
+  setMeta(
+    'meta[property="og:title"]',
+    'content',
+    title + ' | UNIPRO MEDIA'
+  );
+
+  setMeta(
+    'meta[property="og:description"]',
+    'content',
+    description
+  );
+
+  setMeta(
+    'meta[property="og:url"]',
+    'content',
+    articleUrl.href
+  );
+
+  setMeta(
+    'meta[property="og:type"]',
+    'content',
+    'article'
+  );
+
 
   if(imageUrl){
-    setMeta('meta[property="og:image"]', 'content', imageUrl);
+
+    let ogImage = document.querySelector(
+      'meta[property="og:image"]'
+    );
+
+    if(!ogImage){
+
+      ogImage = document.createElement('meta');
+
+      ogImage.setAttribute('property','og:image');
+
+      document.head.appendChild(ogImage);
+
+    }
+
+    ogImage.setAttribute('content',imageUrl);
+
   }
 
-  // Twitter / X
-  setMeta('meta[name="twitter:title"]', 'content', title + ' | UNIPRO MEDIA');
-  setMeta('meta[name="twitter:description"]', 'content', description);
+
+  /* TWITTER / X */
+
+  setMeta(
+    'meta[name="twitter:title"]',
+    'content',
+    title + ' | UNIPRO MEDIA'
+  );
+
+  setMeta(
+    'meta[name="twitter:description"]',
+    'content',
+    description
+  );
 
   if(imageUrl){
-    setMeta('meta[name="twitter:image"]', 'content', imageUrl);
+
+    let twitterImage = document.querySelector(
+      'meta[name="twitter:image"]'
+    );
+
+    if(!twitterImage){
+
+      twitterImage = document.createElement('meta');
+
+      twitterImage.setAttribute('name','twitter:image');
+
+      document.head.appendChild(twitterImage);
+
+    }
+
+    twitterImage.setAttribute('content',imageUrl);
+
   }
 
-  // Données structurées pour Google
+
+  /* DONNÉES STRUCTURÉES GOOGLE */
+
   const schema = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": title,
-    "description": description,
-    "articleSection": a.category || "Actualités",
-    "author": {
-      "@type": "Person",
-      "name": authorName
+
+    "@context":"https://schema.org",
+
+    "@type":"Article",
+
+    "headline":title,
+
+    "description":description,
+
+    "articleSection":a.category || "Actualités",
+
+    "author":{
+      "@type":"Person",
+      "name":authorName
     },
-    "publisher": {
-      "@type": "Organization",
-      "name": "UNIPRO MEDIA",
-      "url": "https://djefeto-eng.github.io/UNIPRO-MEDIA-/"
+
+    "publisher":{
+      "@type":"Organization",
+      "name":"UNIPRO MEDIA",
+      "url":"https://djefeto-eng.github.io/UNIPRO-MEDIA-/"
     },
-    "mainEntityOfPage": {
-      "@type": "WebPage",
-      "@id": articleUrl.href
+
+    "mainEntityOfPage":{
+      "@type":"WebPage",
+      "@id":articleUrl.href
     }
+
   };
 
-  if(publishedDate){
+
+  if(
+    publishedDate &&
+    !isNaN(Date.parse(publishedDate))
+  ){
+
     schema.datePublished = new Date(publishedDate).toISOString();
+
   }
+
 
   if(imageUrl){
+
     schema.image = [imageUrl];
+
   }
 
-  $('articleSchema').textContent = JSON.stringify(schema);
-}
-  else $('cover').style.display='none';
-  document.title=title+' | UNIPRO MEDIA';
-  const description=getCurrentContent(a).replace(/\s+/g,' ').slice(0,160)||'Lisez cet article sur UNIPRO MEDIA.';
-  const meta=document.querySelector('meta[name="description"]');if(meta)meta.content=description;
-  $('loading').hidden=true;$('article').hidden=false;
-  const shareUrl=location.href;
-  document.querySelector('meta[property="og:title"]').content=title+' | UNIPRO MEDIA';
-  document.querySelector('meta[property="og:description"]').content=description;
-  if(a.image_url){
-    let og=document.querySelector('meta[property="og:image"]');
-    if(!og){og=document.createElement('meta');og.setAttribute('property','og:image');document.head.appendChild(og);}
-    og.content=a.image_url;
+
+  const schemaElement = $('articleSchema');
+
+  if(schemaElement){
+
+    schemaElement.textContent = JSON.stringify(schema);
+
   }
+
 }
-async function loadReader(){
-  const {data}=await db.auth.getSession();
-  currentReader=data.session?.user||null;
-  $('guestNameWrap').style.display=currentReader?'none':'block';
-  if(currentReader)$('guestName').value=currentReader.user_metadata?.full_name||'';
-}
-async function loadComments(){
-  const box=$('commentsList');box.innerHTML='<p class="empty">Chargement des commentaires…</p>';
+
+
+/* CHARGEMENT DE L'ARTICLE */
+
+async function loadArticle(){
+
+  const id = new URLSearchParams(location.search).get('id');
+
+  if(!id){
+
+    showNotFound('Aucun identifiant d’article n’a été fourni dans le lien.');
+
+    return;
+
+  }
+
   try{
-    const {data,error}=await db.from('comments').select('author_name,content,created_at').eq('article_id',activeArticle.id).eq('status','approved').order('created_at',{ascending:false});
-    if(error)throw error;
-    box.innerHTML='';
-    if(!data||!data.length){box.innerHTML='<p class="empty">Aucun commentaire publié pour le moment.</p>';return;}
-    data.forEach(c=>{
-      const item=document.createElement('div');item.className='comment-item';
-      const head=document.createElement('div');head.className='comment-head';
-      const author=document.createElement('strong');author.textContent=c.author_name||'Lecteur';
-      const date=document.createElement('small');date.textContent=formatDate(c.created_at);
-      const body=document.createElement('p');body.textContent=c.content||'';
-      head.append(author,date);item.append(head,body);box.appendChild(item);
-    });
-  }catch(err){console.error('Commentaires:',err);box.innerHTML='<p class="empty">Impossible de charger les commentaires pour le moment.</p>';}
-}
-$('commentForm').addEventListener('submit',async event=>{
-  event.preventDefault();
-  if(!activeArticle)return;
-  const content=$('commentContent').value.trim();
-  const guestName=$('guestName').value.trim();
-  if(!content){showMessage('Veuillez écrire un commentaire.','error');return;}
-  if(!currentReader&&!guestName){showMessage('Veuillez indiquer votre nom.','error');return;}
-  const authorName=currentReader?(currentReader.user_metadata?.full_name||currentReader.email||'Lecteur'):guestName;
-  const payload={article_id:activeArticle.id,user_id:currentReader?currentReader.id:null,author_name:authorName,content,status:'pending'};
-  const btn=$('submitComment');btn.disabled=true;btn.textContent='Envoi en cours…';
-  try{
-    const {error}=await db.from('comments').insert([payload]);
-    if(error)throw error;
-    $('commentContent').value='';
-    showMessage('Merci ! Votre commentaire a été envoyé et sera publié après modération.');
-    await loadComments();
-  }catch(err){console.error(err);showMessage(err.message||'Impossible d’envoyer le commentaire.','error');}
-  finally{btn.disabled=false;btn.textContent='ENVOYER LE COMMENTAIRE';}
-});
-document.querySelectorAll('[data-share]').forEach(btn=>btn.addEventListener('click',async()=>{
-  const url=location.href,title=$('title').textContent,encodedUrl=encodeURIComponent(url),encodedTitle=encodeURIComponent(title);
-  let target='';
-  switch(btn.dataset.share){
-    case 'whatsapp':target='https://wa.me/?text='+encodedTitle+'%20'+encodedUrl;break;
-    case 'facebook':target='https://www.facebook.com/sharer/sharer.php?u='+encodedUrl;break;
-    case 'telegram':target='https://t.me/share/url?url='+encodedUrl+'&text='+encodedTitle;break;
-    case 'x':target='https://twitter.com/intent/tweet?url='+encodedUrl+'&text='+encodedTitle;break;
-    case 'copy':
-      try{await navigator.clipboard.writeText(url);$('shareNote').textContent='Lien copié.';}
-      catch(e){$('shareNote').textContent='Copiez le lien depuis la barre d’adresse de votre navigateur.';}
+
+    const {data,error} = await db
+      .from('articles')
+      .select('*')
+      .eq('id',id)
+      .eq('status','published')
+      .maybeSingle();
+
+    if(error) throw error;
+
+    if(!data){
+
+      showNotFound();
+
       return;
+
+    }
+
+    activeArticle = data;
+
+    renderArticle(data);
+
+    await Promise.all([
+      loadComments(),
+      loadReader()
+    ]);
+
+  }catch(err){
+
+    console.error('Chargement article:',err);
+
+    showNotFound(
+      'Impossible de charger cet article. Vérifiez votre connexion puis réessayez.'
+    );
+
   }
-  window.open(target,'_blank','noopener,noreferrer');
-}));
-db.auth.onAuthStateChange((_event,session)=>{
-  currentReader=session?.user||null;
-  $('guestNameWrap').style.display=currentReader?'none':'block';
-  if(currentReader)$('guestName').value=currentReader.user_metadata?.full_name||'';
+
+}
+
+
+/* CHARGEMENT DU COMPTE LECTEUR */
+
+async function loadReader(){
+
+  const {data,error} = await db.auth.getSession();
+
+  if(error) throw error;
+
+  currentReader = data.session?.user || null;
+
+  $('guestNameWrap').style.display =
+    currentReader ? 'none' : 'block';
+
+  if(currentReader){
+
+    $('guestName').value =
+      currentReader.user_metadata?.full_name || '';
+
+  }
+
+}
+
+
+/* CHARGEMENT DES COMMENTAIRES */
+
+async function loadComments(){
+
+  const box = $('commentsList');
+
+  box.innerHTML =
+    '<p class="empty">Chargement des commentaires…</p>';
+
+  try{
+
+    const {data,error} = await db
+      .from('comments')
+      .select('author_name,content,created_at')
+      .eq('article_id',activeArticle.id)
+      .eq('status','approved')
+      .order('created_at',{ascending:false});
+
+    if(error) throw error;
+
+    box.innerHTML = '';
+
+    if(!data || !data.length){
+
+      box.innerHTML =
+        '<p class="empty">Aucun commentaire publié pour le moment.</p>';
+
+      return;
+
+    }
+
+    data.forEach(c=>{
+
+      const item = document.createElement('div');
+
+      item.className = 'comment-item';
+
+      const head = document.createElement('div');
+
+      head.className = 'comment-head';
+
+      const author = document.createElement('strong');
+
+      author.textContent = c.author_name || 'Lecteur';
+
+      const date = document.createElement('small');
+
+      date.textContent = formatDate(c.created_at);
+
+      const body = document.createElement('p');
+
+      body.textContent = c.content || '';
+
+      head.append(author,date);
+
+      item.append(head,body);
+
+      box.appendChild(item);
+
+    });
+
+  }catch(err){
+
+    console.error('Commentaires:',err);
+
+    box.innerHTML =
+      '<p class="empty">Impossible de charger les commentaires pour le moment.</p>';
+
+  }
+
+}
+
+
+/* ENVOI DES COMMENTAIRES */
+
+$('commentForm').addEventListener('submit',async event=>{
+
+  event.preventDefault();
+
+  if(!activeArticle) return;
+
+  const content = $('commentContent').value.trim();
+
+  const guestName = $('guestName').value.trim();
+
+  if(!content){
+
+    showMessage('Veuillez écrire un commentaire.','error');
+
+    return;
+
+  }
+
+  if(!currentReader && !guestName){
+
+    showMessage('Veuillez indiquer votre nom.','error');
+
+    return;
+
+  }
+
+  const authorName = currentReader
+    ? (
+        currentReader.user_metadata?.full_name ||
+        currentReader.email ||
+        'Lecteur'
+      )
+    : guestName;
+
+
+  const payload = {
+
+    article_id:activeArticle.id,
+
+    user_id:currentReader ? currentReader.id : null,
+
+    author_name:authorName,
+
+    content:content,
+
+    status:'pending'
+
+  };
+
+
+  const btn = $('submitComment');
+
+  btn.disabled = true;
+
+  btn.textContent = 'Envoi en cours…';
+
+
+  try{
+
+    const {error} = await db
+      .from('comments')
+      .insert([payload]);
+
+    if(error) throw error;
+
+    $('commentContent').value = '';
+
+    showMessage(
+      'Merci ! Votre commentaire a été envoyé et sera publié après modération.'
+    );
+
+    await loadComments();
+
+  }catch(err){
+
+    console.error(err);
+
+    showMessage(
+      err.message || 'Impossible d’envoyer le commentaire.',
+      'error'
+    );
+
+  }finally{
+
+    btn.disabled = false;
+
+    btn.textContent = 'ENVOYER LE COMMENTAIRE';
+
+  }
+
 });
+
+
+/* PARTAGE SUR LES RÉSEAUX SOCIAUX */
+
+document.querySelectorAll('[data-share]').forEach(btn=>{
+
+  btn.addEventListener('click',async()=>{
+
+    const url = location.href;
+
+    const title = $('title').textContent;
+
+    const encodedUrl = encodeURIComponent(url);
+
+    const encodedTitle = encodeURIComponent(title);
+
+    let target = '';
+
+
+    switch(btn.dataset.share){
+
+      case 'whatsapp':
+
+        target =
+          'https://wa.me/?text=' +
+          encodedTitle + '%20' + encodedUrl;
+
+        break;
+
+
+      case 'facebook':
+
+        target =
+          'https://www.facebook.com/sharer/sharer.php?u=' +
+          encodedUrl;
+
+        break;
+
+
+      case 'telegram':
+
+        target =
+          'https://t.me/share/url?url=' +
+          encodedUrl + '&text=' + encodedTitle;
+
+        break;
+
+
+      case 'x':
+
+        target =
+          'https://twitter.com/intent/tweet?url=' +
+          encodedUrl + '&text=' + encodedTitle;
+
+        break;
+
+
+      case 'copy':
+
+        try{
+
+          await navigator.clipboard.writeText(url);
+
+          $('shareNote').textContent = 'Lien copié.';
+
+        }catch(e){
+
+          $('shareNote').textContent =
+            'Copiez le lien depuis la barre d’adresse de votre navigateur.';
+
+        }
+
+        return;
+
+    }
+
+    window.open(target,'_blank','noopener,noreferrer');
+
+  });
+
+});
+
+
+/* MISE À JOUR DE LA SESSION */
+
+db.auth.onAuthStateChange((_event,session)=>{
+
+  currentReader = session?.user || null;
+
+  $('guestNameWrap').style.display =
+    currentReader ? 'none' : 'block';
+
+  if(currentReader){
+
+    $('guestName').value =
+      currentReader.user_metadata?.full_name || '';
+
+  }
+
+});
+
+
+/* DÉMARRAGE */
+
 loadArticle();
+
 </script>
+
 </body>
 </html>
+```
