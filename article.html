@@ -1,14 +1,113 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Lisez les publications et participez aux discussions sur UNIPRO MEDIA.">
-<meta property="og:title" content="Article | UNIPRO MEDIA">
-<meta property="og:description" content="Actualités, analyses et réflexions sur UNIPRO MEDIA.">
-<meta property="og:type" content="article">
-<title>Article | UNIPRO MEDIA</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+function renderArticle(a){
+
+  const title = getCurrentTitle(a);
+  const content = getCurrentContent(a);
+
+  const cleanContent = content
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const description = cleanContent
+    ? cleanContent.slice(0, 160)
+    : 'Lisez cet article sur UNIPRO MEDIA.';
+
+  const articleUrl = new URL(location.href);
+  articleUrl.hash = '';
+
+  const imageUrl = a.image_url
+    ? new URL(a.image_url, location.href).href
+    : '';
+
+  const authorName = a.author_name || 'Rédaction UNIPRO';
+
+  const publishedDate = a.published_at || a.created_at || '';
+
+  // Affichage de l'article
+  $('title').textContent = title;
+  $('category').textContent = a.category || 'Actualités';
+  $('date').textContent = formatDate(publishedDate);
+  $('author').textContent = 'Par : ' + authorName;
+  $('content').textContent = content;
+
+  if(imageUrl){
+    $('cover').src = imageUrl;
+    $('cover').alt = title;
+    $('cover').style.display = 'block';
+  } else {
+    $('cover').style.display = 'none';
+    $('cover').removeAttribute('src');
+  }
+
+  document.title = title + ' | UNIPRO MEDIA';
+
+  $('loading').hidden = true;
+  $('article').hidden = false;
+
+  // Fonction pour mettre à jour les balises META
+  function setMeta(selector, attribute, value){
+    const element = document.querySelector(selector);
+    if(element && value){
+      element.setAttribute(attribute, value);
+    }
+  }
+
+  // SEO classique
+  setMeta('meta[name="description"]', 'content', description);
+
+  // URL canonique
+  setMeta('#canonicalUrl', 'href', articleUrl.href);
+
+  // Open Graph : Facebook et autres réseaux
+  setMeta('meta[property="og:title"]', 'content', title + ' | UNIPRO MEDIA');
+  setMeta('meta[property="og:description"]', 'content', description);
+  setMeta('meta[property="og:url"]', 'content', articleUrl.href);
+  setMeta('meta[property="og:type"]', 'content', 'article');
+
+  if(imageUrl){
+    setMeta('meta[property="og:image"]', 'content', imageUrl);
+  }
+
+  // Twitter / X
+  setMeta('meta[name="twitter:title"]', 'content', title + ' | UNIPRO MEDIA');
+  setMeta('meta[name="twitter:description"]', 'content', description);
+
+  if(imageUrl){
+    setMeta('meta[name="twitter:image"]', 'content', imageUrl);
+  }
+
+  // Données structurées pour Google
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": title,
+    "description": description,
+    "articleSection": a.category || "Actualités",
+    "author": {
+      "@type": "Person",
+      "name": authorName
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "UNIPRO MEDIA",
+      "url": "https://djefeto-eng.github.io/UNIPRO-MEDIA-/"
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": articleUrl.href
+    }
+  };
+
+  if(publishedDate){
+    schema.datePublished = new Date(publishedDate).toISOString();
+  }
+
+  if(imageUrl){
+    schema.image = [imageUrl];
+  }
+
+  $('articleSchema').textContent = JSON.stringify(schema);
+}
 <style>
 :root{--orange:#ec6627;--ink:#171717;--muted:#707070;--line:#e9e6e2;--soft:#f6f5f3}
 *{box-sizing:border-box}body{margin:0;background:var(--soft);color:var(--ink);font-family:Arial,Helvetica,sans-serif;line-height:1.7}
@@ -116,13 +215,115 @@ function showNotFound(message){
   if(message)$('notFoundText').textContent=message;
 }
 function renderArticle(a){
-  const title=getCurrentTitle(a);
-  $('title').textContent=title;
-  $('category').textContent=a.category||'Actualités';
-  $('date').textContent=formatDate(a.published_at||a.created_at);
-  $('author').textContent='Par : '+(a.author_name||'Rédaction UNIPRO');
-  $('content').textContent=getCurrentContent(a);
-  if(a.image_url){$('cover').src=a.image_url;$('cover').style.display='block';}
+
+  const title = getCurrentTitle(a);
+  const content = getCurrentContent(a);
+
+  const cleanContent = content
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const description = cleanContent
+    ? cleanContent.slice(0, 160)
+    : 'Lisez cet article sur UNIPRO MEDIA.';
+
+  const articleUrl = new URL(location.href);
+  articleUrl.hash = '';
+
+  const imageUrl = a.image_url
+    ? new URL(a.image_url, location.href).href
+    : '';
+
+  const authorName = a.author_name || 'Rédaction UNIPRO';
+
+  const publishedDate = a.published_at || a.created_at || '';
+
+  // Affichage de l'article
+  $('title').textContent = title;
+  $('category').textContent = a.category || 'Actualités';
+  $('date').textContent = formatDate(publishedDate);
+  $('author').textContent = 'Par : ' + authorName;
+  $('content').textContent = content;
+
+  if(imageUrl){
+    $('cover').src = imageUrl;
+    $('cover').alt = title;
+    $('cover').style.display = 'block';
+  } else {
+    $('cover').style.display = 'none';
+    $('cover').removeAttribute('src');
+  }
+
+  document.title = title + ' | UNIPRO MEDIA';
+
+  $('loading').hidden = true;
+  $('article').hidden = false;
+
+  // Fonction pour mettre à jour les balises META
+  function setMeta(selector, attribute, value){
+    const element = document.querySelector(selector);
+    if(element && value){
+      element.setAttribute(attribute, value);
+    }
+  }
+
+  // SEO classique
+  setMeta('meta[name="description"]', 'content', description);
+
+  // URL canonique
+  setMeta('#canonicalUrl', 'href', articleUrl.href);
+
+  // Open Graph : Facebook et autres réseaux
+  setMeta('meta[property="og:title"]', 'content', title + ' | UNIPRO MEDIA');
+  setMeta('meta[property="og:description"]', 'content', description);
+  setMeta('meta[property="og:url"]', 'content', articleUrl.href);
+  setMeta('meta[property="og:type"]', 'content', 'article');
+
+  if(imageUrl){
+    setMeta('meta[property="og:image"]', 'content', imageUrl);
+  }
+
+  // Twitter / X
+  setMeta('meta[name="twitter:title"]', 'content', title + ' | UNIPRO MEDIA');
+  setMeta('meta[name="twitter:description"]', 'content', description);
+
+  if(imageUrl){
+    setMeta('meta[name="twitter:image"]', 'content', imageUrl);
+  }
+
+  // Données structurées pour Google
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": title,
+    "description": description,
+    "articleSection": a.category || "Actualités",
+    "author": {
+      "@type": "Person",
+      "name": authorName
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "UNIPRO MEDIA",
+      "url": "https://djefeto-eng.github.io/UNIPRO-MEDIA-/"
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": articleUrl.href
+    }
+  };
+
+  if(publishedDate){
+    schema.datePublished = new Date(publishedDate).toISOString();
+  }
+
+  if(imageUrl){
+    schema.image = [imageUrl];
+  }
+
+  $('articleSchema').textContent = JSON.stringify(schema);
+}
   else $('cover').style.display='none';
   document.title=title+' | UNIPRO MEDIA';
   const description=getCurrentContent(a).replace(/\s+/g,' ').slice(0,160)||'Lisez cet article sur UNIPRO MEDIA.';
