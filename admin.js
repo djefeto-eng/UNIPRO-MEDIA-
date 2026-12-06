@@ -1,4 +1,3 @@
-```javascript
 // UNIPRO MEDIA — Administration Supabase
 // Ne jamais mettre une clé secrète/service_role dans ce fichier.
 
@@ -293,10 +292,12 @@ async function loadArticles() {
         ? new Date(article.published_at).toLocaleString("fr-FR")
         : "";
 
+      // Correction : construction du texte sans template literals.
       meta.textContent =
-        `${article.author_name || "Auteur non précisé"} · ${date} · ` +
-        `${article.category || "Sans catégorie"} · ` +
-        `${article.status === "published" ? "Publié" : "Brouillon"}`;
+        (article.author_name || "Auteur non précisé") +
+        " · " + date + " · " +
+        (article.category || "Sans catégorie") + " · " +
+        (article.status === "published" ? "Publié" : "Brouillon");
 
       info.append(title, meta);
 
@@ -369,7 +370,7 @@ function editArticle(article) {
 
 
 async function deleteArticle(article) {
-  if (!confirm(`Supprimer « ${article.title_fr} » ? Cette action est définitive.`)) {
+  if (!confirm("Supprimer « " + article.title_fr + " » ? Cette action est définitive.")) {
     return;
   }
 
@@ -635,8 +636,9 @@ async function loadEditorials() {
           : "Brouillon";
 
       meta.textContent =
-        `${editorial.author_name || "Auteur non précisé"} · ` +
-        `${editorial.author_function || ""} · ${date} · ${status}`;
+        (editorial.author_name || "Auteur non précisé") +
+        " · " + (editorial.author_function || "") +
+        " · " + date + " · " + status;
 
       const creoleTitle = document.createElement("p");
       creoleTitle.className = "muted";
@@ -744,7 +746,9 @@ async function deleteEditorial(editorial) {
   if (!currentUser) return;
 
   if (!confirm(
-    `Supprimer définitivement l’éditorial « ${editorial.title_fr} » ?`
+    "Supprimer définitivement l’éditorial « " +
+    editorial.title_fr +
+    " » ?"
   )) {
     return;
   }
@@ -845,8 +849,8 @@ async function loadComments() {
           : "En attente";
 
       meta.textContent =
-        `${articleTitles[String(comment.article_id)] || "Article associé"} · ` +
-        `${date} · ${statusLabel}`;
+        (articleTitles[String(comment.article_id)] || "Article associé") +
+        " · " + date + " · " + statusLabel;
 
       const body = document.createElement("p");
       body.style.whiteSpace = "pre-wrap";
@@ -916,7 +920,7 @@ async function updateCommentStatus(commentId, status) {
 
   const label = status === "approved" ? "approuver" : "rejeter";
 
-  if (!confirm(`Voulez-vous ${label} ce commentaire ?`)) return;
+  if (!confirm("Voulez-vous " + label + " ce commentaire ?")) return;
 
   try {
     const { error } = await db
@@ -1019,7 +1023,11 @@ async function uploadAdImage(file) {
     .replace(/[^a-zA-Z0-9._-]/g, "-");
 
   const path =
-    `${Date.now()}-${crypto.randomUUID()}-${safeName}`;
+    Date.now() +
+    "-" +
+    crypto.randomUUID() +
+    "-" +
+    safeName;
 
   const { data, error } = await db.storage
     .from("advertisements")
@@ -1152,8 +1160,8 @@ async function loadAdvertisements() {
 
       const meta = document.createElement("small");
       meta.textContent =
-        `${ad.is_active ? "Active" : "Désactivée"} · ` +
-        `${ad.ad_text || "Sans texte"}`;
+        (ad.is_active ? "Active" : "Désactivée") +
+        " · " + (ad.ad_text || "Sans texte");
 
       details.append(name, meta);
       info.appendChild(details);
@@ -1226,7 +1234,7 @@ async function loadAdvertisements() {
       del.textContent = "Supprimer";
 
       del.addEventListener("click", async () => {
-        if (!confirm(`Supprimer la publicité « ${ad.business_name} » ?`)) {
+        if (!confirm("Supprimer la publicité « " + ad.business_name + " » ?")) {
           return;
         }
 
@@ -1338,4 +1346,3 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
 });
-```
