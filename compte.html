@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Espace lecteur UNIPRO MEDIA : créez votre compte, connectez-vous et gérez votre profil.">
+<meta property="og:title" content="Espace lecteur | UNIPRO MEDIA">
+<meta property="og:description" content="Rejoignez la communauté des lecteurs d’UNIPRO MEDIA.">
+<meta property="og:type" content="website">
+<title>Espace lecteur | UNIPRO MEDIA</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<style>
+:root{--orange:#ec6627;--ink:#171717;--muted:#707070;--line:#e9e6e2;--soft:#f6f5f3}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:var(--soft);line-height:1.6}
+a{color:inherit;text-decoration:none}.top{background:var(--ink);color:#fff;padding:9px 4%;font-size:13px;display:flex;justify-content:space-between;gap:12px}
+header{background:#fff;border-bottom:1px solid var(--line)}.head{max-width:1100px;margin:auto;padding:18px 4%;display:flex;justify-content:space-between;align-items:center;gap:15px}
+.brand{font-family:Georgia,serif;font-weight:900;font-size:26px}.brand span{color:var(--orange)}.back{font-weight:700;color:var(--orange)}
+main{width:min(1000px,92%);margin:42px auto 65px}.intro{text-align:center;margin-bottom:28px}.intro small{color:var(--orange);font-weight:800;letter-spacing:2px}.intro h1{font:900 clamp(28px,5vw,42px) Georgia,serif;margin:8px 0}.intro p{color:var(--muted);margin:0}
+.account-state{background:#fff;border:1px solid var(--line);border-radius:12px;padding:17px 20px;margin:0 auto 22px;max-width:760px;text-align:center}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:25px;box-shadow:0 8px 28px #1717170a}.card h2{font-size:21px;margin:0 0 5px}.card>p{color:var(--muted);font-size:14px;margin:0 0 20px}
+.field{margin:14px 0}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}.field input{width:100%;padding:12px 13px;border:1px solid #d9d9d9;border-radius:8px;outline:none}.field input:focus{border-color:var(--orange);box-shadow:0 0 0 3px #ec66271c}
+.turnstile-wrap{margin:16px 0;min-height:65px}.btn{width:100%;border:0;border-radius:8px;padding:13px 16px;background:var(--orange);color:#fff;font-weight:800;cursor:pointer}.btn:disabled{opacity:.6;cursor:wait}.secondary{background:var(--ink);max-width:220px}.forgot{display:inline-block;margin-top:12px;font-size:13px;color:var(--orange);font-weight:700}
+.message{display:none;margin:20px auto 0;max-width:760px;padding:13px 16px;border-radius:8px;font-size:14px}.message.show{display:block}.success{background:#e8f7ed;color:#176534}.error{background:#fff0ed;color:#a52b17}
+.profile{display:none}.profile strong{display:block;margin-bottom:12px}.profile p{margin:0 0 15px;color:var(--muted)}
+footer{text-align:center;padding:24px 12px;background:var(--ink);color:#ddd;font-size:13px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.head{padding:15px 4%}.card{padding:20px}main{margin-top:30px}.turnstile-wrap{overflow:hidden}}
+</style>
+</head>
+<body>
+<div class="top"><span>Le média de l'information et de la réflexion</span><span>UNIPRO • HAÏTI</span></div>
+<header><div class="head"><a class="brand" href="./">UNIPRO <span>MEDIA</span></a><a class="back" href="./">← Retour à l’accueil</a></div></header>
+<main>
+  <div class="intro"><small>UNIPRO MEDIA</small><h1>Espace lecteur</h1><p>Créez votre compte ou connectez-vous pour rejoindre notre communauté.</p></div>
+  <div class="account-state" id="accountState">Vérification de votre session…</div>
+  <section class="profile" id="profileBox">
+    <div class="card" style="text-align:center">
+      <h2>Votre compte est actif</h2>
+      <p>Vous êtes connecté avec l’adresse :</p>
+      <strong id="profileEmail"></strong>
+      <p id="profileName"></p>
+      <button class="btn secondary" id="logoutBtn" type="button">Déconnexion</button>
+      <p style="margin-top:18px"><a class="back" href="./">Retour aux publications →</a></p>
+    </div>
+  </section>
+  <section class="grid" id="authGrid">
+    <div class="card">
+      <h2>Créer un compte</h2><p>Remplissez les champs pour vous inscrire.</p>
+      <form id="signupForm">
+        <div class="field"><label for="signupName">Nom complet</label><input id="signupName" type="text" maxlength="80" autocomplete="name" required></div>
+        <div class="field"><label for="signupEmail">Adresse email</label><input id="signupEmail" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="signupPassword">Mot de passe (6 caractères minimum)</label><input id="signupPassword" type="password" minlength="6" autocomplete="new-password" required></div>
+        <div class="turnstile-wrap"><div class="cf-turnstile" data-sitekey="0x4AAAAAAGgSFIe3uUyGjRqO"></div></div>
+        <button class="btn" type="submit">CRÉER MON COMPTE</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Déjà membre ?</h2><p>Connectez-vous avec votre adresse email et votre mot de passe.</p>
+      <form id="loginForm">
+        <div class="field"><label for="loginEmail">Adresse email</label><input id="loginEmail" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="loginPassword">Mot de passe</label><input id="loginPassword" type="password" autocomplete="current-password" required></div>
+        <div class="turnstile-wrap"><div class="cf-turnstile" data-sitekey="0x4AAAAAAGgSFIe3uUyGjRqO"></div></div>
+        <button class="btn" type="submit">SE CONNECTER</button>
+      </form>
+      <a href="#" class="forgot" id="forgotPassword">Mot de passe oublié ?</a>
+    </div>
+  </section>
+  <div id="message" class="message" role="status" aria-live="polite"></div>
+</main>
+<footer>© <span id="year"></span> UNIPRO MEDIA — Tous droits réservés.</footer>
+<script>
+'use strict';
+const SUPABASE_URL='https://wjxtkcvnubtewhxrwtsh.supabase.co';
+const SUPABASE_KEY='sb_publishable_aDP4tIbP9s4yVrvselssDA_EsBpDnzE';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+$('year').textContent=new Date().getFullYear();
+
+function showMessage(message,type='success'){
+  const box=$('message');box.textContent=message;box.className='message show '+type;
+}
+function clearMessage(){ $('message').className='message';$('message').textContent=''; }
+function captchaToken(form){return form.querySelector('[name="cf-turnstile-response"]')?.value||'';}
+function resetCaptcha(){
+  if(window.turnstile){document.querySelectorAll('.cf-turnstile').forEach(el=>{try{const id=el.getAttribute('data-widget-id');if(id)turnstile.reset(id);else turnstile.reset();}catch(e){}});}
+}
+function setBusy(form,busy,label){
+  const btn=form.querySelector('button[type="submit"]');if(!btn)return;
+  if(busy){btn.dataset.original=btn.textContent;btn.disabled=true;btn.textContent=label;}
+  else{btn.disabled=false;btn.textContent=btn.dataset.original||btn.textContent;}
+}
+async function refreshSession(){
+  const {data,error}=await db.auth.getSession();
+  if(error){$('accountState').textContent='Impossible de vérifier la session.';return;}
+  renderUser(data.session?.user||null);
+}
+function renderUser(user){
+  $('authGrid').style.display=user?'none':'grid';
+  $('profileBox').style.display=user?'block':'none';
+  $('accountState').textContent=user?'Vous êtes connecté à votre espace lecteur.':'Connectez-vous ou créez votre compte lecteur.';
+  if(user){
+    $('profileEmail').textContent=user.email||'';
+    $('profileName').textContent=user.user_metadata?.full_name?('Nom : '+user.user_metadata.full_name):'';
+  }
+}
+$('signupForm').addEventListener('submit',async event=>{
+  event.preventDefault();clearMessage();
+  const form=event.currentTarget, name=$('signupName').value.trim(), email=$('signupEmail').value.trim(), password=$('signupPassword').value;
+  const token=captchaToken(form);
+  if(!token){showMessage('Veuillez terminer la vérification de sécurité Cloudflare.','error');return;}
+  if(!name||!email||password.length<6){showMessage('Veuillez remplir correctement tous les champs.','error');return;}
+  setBusy(form,true,'Création en cours…');
+  try{
+    const {data,error}=await db.auth.signUp({
+      email,password,
+      options:{data:{full_name:name},emailRedirectTo:window.location.origin+window.location.pathname,captchaToken:token}
+    });
+    if(error)throw error;
+    if(data.session&&data.user){renderUser(data.user);showMessage('Votre compte est créé et vous êtes connecté.');}
+    else{showMessage('Votre inscription est enregistrée. Consultez votre email pour confirmer votre compte avant de vous connecter.');}
+    form.reset();
+  }catch(error){console.error(error);showMessage(error.message||'Impossible de créer le compte.','error');}
+  finally{setBusy(form,false);resetCaptcha();}
+});
+$('loginForm').addEventListener('submit',async event=>{
+  event.preventDefault();clearMessage();
+  const form=event.currentTarget,email=$('loginEmail').value.trim(),password=$('loginPassword').value,token=captchaToken(form);
+  if(!token){showMessage('Veuillez terminer la vérification de sécurité Cloudflare.','error');return;}
+  setBusy(form,true,'Connexion…');
+  try{
+    const {data,error}=await db.auth.signInWithPassword({email,password,options:{captchaToken:token}});
+    if(error)throw error;
+    renderUser(data.user);showMessage('Connexion réussie. Bienvenue !');form.reset();
+  }catch(error){console.error(error);showMessage(error.message||'Connexion impossible.','error');}
+  finally{setBusy(form,false);resetCaptcha();}
+});
+$('logoutBtn').addEventListener('click',async()=>{
+  clearMessage();
+  const {error}=await db.auth.signOut();
+  if(error){showMessage(error.message,'error');return;}
+  renderUser(null);showMessage('Vous êtes déconnecté.');
+});
+$('forgotPassword').addEventListener('click',async event=>{
+  event.preventDefault();clearMessage();
+  const email=$('loginEmail').value.trim();
+  if(!email){showMessage('Saisissez votre adresse email dans le champ de connexion, puis cliquez sur « Mot de passe oublié ? ».','error');return;}
+  try{
+    const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});
+    if(error)throw error;
+    showMessage('Si cette adresse correspond à un compte, un email de réinitialisation sera envoyé. Vérifiez aussi vos courriers indésirables.');
+  }catch(error){showMessage(error.message||'Impossible d’envoyer le lien de réinitialisation.','error');}
+});
+db.auth.onAuthStateChange((_event,session)=>renderUser(session?.user||null));
+refreshSession();
+</script>
+</body>
+</html>
